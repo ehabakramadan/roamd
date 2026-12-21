@@ -215,6 +215,14 @@
       tfDay: 'Days',
       tfNights: 'nights',
       tfTotalEst: 'Estimated trip total',
+      exportMp4: 'Export MP4',
+      exportTitle: 'Export Story Video',
+      exportSub: 'Free, instant video created right on your device—ready for WhatsApp, Reels, or TV.',
+      exportVertical: 'Vertical 9:16 (Reels & WhatsApp)',
+      exportWide: 'Widescreen 16:9 (YouTube & TV)',
+      exportMusic: 'Include calm ambient soundtrack',
+      exportStart: 'Generate & Download Video',
+      exportCancel: 'Cancel',
     },
     ar: {
       navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
@@ -264,6 +272,14 @@
       tfDay: 'الأيام',
       tfNights: 'ليالي',
       tfTotalEst: 'التكلفة التقديرية للرحلة',
+      exportMp4: 'تحميل فيديو MP4',
+      exportTitle: 'تصدير فيديو حكايتك',
+      exportSub: 'فيديو مجاني وفوري بيتجهز على موبايلك أو جهازك — جاهز للواتساب والريلز أو التليفزيون.',
+      exportVertical: 'رأسي 9:16 (ريلز وواتساب)',
+      exportWide: 'عريض 16:9 (يوتيوب وتليفزيون)',
+      exportMusic: 'إضافة موسيقى هادئة في الخلفية',
+      exportStart: 'تجهيز وتحميل الفيديو',
+      exportCancel: 'إلغاء',
     }
   };
   function t(k) { return (COPY[state.lang] || COPY.en)[k] || COPY.en[k] || k; }
@@ -1270,7 +1286,10 @@
             <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">${t('storyTitle')}</h1>
             <p class="text-stone-400 text-base">${t('storySub')}</p>
           </div>
-          <button onclick="Roamd.openMovie()" class="shrink-0 px-6 py-3.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">${t('playStory')}</button>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button onclick="Roamd.openExportModal()" class="px-6 py-3.5 rounded-full bg-white text-stone-900 hover:bg-stone-100 text-sm font-semibold cursor-pointer">${t('exportMp4')}</button>
+            <button onclick="Roamd.openMovie()" class="px-6 py-3.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">${t('playStory')}</button>
+          </div>
         </section>
 
         <div class="space-y-5">
@@ -1287,8 +1306,9 @@
                   <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${esc(lbl.title)}</h3>
                   <p class="text-sm text-stone-600 leading-relaxed">${esc(state.episodeNotes[ep.id] || lbl.sub)}</p>
                 </div>
-                <div class="md:col-span-3 flex md:flex-col items-center md:items-end gap-2.5">
+                <div class="md:col-span-3 flex flex-wrap md:flex-col items-center md:items-end gap-2.5">
                   <button onclick="Roamd.openMovie('${ep.id}')" class="px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${t('playChapter')}</button>
+                  <button onclick="Roamd.openExportModal('${ep.id}')" class="px-4 py-1.5 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 text-xs font-semibold cursor-pointer">${t('exportMp4')}</button>
                   <button onclick="Roamd.openEpisode('${ep.id}')" class="text-sm font-medium text-stone-500 hover:text-stone-900 cursor-pointer">${t('openPlanner')}</button>
                 </div>
               </div>`;
@@ -1367,7 +1387,8 @@
         <div class="absolute inset-0 overflow-hidden"><img src="${s.photoUrl}" class="w-full h-full object-cover kb-active opacity-80" /><div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/30 to-stone-950/55"></div></div>
         <div class="relative z-10 flex items-center justify-between">
           ${renderLogo(true)}
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 sm:gap-3">
+            <button onclick="Roamd.closeMovie(); Roamd.openExportModal()" class="px-3.5 py-1.5 rounded-full bg-theme-accent text-white text-xs font-semibold cursor-pointer">${t('exportMp4')}</button>
             <select onchange="Roamd.setMovieSpeed(Number(this.value))" class="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-semibold cursor-pointer">
               <option value="3500" ${movieSpeedMs === 3500 ? 'selected' : ''} class="text-stone-900">Fast (3.5s)</option>
               <option value="5500" ${movieSpeedMs === 5500 ? 'selected' : ''} class="text-stone-900">Cinematic (5.5s)</option>
@@ -1573,6 +1594,106 @@
     movieNext() { movieIdx = (movieIdx + 1) % movieSlides.length; renderMovieSlide(); scheduleMovieTick(); },
     moviePrev() { movieIdx = (movieIdx - 1 + movieSlides.length) % movieSlides.length; renderMovieSlide(); scheduleMovieTick(); },
     setMovieSpeed(ms) { movieSpeedMs = ms; scheduleMovieTick(); },
+    openExportModal(singleEpId) {
+      const m = document.getElementById('lightboxModal');
+      if (!m) return;
+      const slides = buildMovieSlides(singleEpId);
+      const ep = singleEpId ? getEpisode(singleEpId) : null;
+      const storyTitle = ep ? `roamd-${ep.id}` : 'roamd-2027-year-story';
+      m.innerHTML = `
+        <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="font-editorial text-3xl font-semibold text-stone-900">${t('exportTitle')}</h3>
+              <p class="text-sm text-stone-500 mt-1">${t('exportSub')}</p>
+            </div>
+            <button onclick="Roamd.cancelExport()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 cursor-pointer shrink-0">✕</button>
+          </div>
+          <div class="space-y-3" id="exportOptionsBox">
+            <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${slides.length} ${state.lang === 'ar' ? 'مشهد جاهز للتصدير' : 'scenes ready'}</div>
+            <div class="grid grid-cols-1 gap-2.5">
+              <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-stone-200 cursor-pointer has-[:checked]:border-stone-900 has-[:checked]:bg-stone-50">
+                <input type="radio" name="expAspect" value="9:16" checked class="accent-stone-900" />
+                <span class="text-sm font-semibold text-stone-900">${t('exportVertical')}</span>
+              </label>
+              <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-stone-200 cursor-pointer has-[:checked]:border-stone-900 has-[:checked]:bg-stone-50">
+                <input type="radio" name="expAspect" value="16:9" class="accent-stone-900" />
+                <span class="text-sm font-semibold text-stone-900">${t('exportWide')}</span>
+              </label>
+            </div>
+            <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
+              <input type="checkbox" id="expMusic" checked class="w-4 h-4 accent-stone-900" />
+              <span class="text-sm text-stone-700 font-medium">${t('exportMusic')}</span>
+            </label>
+          </div>
+          <div id="exportProgressBox" class="hidden space-y-2.5">
+            <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
+              <div id="exportProgressBar" class="h-full bg-theme-accent transition-all duration-200" style="width:0%"></div>
+            </div>
+            <div id="exportProgressLabel" class="text-xs font-medium text-stone-600"></div>
+          </div>
+          <div id="exportActions" class="flex items-center gap-2.5 pt-1">
+            <button id="exportStartBtn" onclick="Roamd.runExport('${singleEpId || ''}', '${esc(storyTitle)}')" class="flex-1 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer">${t('exportStart')}</button>
+            <button onclick="Roamd.cancelExport()" class="px-4 py-3 rounded-full bg-stone-100 text-stone-700 text-sm font-medium cursor-pointer">${t('exportCancel')}</button>
+          </div>
+        </div>
+      `;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    },
+    cancelExport() {
+      try { window.RoamdExporter?.cancel(); } catch {}
+      this.closeLightbox();
+    },
+    async runExport(singleEpId, storyTitle) {
+      if (!window.RoamdExporter?.supportsRecording()) {
+        showToast(state.lang === 'ar' ? 'المتصفح لا يدعم تصدير الفيديو' : 'Video export is not supported in this browser.');
+        return;
+      }
+      const aspect = document.querySelector('input[name="expAspect"]:checked')?.value || '9:16';
+      const withMusic = Boolean(document.getElementById('expMusic')?.checked);
+      const btn = document.getElementById('exportStartBtn');
+      const progBox = document.getElementById('exportProgressBox');
+      const progBar = document.getElementById('exportProgressBar');
+      const progLbl = document.getElementById('exportProgressLabel');
+      const optBox = document.getElementById('exportOptionsBox');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-50'); }
+      if (optBox) optBox.classList.add('opacity-60', 'pointer-events-none');
+      if (progBox) progBox.classList.remove('hidden');
+
+      try {
+        const slides = buildMovieSlides(singleEpId || undefined);
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#B8502D';
+        const res = await window.RoamdExporter.exportStoryVideo({
+          slides,
+          aspect,
+          secondsPerSlide: slides.length > 8 ? 2.4 : 3.2,
+          withMusic,
+          lang: state.lang,
+          accent,
+          title: storyTitle,
+          onProgress: (pct, msg) => {
+            if (progBar) progBar.style.width = `${pct}%`;
+            if (progLbl) progLbl.textContent = `${pct}% · ${msg}`;
+          },
+        });
+        if (!res) return;
+        const url = URL.createObjectURL(res.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+        showToast(state.lang === 'ar' ? 'تم تحميل الفيديو بنجاح!' : `Downloaded ${res.filename}`);
+        this.closeLightbox();
+      } catch (e) {
+        if (progLbl) progLbl.textContent = e?.message || 'Export failed.';
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-50'); }
+        if (optBox) optBox.classList.remove('opacity-60', 'pointer-events-none');
+      }
+    },
     exportBackup() { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'roamd-backup.json'; a.click(); URL.revokeObjectURL(url); showToast('Backup exported'); },
   };
 
