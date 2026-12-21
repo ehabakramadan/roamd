@@ -649,22 +649,13 @@
           <img src="${theme.heroPhoto}" alt="${theme.nameEn}" class="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-stone-950/25"></div>
 
-          <!-- Top Floating Country Theme Switcher (Dropdown on Mobile · Single-line Pills on Desktop) -->
-          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pt-6 flex items-center justify-between gap-3">
-            <!-- Mobile Clean Country Dropdown -->
-            <div class="sm:hidden">
-              <select onchange="Roamd.setCountry(this.value)" aria-label="Select country" class="px-4 py-2 rounded-full bg-stone-950/60 backdrop-blur-md border border-white/25 text-white text-sm font-semibold outline-none cursor-pointer">
-                ${Object.values(THEMES)
-                  .map((c) => `<option value="${c.id}" ${state.country === c.id ? 'selected' : ''} class="text-stone-900">${c.flag} ${isAr ? c.nameAr : c.nameEn}</option>`)
-                  .join('')}
-              </select>
-            </div>
-            <!-- Tablet / Desktop Single-Line Country Pills -->
-            <div class="hidden sm:flex pill-rail gap-1.5 p-1.5 rounded-full bg-stone-950/45 backdrop-blur-md border border-white/15 max-w-full">
+          <!-- Top Floating Country Theme Switcher (Fits on 1 Single Line on Mobile & Desktop) -->
+          <div class="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-8 pt-5 sm:pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="pill-rail gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-stone-950/50 backdrop-blur-md border border-white/15 max-w-full self-start">
               ${Object.values(THEMES)
                 .map(
                   (c) => `
-                <button onclick="Roamd.setCountry('${c.id}')" class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
+                <button onclick="Roamd.setCountry('${c.id}')" class="px-2.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     state.country === c.id
                       ? 'bg-white text-stone-900 shadow-sm'
                       : 'text-white/85 hover:text-white hover:bg-white/10'
@@ -672,7 +663,7 @@
                 )
                 .join('')}
             </div>
-            <span class="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] sm:text-xs font-semibold tracking-wider uppercase truncate max-w-[52%] sm:max-w-none">
+            <span class="self-start sm:self-auto px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] sm:text-xs font-semibold tracking-wider uppercase">
               ${isAr ? theme.seasonTagAr : theme.seasonTagEn}
             </span>
           </div>
