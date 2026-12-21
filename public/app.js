@@ -118,10 +118,12 @@
       residency: 'eg', // 'eg' (Egyptian/Arab) | 'intl' (Foreigner)
       currency: 'EGP',
       budgetTier: 'all',
-      timeframe: 'year', // 'year' | '2m' | '1m' | '2w' | '1w'
+      timeframe: 'year', // '1w' | '2w' | '1m' | '2m' | 'year' | 'custom'
+      customFrom: '2027-01-10',
+      customTo: '2027-01-24',
       nightsPerTrip: 3,
       travelMode: 'bleisure',
-      party: { solo: false, couple: true, children: false, parents: false, friends: false, friendsCount: 2, pets: false, petType: 'Cats', petCount: 3 },
+      party: { solo: false, couple: true, children: false, childrenCount: 2, childrenAges: [6, 10], parents: false, friends: false, friendsCount: 2, pets: false, petType: 'Cats', petCount: 3 },
       scopeMode: 'global',
       swappedEpisodes: {},
       userEmail: '',
@@ -211,6 +213,7 @@
       whosGoing: 'Companions', selectMulti: '(select multiple)',
       pSolo: 'Solo', pCouple: 'Couple', pChildren: 'Children', pParents: 'Elderly Parents', pFriends: 'Friends', pPets: 'Pets',
       friendsCountLbl: 'Friends', petTypeLbl: 'Pet Type', petCountLbl: 'Pets',
+      childrenCountLbl: 'Children', childLbl: 'Child', yrsLbl: 'yrs',
       styleScope: 'Style & Scope', mBleisure: 'Remote + Leisure', mLeisure: 'Pure Leisure',
       sGlobal: '+ Global Swaps', sEgypt: 'Local Only',
       routeTitle: '12-Month Route Atlas', routeSub: 'Tap any numbered stop to inspect climate, transit, and live costs.',
@@ -249,6 +252,9 @@
       tf1m: '1 Month (30 Days)',
       tf2w: '2 Weeks (14 Days)',
       tf1w: '1 Week (7 Days)',
+      tfCustom: 'Custom Dates (From – To)',
+      dateFrom: 'From',
+      dateTo: 'To',
       tfPlanTitle: 'Custom Timeframe Itinerary',
       tfPlanSub: 'Optimized route order, nights per stop, transit, and live budget for your exact travel window.',
       tfDay: 'Days',
@@ -287,6 +293,7 @@
       whosGoing: 'مين مسافر معاك؟', selectMulti: '(اختار أكتر من واحد)',
       pSolo: 'مسافر لوحدي', pCouple: 'أنا وزوجتي', pChildren: 'الأولاد', pParents: 'الوالد والوالدة', pFriends: 'أصدقاء', pPets: 'حيوانات أليفة',
       friendsCountLbl: 'عدد الأصدقاء', petTypeLbl: 'النوع', petCountLbl: 'العدد',
+      childrenCountLbl: 'عدد الأولاد', childLbl: 'طفل', yrsLbl: 'سنة',
       styleScope: 'الأسلوب والنطاق', mBleisure: 'شغل أونلاين + فسحة', mLeisure: 'فسحة بس',
       sGlobal: '+ بدائل عالمية', sEgypt: 'محلي بس',
       routeTitle: 'أطلس رحلات الـ ١٢ شهر', routeSub: 'اضغط على أي مدينة على الخريطة عشان تشوف الجو والمواصلات والأسعار.',
@@ -325,6 +332,9 @@
       tf1m: 'شهر واحد (٣٠ يوم)',
       tf2w: 'أسبوعين (١٤ يوم)',
       tf1w: 'أسبوع واحد (٧ أيام)',
+      tfCustom: 'تواريخ مخصصة (من – إلى)',
+      dateFrom: 'من',
+      dateTo: 'إلى',
       tfPlanTitle: 'خطة رحلتك حسب المدة',
       tfPlanSub: 'أفضل ترتيب للمدن وعدد الليالي والمواصلات والتكلفة التقديرية بالظبط على قد وقتك.',
       tfDay: 'الأيام',
@@ -421,7 +431,17 @@
     let mult = 0, rooms = 0;
     if (p.solo) { mult += 0.68; rooms += 1; }
     else if (p.couple) { mult += 1.0; rooms += 1; }
-    if (p.children) { mult += 0.45; rooms += 1; }
+    if (p.children) {
+      const cc = Math.max(1, Number(p.childrenCount || 1));
+      const ages = Array.isArray(p.childrenAges) ? p.childrenAges : [];
+      for (let i = 0; i < cc; i++) {
+        const age = Number(ages[i] ?? 8);
+        if (age <= 2) mult += 0.08;
+        else if (age <= 11) mult += 0.25;
+        else mult += 0.42;
+      }
+      rooms += Math.ceil(cc / 2);
+    }
     if (p.parents) { mult += 0.75; rooms += 1; }
     if (p.friends) {
       const fc = Math.max(1, Number(p.friendsCount || 2));
@@ -436,7 +456,10 @@
     const parts = [];
     if (p.solo) parts.push(t('pSolo'));
     else if (p.couple) parts.push(t('pCouple'));
-    if (p.children) parts.push(t('pChildren'));
+    if (p.children) {
+      const cc = Math.max(1, Number(p.childrenCount || 1));
+      parts.push(`${num(cc)} ${t('pChildren')}`);
+    }
     if (p.parents) parts.push(t('pParents'));
     if (p.friends) parts.push(`${num(p.friendsCount || 2)} ${t('pFriends')}`);
     if (p.pets) parts.push(getPetSummary());
@@ -510,7 +533,22 @@
     ],
   };
   function buildTimeframePlan(tf) {
-    const stopsDef = TIMEFRAME_ROUTES[tf];
+    let stopsDef = TIMEFRAME_ROUTES[tf];
+    let customStartDate = null;
+    if (tf === 'custom') {
+      const d1 = new Date((state.customFrom || '2027-01-10') + 'T00:00:00');
+      const d2 = new Date((state.customTo || '2027-01-24') + 'T00:00:00');
+      const totalDays = Math.max(1, Math.min(365, Math.round((d2 - d1) / 86400000) || 14));
+      customStartDate = isNaN(d1.getTime()) ? null : d1;
+      const base = totalDays <= 9 ? TIMEFRAME_ROUTES['1w'] : totalDays <= 18 ? TIMEFRAME_ROUTES['2w'] : totalDays <= 40 ? TIMEFRAME_ROUTES['1m'] : TIMEFRAME_ROUTES['2m'];
+      const baseTotal = base.reduce((acc, s) => acc + s.nights, 0);
+      let rem = totalDays;
+      stopsDef = base.map((s, idx) => {
+        const n = idx === base.length - 1 ? Math.max(1, rem) : Math.max(1, Math.round((s.nights / baseTotal) * totalDays));
+        rem = Math.max(1, rem - n);
+        return { ...s, nights: n };
+      });
+    }
     if (!stopsDef) return null;
     const tk = activeTierKey();
     let day = 1, totalLow = 0, totalHigh = 0, totalActive = 0;
@@ -518,12 +556,19 @@
       const ep = getEpisode(s.id);
       const startDay = day;
       const endDay = day + s.nights - 1;
+      let dateRange = '';
+      if (customStartDate) {
+        const sd = new Date(customStartDate.getTime() + (startDay - 1) * 86400000);
+        const ed = new Date(customStartDate.getTime() + (endDay - 1) * 86400000);
+        const fmt = (d) => d.toLocaleDateString(state.lang === 'ar' ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric' });
+        dateRange = `${fmt(sd)} – ${fmt(ed)}`;
+      }
       day += s.nights;
       const costLow = calcDomesticForTier(ep, 'low', s.nights);
       const costHigh = calcDomesticForTier(ep, 'high', s.nights);
       const costActive = calcDomesticForTier(ep, tk, s.nights);
       totalLow += costLow; totalHigh += costHigh; totalActive += costActive;
-      return { ep, nights: s.nights, startDay, endDay, transit: s.transit, costLow, costHigh, costActive };
+      return { ep, nights: s.nights, startDay, endDay, dateRange, transit: s.transit, costLow, costHigh, costActive };
     });
     return { totalDays: day - 1, stops, totalLow, totalHigh, totalActive };
   }
@@ -821,15 +866,15 @@
             </div>
           </div>
 
-          <!-- Sleek Color-Coded Editorial Dropdown Filters (Zero Clipped Pills on Mobile & Desktop) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- 1. Trip Duration (Terracotta) -->
+          <!-- Sleek Color-Coded Editorial Dropdown Filters (2 Columns on Mobile · 3 Columns on Desktop) -->
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+            <!-- 1. Trip Duration (Terracotta · Ascending 1w -> Full Year + Custom Dates) -->
             <label class="block space-y-1.5">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B8502D]">
-                <span class="w-2 h-2 rounded-full bg-[#B8502D]"></span>${t('tfLabel')}
+              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B8502D] truncate">
+                <span class="w-2 h-2 rounded-full bg-[#B8502D] shrink-0"></span>${t('tfLabel')}
               </span>
-              <select onchange="Roamd.setTimeframe(this.value)" class="w-full px-4 py-3 rounded-2xl border border-orange-200/90 bg-orange-50/70 hover:bg-orange-50 focus:bg-white focus:border-[#B8502D] text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
-                ${[['year', t('tfYear')], ['2m', t('tf2m')], ['1m', t('tf1m')], ['2w', t('tf2w')], ['1w', t('tf1w')]]
+              <select onchange="Roamd.setTimeframe(this.value)" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl border border-orange-200/90 bg-orange-50/70 hover:bg-orange-50 focus:bg-white focus:border-[#B8502D] text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+                ${[['1w', t('tf1w')], ['2w', t('tf2w')], ['1m', t('tf1m')], ['2m', t('tf2m')], ['year', t('tfYear')], ['custom', t('tfCustom')]]
                   .map(([k, lbl]) => `<option value="${k}" ${state.timeframe === k ? 'selected' : ''}>${lbl}</option>`)
                   .join('')}
               </select>
@@ -837,10 +882,10 @@
 
             <!-- 2. Budget Tier (Warm Gold) -->
             <label class="block space-y-1.5">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                <span class="w-2 h-2 rounded-full bg-amber-600"></span>${t('budgetTier')}
+              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 truncate">
+                <span class="w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>${t('budgetTier')}
               </span>
-              <select onchange="Roamd.setBudgetTier(this.value)" class="w-full px-4 py-3 rounded-2xl border border-amber-200/90 bg-amber-50/70 hover:bg-amber-50 focus:bg-white focus:border-amber-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+              <select onchange="Roamd.setBudgetTier(this.value)" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl border border-amber-200/90 bg-amber-50/70 hover:bg-amber-50 focus:bg-white focus:border-amber-600 text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
                 ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
                   .map(([k, lbl]) => `<option value="${k}" ${state.budgetTier === k ? 'selected' : ''}>${lbl}</option>`)
                   .join('')}
@@ -870,6 +915,33 @@
                           )
                           .join('')}
                       </div>
+                      ${
+                        p.children
+                          ? (() => {
+                              const cc = Math.max(1, Number(p.childrenCount || 2));
+                              const ages = Array.isArray(p.childrenAges) ? p.childrenAges : [6, 10];
+                              return `<div class="pt-2 border-t border-stone-100 space-y-2 px-2">
+                                <div class="flex items-center justify-between gap-2">
+                                  <span class="text-xs font-semibold text-teal-800">${t('childrenCountLbl')}</span>
+                                  <select onchange="Roamd.setChildrenCount(Number(this.value))" class="px-3 py-1 rounded-xl border border-teal-200 bg-teal-50 text-xs font-bold text-teal-900 outline-none cursor-pointer">
+                                    ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${cc === n ? 'selected' : ''}>${num(n)}</option>`).join('')}
+                                  </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                  ${Array.from({ length: cc }, (_, i) => {
+                                    const age = Number(ages[i] ?? (6 + i * 3));
+                                    return `<label class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-stone-50 border border-stone-200/80 text-[11px] font-medium text-stone-700">
+                                      <span>${t('childLbl')} ${num(i + 1)}</span>
+                                      <select onchange="Roamd.setChildAge(${i}, Number(this.value))" class="bg-transparent font-bold text-teal-800 outline-none cursor-pointer">
+                                        ${Array.from({ length: 18 }, (_, a) => `<option value="${a}" ${age === a ? 'selected' : ''}>${a === 0 ? (isAr ? 'رضيع' : '<1') : `${num(a)} ${t('yrsLbl')}`}</option>`).join('')}
+                                      </select>
+                                    </label>`;
+                                  }).join('')}
+                                </div>
+                              </div>`;
+                            })()
+                          : ''
+                      }
                       ${
                         p.friends
                           ? `<div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2 px-2">
@@ -924,26 +996,41 @@
             </label>
 
             <!-- 6. Residency Pricing & Monthly Pace (Desert Rose & Sky) -->
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 gap-2">
               <label class="block space-y-1.5">
-                <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-700 truncate">
+                <span class="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-rose-700 truncate">
                   <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>${t('residencyLabel')}
                 </span>
-                <select onchange="Roamd.setResidency(this.value)" class="w-full px-3 py-3 rounded-2xl border border-rose-200/90 bg-rose-50/70 hover:bg-rose-50 focus:bg-white focus:border-rose-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+                <select onchange="Roamd.setResidency(this.value)" class="w-full px-2.5 sm:px-3 py-2.5 sm:py-3 rounded-2xl border border-rose-200/90 bg-rose-50/70 hover:bg-rose-50 focus:bg-white focus:border-rose-600 text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
                   <option value="eg" ${state.residency === 'eg' ? 'selected' : ''}>${t('resEg')}</option>
                   <option value="intl" ${state.residency === 'intl' ? 'selected' : ''}>${t('resIntl')}</option>
                 </select>
               </label>
               <label class="block space-y-1.5">
-                <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-700 truncate">
+                <span class="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-sky-700 truncate">
                   <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>${isAr ? 'المدة / شهر' : 'Pace'}
                 </span>
-                <select onchange="Roamd.setNights(Number(this.value))" class="w-full px-3 py-3 rounded-2xl border border-sky-200/90 bg-sky-50/70 hover:bg-sky-50 focus:bg-white focus:border-sky-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+                <select onchange="Roamd.setNights(Number(this.value))" class="w-full px-2.5 sm:px-3 py-2.5 sm:py-3 rounded-2xl border border-sky-200/90 bg-sky-50/70 hover:bg-sky-50 focus:bg-white focus:border-sky-600 text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
                   ${[2, 3, 5, 7].map((n) => `<option value="${n}" ${state.nightsPerTrip === n ? 'selected' : ''}>${num(n)} ${t('nightsMo')}</option>`).join('')}
                 </select>
               </label>
             </div>
           </div>
+
+          ${
+            state.timeframe === 'custom'
+              ? `<div class="grid grid-cols-2 gap-3 pt-1 fade-soft">
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-[#B8502D]">${t('dateFrom')}</span>
+                    <input type="date" value="${esc(state.customFrom || '2027-01-10')}" onchange="Roamd.setCustomDates(this.value, null)" class="w-full px-3.5 py-2.5 rounded-2xl border border-orange-200 bg-orange-50/50 text-sm font-semibold text-stone-900 outline-none focus:border-[#B8502D]" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-[#B8502D]">${t('dateTo')}</span>
+                    <input type="date" value="${esc(state.customTo || '2027-01-24')}" onchange="Roamd.setCustomDates(null, this.value)" class="w-full px-3.5 py-2.5 rounded-2xl border border-orange-200 bg-orange-50/50 text-sm font-semibold text-stone-900 outline-none focus:border-[#B8502D]" />
+                  </label>
+                </div>`
+              : ''
+          }
         </section>
 
         ${
@@ -966,7 +1053,7 @@
                           <img src="${getEpisodePhoto(st.ep)}" class="w-20 h-20 rounded-2xl object-cover shrink-0" />
                           <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                              <span class="text-xs font-semibold text-theme-accent">${t('tfDay')} ${st.startDay}–${st.endDay} · ${st.nights} ${t('tfNights')}</span>
+                              <span class="text-xs font-semibold text-theme-accent">${st.dateRange ? esc(st.dateRange) : `${t('tfDay')} ${num(st.startDay)}–${num(st.endDay)}`} · ${num(st.nights)} ${t('tfNights')}</span>
                               <span class="text-xs font-semibold text-stone-900">${state.budgetTier === 'all' ? `${fmtMoney(st.costLow)}–${fmtMoney(st.costHigh)}` : fmtMoney(st.costActive)}</span>
                             </div>
                             <h4 class="font-editorial text-2xl font-semibold text-stone-900 truncate mt-0.5">${idx + 1}. ${esc(lbl.gov)}</h4>
@@ -1848,6 +1935,15 @@
     setCurrency(c) { state.currency = c; saveState(); render(); },
     setBudgetTier(t) { state.budgetTier = t; saveState(); render(); },
     setTimeframe(tf) { state.timeframe = tf; saveState(); render(); },
+    setCustomDates(from, to) {
+      if (from) state.customFrom = from;
+      if (to) state.customTo = to;
+      if (state.customFrom && state.customTo && state.customTo < state.customFrom) {
+        state.customTo = state.customFrom;
+      }
+      saveState();
+      render();
+    },
     setNights(n) { state.nightsPerTrip = n; saveState(); render(); },
     setTravelMode(m) { state.travelMode = m; saveState(); render(); },
     setScopeMode(s) { state.scopeMode = s; saveState(); render(); },
@@ -1862,6 +1958,22 @@
     },
     setPartyDetail(key, val) {
       state.party[key] = val;
+      saveState();
+      render();
+    },
+    setChildrenCount(count) {
+      const cc = Math.max(1, Math.min(6, Number(count || 1)));
+      const prev = Array.isArray(state.party.childrenAges) ? state.party.childrenAges : [6, 10];
+      state.party.childrenCount = cc;
+      state.party.childrenAges = Array.from({ length: cc }, (_, i) => Number(prev[i] ?? Math.min(16, 4 + i * 3)));
+      saveState();
+      render();
+    },
+    setChildAge(idx, age) {
+      const cc = Math.max(1, Number(state.party.childrenCount || 2));
+      const ages = Array.from({ length: cc }, (_, i) => Number((state.party.childrenAges || [])[i] ?? 8));
+      ages[idx] = Math.max(0, Math.min(17, Number(age || 0)));
+      state.party.childrenAges = ages;
       saveState();
       render();
     },
