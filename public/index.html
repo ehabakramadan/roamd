@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>roamd — Your Year, Mapped. Your Memories, Filmed.</title>
-  <meta name="description" content="A serene, travel-first seasonal planner, personal memory vault, and cinematic storyboard for your year of journeys." />
+  <title>ROAMD — Live the world, in season.</title>
+  <meta name="description" content="One intelligent home to plan your entire year of travel around climate, rates, work, and family—and keep every place, meal, and memory alive." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -15,54 +15,72 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <style>
     :root {
-      --linen: #FBF9F5;
-      --paper: #FFFFFF;
-      --ink: #1C1917;
-      --muted: #57534E;
-      --terracotta: #C25934;
-      --sea: #0F766E;
-      --stone: #E7E2DA;
+      --bg-canvas: #FAF7F2;
+      --bg-tint: #F3ECE1;
+      --ink: #1B1917;
+      --accent: #B8502D;
+      --accent-soft: #FDF2EC;
+      --secondary: #0F766E;
+      --gold: #B78338;
+      --theme-pattern: none;
     }
     html, body {
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--linen);
+      background-color: var(--bg-canvas);
       color: var(--ink);
       font-size: 16px;
-      line-height: 1.6;
+      line-height: 1.62;
       scroll-behavior: smooth;
+      transition: background-color 0.45s ease, color 0.35s ease;
+    }
+    body {
+      background-image: var(--theme-pattern);
+      background-repeat: repeat;
     }
     html[dir="rtl"], html[dir="rtl"] body {
-      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Cairo', 'Readex Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .font-serif-travel {
-      font-family: 'Fraunces', Georgia, serif;
-      font-variation-settings: "SOFT" 50, "WONK" 1;
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    html[dir="rtl"] .font-editorial {
+      font-family: 'Readex Pro', 'Cairo', sans-serif;
+      letter-spacing: -0.01em;
     }
 
-    /* Original, purely typographic roamd wordmark — zero icons, zero vectors */
-    .roamd-mark {
-      font-family: 'Fraunces', Georgia, serif;
-      font-weight: 600;
-      letter-spacing: -0.04em;
-      line-height: 1;
+    /* Bespoke ROAMD English wordmark (always LTR so letters never scatter in Arabic!) */
+    .roamd-logo-en {
+      direction: ltr;
+      unicode-bidi: isolate;
       display: inline-flex;
-      align-items: baseline;
-      color: var(--ink);
+      align-items: center;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      line-height: 1;
+      text-transform: uppercase;
+      gap: 0.04em;
     }
-    .roamd-mark .mark-a {
-      font-style: italic;
-      font-weight: 500;
-      color: var(--terracotta);
-      padding-right: 1px;
-    }
-    .roamd-mark-light {
-      color: #FFFFFF;
-    }
-    .roamd-mark-light .mark-a {
-      color: #FDBA74;
+    /* Bespoke Arabic wordmark رومد */
+    .roamd-logo-ar {
+      direction: rtl;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      font-family: 'Readex Pro', 'Cairo', sans-serif;
+      font-weight: 700;
+      line-height: 1;
     }
 
-    /* Gentle Ken Burns for Movie Mode */
+    /* Accent utilities driven by dynamic country/city theme */
+    .bg-theme-accent { background-color: var(--accent); }
+    .text-theme-accent { color: var(--accent); }
+    .border-theme-accent { border-color: var(--accent); }
+    .bg-theme-secondary { background-color: var(--secondary); }
+    .text-theme-secondary { color: var(--secondary); }
+    .bg-theme-soft { background-color: var(--accent-soft); }
+
     @keyframes kenBurns {
       0%   { transform: scale(1.0) translate3d(0, 0, 0); }
       100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
@@ -75,26 +93,25 @@
     }
     .fade-soft { animation: fadeSoft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    /* Clean scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(28, 25, 23, 0.16); border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-orange-100 selection:text-stone-900">
   <div id="app"></div>
 
-  <!-- Fullscreen Cinematic Movie Modal -->
+  <!-- Fullscreen Cinematic Story Modal -->
   <div id="movieModal" class="fixed inset-0 z-50 hidden bg-stone-950 text-white flex-col"></div>
 
-  <!-- Lightbox / Sign-In / Filter Drawer Modal -->
+  <!-- Lightbox / Sign-In Modal -->
   <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-stone-950/80 backdrop-blur-md items-center justify-center p-4"></div>
 
   <!-- Gentle Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-stone-900 text-stone-50 text-sm font-medium px-5 py-3 rounded-full shadow-xl"></div>
+  <div id="toast" class="fixed bottom-24 md:bottom-6 right-5 md:right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-stone-900 text-stone-50 text-sm font-medium px-5 py-3 rounded-full shadow-xl"></div>
 
   <script src="/egypt2027Data.js"></script>
   <script src="/mapMeta.js"></script>
+  <script src="/countryThemes.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

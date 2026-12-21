@@ -1,12 +1,17 @@
-// roamd — Editorial Travel Planner, Multi-Select Party & Budget Engine,
-// Interactive Map, Memory Vault (IndexedDB), Cinematic Storyboard Movie, Founder Auth & Social Studio
+// ROAMD — "Live the world, in season."
+// Complete Makeover: Bespoke Bilingual Logo (ROAMD / رومد), Dynamic Country & City Cultural Themes,
+// 12-Month Interactive Season Ribbon, Multi-Select Party & All-Tier Budget Engine,
+// Interactive Map, Multi-Image Galleries, Live Shows, Per-Attraction Media/Ticket Upload,
+// Memory Vault (IndexedDB), Story Player, Founder Firebase Auth & WhatsApp/Social Studio.
 
 (function () {
-  const STORAGE_KEY = 'roamd_editorial_v3';
+  const STORAGE_KEY = 'roamd_v4_season';
   const DB_NAME = 'roamd_photos_db_v1';
   const PHOTO_STORE = 'photos';
   const FOUNDER_EMAIL = 'ehabramadan@gmail.com';
   const EPISODES = window.ROAMD_EGYPT_2027 || [];
+  const THEMES = window.ROAMD_COUNTRY_THEMES || {};
+  const CITY_ACCENTS = window.ROAMD_CITY_ACCENTS || {};
   const FX = window.ROAMD_FX || {
     EGP: { symbol: 'EGP', rate: 1 },
     USD: { symbol: '$', rate: 1 / 50.5 },
@@ -14,7 +19,38 @@
     GBP: { symbol: '£', rate: 1 / 64.0 },
   };
 
-  // Firebase Auth (uses existing sos-eg Auth so Founder password is never hardcoded)
+  // Arabic month & city display names for natural Egyptian Arabic localization
+  const AR_EPISODES = {
+    'ep-01-luxor-aswan': { month: 'يناير ٢٠٢٧', monthShort: 'يناير', gov: 'الأقصر وأسوان', title: 'إشراقة النيل الذهبي', sub: 'معابد ومركب شراعي وشمس الشتاء الدافية على النيل' },
+    'ep-02-siwa': { month: 'فبراير ٢٠٢٧', monthShort: 'فبراير', gov: 'واحة سيوة', title: 'بحيرات الملح والنجوم', sub: 'هدوء الصحراء وبحيرات الملح الفيروزية قبل رمضان' },
+    'ep-03-historic-cairo': { month: 'مارس ٢٠٢٧', monthShort: 'مارس', gov: 'القاهرة التاريخية', title: 'فوانيس القاهرة القديمة', sub: 'شارع المعز والقاهرة القبطية وليالي رمضان والعيد' },
+    'ep-04-fayoum': { month: 'أبريل ٢٠٢٧', monthShort: 'أبريل', gov: 'الفيوم وقرية تونس', title: 'الفخار والشلالات والبحيرة السحرية', sub: 'قرية تونس ووادي الريان ووادي الحيتان في ربيع مصر' },
+    'ep-05-south-sinai': { month: 'مايو ٢٠٢٧', monthShort: 'مايو', gov: 'جنوب سيناء ودهب', title: 'جبال سيناء والشعاب المرجانية', sub: 'سانت كاترين ودهب وشرم الشيخ في شم النسيم والعيد' },
+    'ep-06-red-sea': { month: 'يونيو ٢٠٢٧', monthShort: 'يونيو', gov: 'الجونة وسهل حشيش', title: 'المارينا واللاجون والشغل أونلاين', sub: 'أحلى شهر للشغل من البحر الأحمر وجزر الجفتون' },
+    'ep-07-north-coast': { month: 'يوليو ٢٠٢٧', monthShort: 'يوليو', gov: 'الساحل ورأس الحكمة', title: 'فيروز الساحل الشمالي', sub: 'مراسي وألماظة باي ورأس الحكمة والعلمين الجديدة' },
+    'ep-08-alexandria': { month: 'أغسطس ٢٠٢٧', monthShort: 'أغسطس', gov: 'الإسكندرية ورشيد', title: 'عروس البحر المتوسط', sub: 'مكتبة الإسكندرية وقلعة قايتباي والمنتزه ومدينة رشيد' },
+    'ep-09-marsa-alam': { month: 'سبتمبر ٢٠٢٧', monthShort: 'سبتمبر', gov: 'مرسى علم وبورت غالب', title: 'الدلافين والشعاب البكر', sub: 'بيت الدلافين سطايح وأبو دباب ومحمية وادي الجمال' },
+    'ep-10-giza-saqqara': { month: 'أكتوبر ٢٠٢٧', monthShort: 'أكتوبر', gov: 'الجيزة وسقارة', title: 'الأهرامات والمتحف الكبير', sub: 'المتحف المصري الكبير وهضبة الجيزة وسقارة ودهشور' },
+    'ep-11-white-desert': { month: 'نوفمبر ٢٠٢٧', monthShort: 'نوفمبر', gov: 'الصحراء البيضاء', title: 'تحت مليار نجمة', sub: 'الصحراء البيضاء والسوداء وجبل الكريستال والواحات البحرية' },
+    'ep-12-nubia-abu-simbel': { month: 'ديسمبر ٢٠٢٧', monthShort: 'ديسمبر', gov: 'النوبة وأبو سمبل', title: 'ألوان النوبة وختام السنة', sub: 'جزيرة إلفنتين وغرب سهيل ومعبد أبو سمبل في شمس ديسمبر' },
+  };
+
+  const EPISODE_EXTRAS = {
+    'ep-01-luxor-aswan': { show: { id: 'lx-s1', name: 'Karnak Sound & Light Show + Sunrise Balloon', cat: 'Live Show', tip: 'Dramatic night illumination walking through the ancient temple columns.' }, gallery: ['/images/ep01-luxor.jpg', '/images/ep12-nubia.jpg', '/images/ep10-giza.jpg', '/images/ep03-cairo.jpg'] },
+    'ep-02-siwa': { show: { id: 'sw-s1', name: 'Siwan Amazigh Flute & Campfire Music Night', cat: 'Live Show', tip: 'Acoustic traditional desert music under the stars at Fatnas Island.' }, gallery: ['/images/ep02-siwa.jpg', '/images/ep11-whitedesert.jpg', '/images/ep04-fayoum.jpg', '/images/ep01-luxor.jpg'] },
+    'ep-03-historic-cairo': { show: { id: 'cr-s1', name: 'Al-Tannoura Sufi Whirling Show (Wekalet El Ghouri)', cat: 'Live Show', tip: 'Mesmerizing traditional Egyptian Sufi dance & live percussion in a 1504 courtyard.' }, gallery: ['/images/ep03-cairo.jpg', '/images/ep10-giza.jpg', '/images/ep08-alexandria.jpg', '/images/ep01-luxor.jpg'] },
+    'ep-04-fayoum': { show: { id: 'fy-s1', name: 'Tunis Village Pottery Festival & Sunset Dune Ride', cat: 'Live Show', tip: 'Live artisan demonstrations, folk music, and sandboarding at Magic Lake.' }, gallery: ['/images/ep04-fayoum.jpg', '/images/ep02-siwa.jpg', '/images/ep11-whitedesert.jpg', '/images/ep10-giza.jpg'] },
+    'ep-05-south-sinai': { show: { id: 'sn-s1', name: 'Bedouin Stargazing & Oud Night (Wadi Gnai)', cat: 'Live Show', tip: 'Live Bedouin oud music, mountain tea, and telescope night sky show.' }, gallery: ['/images/ep05-sinai.jpg', '/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg', '/images/ep11-whitedesert.jpg'] },
+    'ep-06-red-sea': { show: { id: 'rs-s1', name: 'Abu Tig Marina Live Music & Sunset Yacht Cruise', cat: 'Live Show', tip: 'Open-air waterfront acoustic evenings and cinema under the stars in El Gouna.' }, gallery: ['/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg', '/images/ep05-sinai.jpg', '/images/ep07-sahel.jpg'] },
+    'ep-07-north-coast': { show: { id: 'nc-s1', name: 'New Alamein Summer Festival & Beach Concerts', cat: 'Live Show', tip: 'Major Arabic & international live concerts right on the Mediterranean.' }, gallery: ['/images/ep07-sahel.jpg', '/images/ep08-alexandria.jpg', '/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg'] },
+    'ep-08-alexandria': { show: { id: 'ax-s1', name: 'Alexandria Opera House (Sayed Darwish Theatre)', cat: 'Live Show', tip: 'Classical Arabic & orchestral evenings in a 1921 Belle Époque theatre.' }, gallery: ['/images/ep08-alexandria.jpg', '/images/ep07-sahel.jpg', '/images/ep03-cairo.jpg', '/images/ep06-redsea.jpg'] },
+    'ep-09-marsa-alam': { show: { id: 'ma-s1', name: 'Port Ghalib Marina Nubian & Ababda Night', cat: 'Live Show', tip: 'Waterfront live folk performances & sunset dolphin-reef excursion.' }, gallery: ['/images/ep09-marsa.jpg', '/images/ep06-redsea.jpg', '/images/ep05-sinai.jpg', '/images/ep12-nubia.jpg'] },
+    'ep-10-giza-saqqara': { show: { id: 'gz-s1', name: 'Pyramids Sound & Light + Cairo Opera House', cat: 'Live Show', tip: 'Classic illuminated Sphinx show or evening concert at the Cairo Opera.' }, gallery: ['/images/ep10-giza.jpg', '/images/ep03-cairo.jpg', '/images/ep04-fayoum.jpg', '/images/ep01-luxor.jpg'] },
+    'ep-11-white-desert': { show: { id: 'wd-s1', name: 'Milky Way Desert Astronomy & Campfire Storytelling', cat: 'Live Show', tip: 'Nature’s greatest live show—zero light pollution under a billion stars.' }, gallery: ['/images/ep11-whitedesert.jpg', '/images/ep02-siwa.jpg', '/images/ep04-fayoum.jpg', '/images/ep05-sinai.jpg'] },
+    'ep-12-nubia-abu-simbel': { show: { id: 'nb-s1', name: 'Abu Simbel Sound & Light + Nubian Folk Drumming', cat: 'Live Show', tip: 'Projected history on Ramses II’s facade plus joyful Nubian music on Elephantine.' }, gallery: ['/images/ep12-nubia.jpg', '/images/ep01-luxor.jpg', '/images/ep09-marsa.jpg', '/images/ep05-sinai.jpg'] }
+  };
+
+  // Firebase Auth
   let fbAuth = null;
   try {
     if (window.firebase && !window.firebase.apps.length) {
@@ -28,52 +64,21 @@
     fbAuth = window.firebase ? window.firebase.auth() : null;
   } catch {}
 
-  // ---------- IndexedDB Photo Store ----------
+  // IndexedDB Photo Store
   let dbPromise = null;
   function openPhotoDB() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve, reject) => {
       const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(PHOTO_STORE)) {
-          db.createObjectStore(PHOTO_STORE, { keyPath: 'id' });
-        }
-      };
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(PHOTO_STORE)) req.result.createObjectStore(PHOTO_STORE, { keyPath: 'id' }); };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
     return dbPromise;
   }
-  async function idbPutPhoto(photo) {
-    const db = await openPhotoDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(PHOTO_STORE, 'readwrite');
-      tx.objectStore(PHOTO_STORE).put(photo);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  }
-  async function idbDeletePhoto(id) {
-    const db = await openPhotoDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(PHOTO_STORE, 'readwrite');
-      tx.objectStore(PHOTO_STORE).delete(id);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  }
-  async function idbGetAllPhotos() {
-    try {
-      const db = await openPhotoDB();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(PHOTO_STORE, 'readonly');
-        const req = tx.objectStore(PHOTO_STORE).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    } catch { return []; }
-  }
+  async function idbPutPhoto(photo) { const db = await openPhotoDB(); return new Promise((res, rej) => { const tx = db.transaction(PHOTO_STORE, 'readwrite'); tx.objectStore(PHOTO_STORE).put(photo); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+  async function idbDeletePhoto(id) { const db = await openPhotoDB(); return new Promise((res, rej) => { const tx = db.transaction(PHOTO_STORE, 'readwrite'); tx.objectStore(PHOTO_STORE).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+  async function idbGetAllPhotos() { try { const db = await openPhotoDB(); return await new Promise((res, rej) => { const tx = db.transaction(PHOTO_STORE, 'readonly'); const req = tx.objectStore(PHOTO_STORE).getAll(); req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error); }); } catch { return []; } }
   function compressImageFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -86,39 +91,34 @@
             if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
             else { width = Math.round((width * maxDim) / height); height = maxDim; }
           }
-          const canvas = document.createElement('canvas');
-          canvas.width = width; canvas.height = height;
-          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
+          const c = document.createElement('canvas'); c.width = width; c.height = height;
+          c.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(c.toDataURL('image/jpeg', 0.82));
         };
-        img.onerror = reject;
-        img.src = reader.result;
+        img.onerror = reject; img.src = reader.result;
       };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+      reader.onerror = reject; reader.readAsDataURL(file);
     });
   }
 
-  // ---------- State ----------
+  // State
   function defaultState() {
     return {
-      view: 'year', // 'year' | 'trip' | 'vault' | 'storyboard' | 'studio'
+      view: 'year',
+      country: 'egypt', // 'egypt' | 'morocco' | 'greece' | 'italy'
       selectedEpisodeId: EPISODES[0]?.id || '',
       tripTab: 'guide',
       regionFilter: 'All',
       guideCatFilter: 'All',
       showMap: true,
-      // Preferences
-      lang: 'en', // 'en' | 'ar' (Egyptian Arabic)
+      lang: 'en',
       currency: 'EGP',
-      budgetTier: 'all', // 'all' | 'low' | 'mid' | 'high'
+      budgetTier: 'all',
       nightsPerTrip: 3,
-      travelMode: 'bleisure', // 'bleisure' | 'leisure'
-      // Multi-select party composition
+      travelMode: 'bleisure',
       party: { couple: true, children: false, parents: false, pets: false },
-      scopeMode: 'global', // 'egypt' | 'global'
+      scopeMode: 'global',
       swappedEpisodes: {},
-      // User & Vault
       userEmail: '',
       vaultSearch: '',
       vaultEpisodeFilter: 'All',
@@ -130,10 +130,10 @@
       customFood: {},
       bookings: {},
       episodeNotes: {},
-      seriesTitle: 'Your year, mapped. Your memories, filmed.',
+      pastTrips: [],
+      showPastTripForm: false,
     };
   }
-
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -142,25 +142,17 @@
       return { ...defaultState(), ...parsed, party: { ...defaultState().party, ...(parsed.party || {}) } };
     } catch { return defaultState(); }
   }
-
   let state = loadState();
   let photos = [];
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-  }
-
-  function esc(str) {
-    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
+  function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function fmtMoney(egpAmount) {
     const cur = FX[state.currency] || FX.EGP;
     const val = Math.round(Number(egpAmount || 0) * cur.rate);
     if (state.currency === 'EGP') return `${val.toLocaleString('en-US')} EGP`;
     return `${cur.symbol}${val.toLocaleString('en-US')}`;
   }
-
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -169,143 +161,171 @@
     el.classList.remove('opacity-0', 'translate-y-2');
     el.classList.add('opacity-100', 'translate-y-0');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.classList.add('opacity-0', 'translate-y-2');
-      el.classList.remove('opacity-100', 'translate-y-0');
-    }, 2600);
+    toastTimer = setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); el.classList.remove('opacity-100', 'translate-y-0'); }, 2600);
   }
 
-  // ---------- Party & Pricing Calculators ----------
+  // Copy Dictionary (EN + natural Egyptian Arabic)
+  const COPY = {
+    en: {
+      navExplore: 'Explore', navPlan: 'Planner', navVault: 'Vault', navStory: 'Story',
+      signIn: 'Sign in', founder: 'Founder',
+      ctaExplore: 'Plan Your Year', ctaStory: 'Preview Year Story',
+      tailorTitle: 'Shape your year', tailorSub: 'Choose your budget, companions, work style, and global rate checks.',
+      estYear: 'Estimated year', nightsMo: 'nights/mo',
+      budgetTier: 'Budget', bAll: 'All', bLow: 'Budget', bMid: 'Mid', bHigh: 'Luxury',
+      whosGoing: 'Companions', selectMulti: '(select multiple)',
+      pCouple: 'Couple', pChildren: 'Children', pParents: 'Elderly Parents', pPets: '3 Cats',
+      styleScope: 'Style & Scope', mBleisure: 'Remote + Leisure', mLeisure: 'Pure Leisure',
+      sGlobal: '+ Global Swaps', sEgypt: 'Local Only',
+      routeTitle: '12-Month Route Atlas', routeSub: 'Tap any numbered stop to inspect climate, transit, and live costs.',
+      hideMap: 'Hide map', showMap: 'Show map',
+      twelveTitle: 'Twelve Months, In Season', twelveSub: 'Every chapter timed to the finest weather, local occasions, and hotel value.',
+      galleryTitle: 'Destination Gallery',
+      tabPlaces: 'Places, Culture & Shows', tabFood: 'Dining & Dishes', tabBook: 'Tickets & Bookings', tabPhotos: 'Photos & Notes',
+      addPhotoTicket: '+ Photo / Ticket',
+      vaultTitle: 'Memory Vault', vaultSub: 'Every photo and ticket you save—instantly searchable by city, attraction, or dish.',
+      storyTitle: 'Twelve Chapters of 2027', storySub: 'Relive your year as a quiet, widescreen travel anthology.',
+      playStory: 'Play Full Year Story',
+      backToEgypt: 'Open Full 12-Month Egypt Pilot →',
+      foundingBanner: 'Founding Member Offer · Register in January 2027 for 1 Full Year of ROAMD Pro Free',
+      addPastTrip: '+ Add Past Trip',
+      pastTripTitle: 'Archive a Past Trip',
+      pastTripSub: 'Upload photos or tickets from earlier trips—we automatically read each photo’s date to organize it in your vault.',
+      savePastTrip: 'Save Past Trip',
+      vaultEmptyTitle: 'Your vault is ready',
+      vaultEmptySub: 'Attach photos or tickets on any attraction or restaurant, or archive a past trip above.',
+      vaultSearchPh: 'Search by city, dish, attraction, or ticket...',
+      allChapters: 'All Chapters & Past Trips',
+      allCats: 'All Categories',
+      playChapter: 'Play Chapter',
+      openPlanner: 'Open Planner →',
+      signInDesc: 'Sign in with your Founder or Traveler account.',
+      emailPh: 'Email',
+      passwordPh: 'Password',
+      signOut: 'Sign out',
+    },
+    ar: {
+      navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
+      signIn: 'دخول', founder: 'المؤسس',
+      ctaExplore: 'خطط لسنتك', ctaStory: 'عرض حكاية السنة',
+      tailorTitle: 'ظبّط سنتك على مزاجك', tailorSub: 'اختار الميزانية ومين مسافر معاك وشغلك أونلاين والمقارنة العالمية.',
+      estYear: 'التكلفة التقديرية للسنة', nightsMo: 'ليالي/شهر',
+      budgetTier: 'الميزانية', bAll: 'الكل', bLow: 'اقتصادية', bMid: 'متوسطة', bHigh: 'فاخرة',
+      whosGoing: 'مين مسافر معاك؟', selectMulti: '(اختار أكتر من واحد)',
+      pCouple: 'أنا وزوجتي', pChildren: 'الأولاد', pParents: 'الوالد والوالدة', pPets: '٣ قطط',
+      styleScope: 'الأسلوب والنطاق', mBleisure: 'شغل أونلاين + فسحة', mLeisure: 'فسحة بس',
+      sGlobal: '+ بدائل عالمية', sEgypt: 'محلي بس',
+      routeTitle: 'أطلس رحلات الـ ١٢ شهر', routeSub: 'اضغط على أي مدينة على الخريطة عشان تشوف الجو والمواصلات والأسعار.',
+      hideMap: 'إخفاء الخريطة', showMap: 'إظهار الخريطة',
+      twelveTitle: '١٢ شهر في أجمل مواسمهم', twelveSub: 'كل رحلة في أحلى جو ليها ومع الأعياد وأفضل أسعار الفنادق.',
+      galleryTitle: 'معرض صور الوجهة',
+      tabPlaces: 'الأماكن والثقافة والعروض', tabFood: 'المطاعم والأكل', tabBook: 'التذاكر والحجوزات', tabPhotos: 'الصور والمذكرات',
+      addPhotoTicket: '+ صورة / تذكرة',
+      vaultTitle: 'خزنة الذكريات', vaultSub: 'كل صورك وتذاكرك متصنفة بالمدينة والمكان والأكلة — تلاقي أي ذكرى في ثواني.',
+      storyTitle: '١٢ فصل من حكاية ٢٠٢٧', storySub: 'اتفرج على رحلات سنتك كلها كفيلم تسجيلي هادي وممتع.',
+      playStory: 'شغّل حكاية السنة',
+      backToEgypt: 'افتح خطة الـ ١٢ شهر الكاملة لمصر ←',
+      foundingBanner: 'عرض الأعضاء المؤسسين · سجّل في يناير ٢٠٢٧ واحصل على سنة كاملة مجاناً من ROAMD Pro',
+      addPastTrip: '+ أضف رحلة سابقة',
+      pastTripTitle: 'أضف رحلة سابقة للأرشيف',
+      pastTripSub: 'ارفع صور أو تذاكر أي رحلة قديمة — هنقرا تاريخ كل صورة تلقائي ونرتبها في خزنتك.',
+      savePastTrip: 'حفظ الرحلة السابقة',
+      vaultEmptyTitle: 'خزنتك جاهزة لذكرياتك',
+      vaultEmptySub: 'ارفع صور أو تذاكر من أي معلم أو مطعم، أو أضف رحلة سابقة من الزرار فوق.',
+      vaultSearchPh: 'ابحث بالمدينة، الأكلة، المكان، أو التذكرة...',
+      allChapters: 'كل الشهور والرحلات السابقة',
+      allCats: 'كل التصنيفات',
+      playChapter: 'شغّل الفصل',
+      openPlanner: 'افتح التفاصيل ←',
+      signInDesc: 'سجّل دخول بحساب المؤسس أو المسافر.',
+      emailPh: 'البريد الإلكتروني',
+      passwordPh: 'كلمة المرور',
+      signOut: 'تسجيل خروج',
+    }
+  };
+  function t(k) { return (COPY[state.lang] || COPY.en)[k] || COPY.en[k] || k; }
+  function epLabel(ep) {
+    if (state.lang === 'ar' && AR_EPISODES[ep.id]) return AR_EPISODES[ep.id];
+    return { month: ep.month, monthShort: ep.monthShort, gov: ep.governorate, title: ep.title, sub: ep.subtitle };
+  }
+
+  // ---------- Bespoke Bilingual Logo (ROAMD in EN with integrated globe-O · رومد in Arabic!) ----------
+  function renderLogo(light = false) {
+    if (state.lang === 'ar') {
+      const col = light ? '#FFFFFF' : 'var(--ink)';
+      const arcCol = light ? '#FDBA74' : 'var(--accent)';
+      return `
+        <span class="roamd-logo-ar" style="color:${col};">
+          <span class="text-[28px] sm:text-[32px] tracking-tight leading-none">رومـد</span>
+          <svg width="58" height="7" viewBox="0 0 58 7" class="mt-0.5" aria-hidden="true">
+            <path d="M2 5.5 Q29 -0.5 56 5.5" fill="none" stroke="${arcCol}" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+      `;
+    }
+    const textCol = light ? '#FFFFFF' : 'var(--ink)';
+    const globeCol = light ? '#FDBA74' : 'var(--accent)';
+    return `
+      <span class="roamd-logo-en text-[22px] sm:text-[25px]" dir="ltr" style="color:${textCol};">
+        <span>R</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" class="inline-block -ml-1 mr-0.5" aria-label="O">
+          <circle cx="12" cy="12" r="9.2" fill="none" stroke="${globeCol}" stroke-width="2.2"/>
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.2" fill="none" stroke="${globeCol}" stroke-width="1.3" opacity="0.85"/>
+          <line x1="3" y1="12" x2="21" y2="12" stroke="${globeCol}" stroke-width="1.3" opacity="0.85"/>
+        </svg>
+        <span>AMD</span>
+      </span>
+    `;
+  }
+
+  // ---------- Dynamic Country & City Theme Engine ----------
+  function applyTheme() {
+    const theme = THEMES[state.country] || THEMES.egypt;
+    const root = document.documentElement;
+    if (theme?.vars) {
+      for (const [k, v] of Object.entries(theme.vars)) root.style.setProperty(k, v);
+    }
+    if (state.view === 'trip' && state.country === 'egypt' && CITY_ACCENTS[state.selectedEpisodeId]) {
+      root.style.setProperty('--accent', CITY_ACCENTS[state.selectedEpisodeId].accent);
+    }
+    if (theme?.patternSvg) {
+      const encoded = 'url("data:image/svg+xml,' + encodeURIComponent(theme.patternSvg) + '")';
+      root.style.setProperty('--theme-pattern', encoded);
+    }
+    root.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    root.lang = state.lang === 'ar' ? 'ar' : 'en';
+  }
+
+  // ---------- Helpers ----------
   function getPartyMultiplier() {
     const p = state.party || {};
-    let mult = 0;
-    let rooms = 0;
+    let mult = 0, rooms = 0;
     if (p.couple) { mult += 1.0; rooms += 1; }
     if (p.children) { mult += 0.45; rooms += 1; }
     if (p.parents) { mult += 0.75; rooms += 1; }
     if (mult === 0) { mult = 1.0; rooms = 1; }
     return { mult, rooms };
   }
-
   function getPartySummary() {
     const p = state.party || {};
     const parts = [];
-    if (p.couple) parts.push('Couple');
-    if (p.children) parts.push('Children');
-    if (p.parents) parts.push('Elderly Parents');
-    if (p.pets) parts.push('3 Cats');
-    return parts.length ? parts.join(' + ') : 'Solo / Couple';
+    if (p.couple) parts.push(t('pCouple'));
+    if (p.children) parts.push(t('pChildren'));
+    if (p.parents) parts.push(t('pParents'));
+    if (p.pets) parts.push(t('pPets'));
+    return parts.length ? parts.join(' + ') : t('pCouple');
   }
-
-  function getEpisode(id) { return EPISODES.find((e) => e.id === id) || EPISODES[0]; }
+  function getEpisode(id) {
+    const found = EPISODES.find((e) => e.id === id);
+    if (found) return found;
+    const pt = (state.pastTrips || []).find((x) => x.id === id);
+    if (pt) return { id: pt.id, month: pt.date || 'Past Trip', monthShort: pt.date || 'Past', governorate: pt.location, title: pt.title, subtitle: pt.location, isPast: true };
+    return EPISODES[0];
+  }
   function getEpisodePhoto(ep) {
-    const userPhoto = photos.find((p) => p.episodeId === ep.id);
-    if (userPhoto) return userPhoto.dataUrl;
-    return (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
+    const u = photos.find((p) => p.episodeId === ep.id);
+    return u ? u.dataUrl : (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
   }
-  // ---------- Egyptian Arabic & English UI Copy ----------
-  const I18N = {
-    en: {
-      navDest: 'Destinations', navTrip: 'Trip Planner', navMem: 'Memories', navFilm: 'Film',
-      signIn: 'Sign in', founder: 'Founder',
-      heroKicker: 'Season 01 · 12-Month Journeys · Expandable Worldwide',
-      heroTitle: 'Your year, mapped.<br/>Your memories, filmed.',
-      heroSub: 'Plan twelve months of seasonal travel around weather, holidays, remote work, family, and budget—then keep every photo, dish, and ticket in one calm place.',
-      watchFilm: 'Watch 2027 Film', openVault: 'Open Memory Vault',
-      tailorTitle: 'Tailor your year', tailorSub: 'Pick your budget, who is coming with you, and how you want to travel.',
-      estYear: 'Estimated year', budgetTier: 'Budget Tier',
-      bAll: 'All', bLow: 'Budget', bMid: 'Mid', bHigh: 'Luxury',
-      whosGoing: 'Who is traveling?', selectMulti: '(select multiple)',
-      pCouple: 'Couple', pChildren: 'Children', pParents: 'Elderly Parents', pPets: '3 Cats (Pet-Friendly)',
-      styleScope: 'Style & Scope', mBleisure: 'Remote + Leisure', mLeisure: 'Pure Leisure',
-      sGlobal: 'Egypt + Global Swaps', sEgypt: 'Egypt Only', nightsMo: 'nights/mo',
-      routeTitle: 'Your 12-Month Route', routeSub: 'Tap any stop on the map to see weather, transit, and live costs.',
-      hideMap: 'Hide map', showMap: 'Show map',
-      twelveTitle: 'Twelve Months of Journeys', twelveSub: 'Timed to the best weather, local occasions, and hotel rates of the year.',
-      tabPlaces: 'Places, Culture & Shows', tabFood: 'Dining & Dishes', tabBook: 'Tickets & Bookings', tabPhotos: 'Photos & Journal',
-      addPhotoTicket: '+ Photo / Ticket',
-      galleryTitle: 'Destination Gallery',
-      vaultTitle: 'Memory Vault', vaultSub: 'Find any photo or ticket by city, attraction, or dish in seconds.',
-      filmTitle: '12-Episode Documentary Series', playFullFilm: 'Play Full 12-Episode Film',
-    },
-    ar: {
-      navDest: 'الوجهات', navTrip: 'خطة الرحلة', navMem: 'ذكرياتي', navFilm: 'الفيلم',
-      signIn: 'تسجيل الدخول', founder: 'المؤسس',
-      heroKicker: 'الموسم الأول · ١٢ شهر سفر · قابل للتوسع عالمياً',
-      heroTitle: 'سنتك كلها متخططة.<br/>وذكرياتك متصورة كفيلم.',
-      heroSub: 'خطط لسنة كاملة من السفر حسب الجو والأعياد والشغل أونلاين والعيلة والميزانية — واحفظ صورك وأكلاتك وتذاكرك في مكان واحد سهل وبسيط.',
-      watchFilm: 'شاهد فيلم ٢٠٢٧', openVault: 'افتح ألبوم الذكريات',
-      tailorTitle: 'ظبّط خطة سنتك', tailorSub: 'اختار الميزانية ومين مسافر معاك وطبيعة السفر — وكل الأسعار هتتحدث فوراً.',
-      estYear: 'التكلفة التقديرية للسنة', budgetTier: 'الميزانية',
-      bAll: 'الكل', bLow: 'اقتصادية', bMid: 'متوسطة', bHigh: 'فاخرة',
-      whosGoing: 'مين مسافر معاك؟', selectMulti: '(تقدر تختار أكتر من اختيار)',
-      pCouple: 'أنا وزوجتي', pChildren: 'الأولاد', pParents: 'الوالد والوالدة', pPets: '٣ قطط (مناسب للحيوانات)',
-      styleScope: 'نوع السفر والنطاق', mBleisure: 'شغل أونلاين + فسحة', mLeisure: 'فسحة بس',
-      sGlobal: 'مصر + بدائل عالمية', sEgypt: 'مصر بس', nightsMo: 'ليالي/شهر',
-      routeTitle: 'خريطة رحلات الـ ١٢ شهر', routeSub: 'اضغط على أي مدينة على الخريطة عشان تشوف الجو والمواصلات والتكلفة.',
-      hideMap: 'إخفاء الخريطة', showMap: 'إظهار الخريطة',
-      twelveTitle: 'رحلات الـ ١٢ شهر', twelveSub: 'متوزعة على أحلى جو في السنة والمناسبات والأعياد وأفضل أسعار الفنادق.',
-      tabPlaces: 'الأماكن والثقافة والعروض', tabFood: 'المطاعم والأكل', tabBook: 'التذاكر والحجوزات', tabPhotos: 'الصور والمذكرات',
-      addPhotoTicket: '+ صورة / تذكرة',
-      galleryTitle: 'معرض صور الوجهة',
-      vaultTitle: 'ألبوم الذكريات', vaultSub: 'دوّر على أي صورة أو تذكرة بالمدينة أو المكان أو الأكلة في ثواني.',
-      filmTitle: 'مسلسل رحلات السنة · ١٢ حلقة', playFullFilm: 'شغّل فيلم السنة بالكامل',
-    }
-  };
-  function t(key) { return (I18N[state.lang] || I18N.en)[key] || I18N.en[key] || key; }
-
-  // Live Shows / Entertainment + Multi-Image Gallery per Episode
-  const EPISODE_EXTRAS = {
-    'ep-01-luxor-aswan': {
-      show: { id: 'lx-s1', name: 'Karnak Sound & Light Show + Sunrise Balloon', cat: 'Live Show', tip: 'Dramatic night illumination walking through the ancient temple columns.' },
-      gallery: ['/images/ep01-luxor.jpg', '/images/ep12-nubia.jpg', '/images/ep10-giza.jpg', '/images/ep03-cairo.jpg']
-    },
-    'ep-02-siwa': {
-      show: { id: 'sw-s1', name: 'Siwan Amazigh Flute & Campfire Music Night', cat: 'Live Show', tip: 'Acoustic traditional desert music under the stars at Fatnas Island.' },
-      gallery: ['/images/ep02-siwa.jpg', '/images/ep11-whitedesert.jpg', '/images/ep04-fayoum.jpg', '/images/ep01-luxor.jpg']
-    },
-    'ep-03-historic-cairo': {
-      show: { id: 'cr-s1', name: 'Al-Tannoura Sufi Whirling Show (Wekalet El Ghouri)', cat: 'Live Show', tip: 'Mesmerizing traditional Egyptian Sufi dance & live percussion in a 1504 courtyard.' },
-      gallery: ['/images/ep03-cairo.jpg', '/images/ep10-giza.jpg', '/images/ep08-alexandria.jpg', '/images/ep01-luxor.jpg']
-    },
-    'ep-04-fayoum': {
-      show: { id: 'fy-s1', name: 'Tunis Village Pottery Festival & Sunset Dune Ride', cat: 'Live Show', tip: 'Live artisan demonstrations, folk music, and sandboarding at Magic Lake.' },
-      gallery: ['/images/ep04-fayoum.jpg', '/images/ep02-siwa.jpg', '/images/ep11-whitedesert.jpg', '/images/ep10-giza.jpg']
-    },
-    'ep-05-south-sinai': {
-      show: { id: 'sn-s1', name: 'Bedouin Stargazing & Oud Night (Wadi Gnai)', cat: 'Live Show', tip: 'Live Bedouin oud music, mountain tea, and telescope night sky show.' },
-      gallery: ['/images/ep05-sinai.jpg', '/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg', '/images/ep11-whitedesert.jpg']
-    },
-    'ep-06-red-sea': {
-      show: { id: 'rs-s1', name: 'Abu Tig Marina Live Music & Sunset Yacht Cruise', cat: 'Live Show', tip: 'Open-air waterfront acoustic evenings and cinema under the stars in El Gouna.' },
-      gallery: ['/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg', '/images/ep05-sinai.jpg', '/images/ep07-sahel.jpg']
-    },
-    'ep-07-north-coast': {
-      show: { id: 'nc-s1', name: 'New Alamein Summer Festival & Beach Concerts', cat: 'Live Show', tip: 'Major Arabic & international live concerts right on the Mediterranean.' },
-      gallery: ['/images/ep07-sahel.jpg', '/images/ep08-alexandria.jpg', '/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg']
-    },
-    'ep-08-alexandria': {
-      show: { id: 'ax-s1', name: 'Alexandria Opera House (Sayed Darwish Theatre)', cat: 'Live Show', tip: 'Classical Arabic & orchestral evenings in a 1921 Belle Époque theatre.' },
-      gallery: ['/images/ep08-alexandria.jpg', '/images/ep07-sahel.jpg', '/images/ep03-cairo.jpg', '/images/ep06-redsea.jpg']
-    },
-    'ep-09-marsa-alam': {
-      show: { id: 'ma-s1', name: 'Port Ghalib Marina Nubian & Ababda Night', cat: 'Live Show', tip: 'Waterfront live folk performances & sunset dolphin-reef excursion.' },
-      gallery: ['/images/ep09-marsa.jpg', '/images/ep06-redsea.jpg', '/images/ep05-sinai.jpg', '/images/ep12-nubia.jpg']
-    },
-    'ep-10-giza-saqqara': {
-      show: { id: 'gz-s1', name: 'Pyramids Sound & Light + Cairo Opera House', cat: 'Live Show', tip: 'Classic illuminated Sphinx show or evening concert at the Cairo Opera.' },
-      gallery: ['/images/ep10-giza.jpg', '/images/ep03-cairo.jpg', '/images/ep04-fayoum.jpg', '/images/ep01-luxor.jpg']
-    },
-    'ep-11-white-desert': {
-      show: { id: 'wd-s1', name: 'Milky Way Desert Astronomy & Campfire Storytelling', cat: 'Live Show', tip: 'Nature’s greatest live show—zero light pollution under a billion stars.' },
-      gallery: ['/images/ep11-whitedesert.jpg', '/images/ep02-siwa.jpg', '/images/ep04-fayoum.jpg', '/images/ep05-sinai.jpg']
-    },
-    'ep-12-nubia-abu-simbel': {
-      show: { id: 'nb-s1', name: 'Abu Simbel Sound & Light + Nubian Folk Drumming', cat: 'Live Show', tip: 'Projected history on Ramses II’s facade plus joyful Nubian music on Elephantine.' },
-      gallery: ['/images/ep12-nubia.jpg', '/images/ep01-luxor.jpg', '/images/ep09-marsa.jpg', '/images/ep05-sinai.jpg']
-    }
-  };
-
   function getEpisodePlaces(ep) {
     const extraShow = EPISODE_EXTRAS[ep.id]?.show;
     return [...ep.attractions, ...(extraShow ? [extraShow] : []), ...(state.customPlaces[ep.id] || [])];
@@ -314,94 +334,74 @@
   function getEpisodeBookings(ep) { return state.bookings[ep.id] || []; }
   function getEpisodePhotos(epId) { return photos.filter((p) => p.episodeId === epId); }
   function getStatus(epId) { return state.episodeStatus[epId] || 'Planned'; }
-
+  function activeTierKey() { return state.budgetTier === 'all' ? 'mid' : state.budgetTier; }
   function calcDomesticForTier(ep, tierKey) {
     const tier = ep.pricing.tiers[tierKey] || ep.pricing.tiers.mid;
     const { mult } = getPartyMultiplier();
     const n = state.nightsPerTrip || 3;
     return Math.round((tier.nightlyEgp * n + tier.transportEgp + tier.dailyFoodActEgp * n) * mult);
   }
-
   function calcIntlForTier(ep, tierKey) {
     const base3n = ep.pricing.intlAlt?.total3NightEgp?.[tierKey] || 0;
     const { mult } = getPartyMultiplier();
-    const n = state.nightsPerTrip || 3;
-    const scale = n / 3;
-    return Math.round(base3n * scale * mult);
+    return Math.round(base3n * ((state.nightsPerTrip || 3) / 3) * mult);
   }
-
-  function activeTierKey() {
-    return state.budgetTier === 'all' ? 'mid' : state.budgetTier;
-  }
-
   function getPetAdvice(ep) {
     const roadTrips = ['ep-02-siwa', 'ep-03-historic-cairo', 'ep-04-fayoum', 'ep-06-red-sea', 'ep-07-north-coast', 'ep-08-alexandria', 'ep-10-giza-saqqara'];
-    if (ep.id === 'ep-11-white-desert') {
-      return { ok: false, label: 'Cat sitter advised', note: 'Overnight desert tenting is not ideal for 3 cats—arrange a trusted cat sitter for this 2-night safari.' };
-    }
-    if (roadTrips.includes(ep.id)) {
-      return { ok: true, label: 'Road-trip friendly for 3 cats', note: 'Drive with ventilated carriers and book a private villa, chalet, or pet-friendly apartment rather than a standard hotel room.' };
-    }
-    return { ok: true, label: 'Verify pet-friendly stay', note: 'Domestic airlines limit in-cabin pets per passenger—book a pet-friendly villa or consider driving for this stop.' };
+    if (ep.id === 'ep-11-white-desert') return { ok: false, label: state.lang === 'ar' ? 'يُفضّل جليس قطط' : 'Cat sitter advised', note: 'Overnight desert camping is not ideal for 3 cats—arrange a trusted cat sitter for this 2-night safari.' };
+    if (roadTrips.includes(ep.id)) return { ok: true, label: state.lang === 'ar' ? 'مناسب لـ ٣ قطط بالسيارة' : 'Road-trip friendly (3 cats)', note: 'Drive with ventilated carriers and book a private villa, chalet, or pet-friendly apartment.' };
+    return { ok: true, label: state.lang === 'ar' ? 'تأكيد إقامة للحيوانات' : 'Verify pet-friendly stay', note: 'Domestic flights cap in-cabin pets—consider a pet-friendly villa or private van.' };
   }
-
   function getAccessibilityNote(ep) {
-    if (ep.id === 'ep-11-white-desert' || ep.id === 'ep-02-siwa') {
-      return 'For elderly parents: long desert drives and soft sand—use a comfortable private SUV with rest stops and ground-floor oasis suites.';
-    }
-    if (ep.id === 'ep-05-south-sinai') {
-      return 'For elderly parents: skip the Mount Sinai climb and enjoy St. Catherine’s Monastery courtyard plus beachfront lagoon resorts in Dahab or Sharm.';
-    }
-    return 'For elderly parents: request ground-floor or elevator suites, private air-conditioned transfers, and morning sightseeing before 10:30 AM.';
+    if (ep.id === 'ep-11-white-desert' || ep.id === 'ep-02-siwa') return 'Long desert drives and soft sand—use a comfortable private SUV with rest stops and ground-floor oasis suites.';
+    if (ep.id === 'ep-05-south-sinai') return 'Skip the Mount Sinai summit climb for elderly parents—visit St. Catherine’s Monastery courtyard and beachfront resorts.';
+    return 'Request ground-floor or elevator suites, private air-conditioned transfers, and morning sightseeing before 10:30 AM.';
   }
-
   function computeMetrics() {
     const tk = activeTierKey();
-    let annualLow = 0, annualMid = 0, annualHigh = 0, annualActive = 0, swapCount = 0;
+    let annualLow = 0, annualMid = 0, annualHigh = 0, annualActive = 0;
     for (const ep of EPISODES) {
-      const l = calcDomesticForTier(ep, 'low');
-      const m = calcDomesticForTier(ep, 'mid');
-      const h = calcDomesticForTier(ep, 'high');
-      annualLow += l; annualMid += m; annualHigh += h;
+      annualLow += calcDomesticForTier(ep, 'low');
+      annualMid += calcDomesticForTier(ep, 'mid');
+      annualHigh += calcDomesticForTier(ep, 'high');
       const dom = calcDomesticForTier(ep, tk);
       const intl = calcIntlForTier(ep, tk);
-      if (intl > 0 && intl < dom) swapCount++;
       annualActive += state.scopeMode === 'global' && state.swappedEpisodes[ep.id] && intl > 0 ? intl : dom;
     }
-    return { annualLow, annualMid, annualHigh, annualActive, swapCount, totalPhotos: photos.length };
+    return { annualLow, annualMid, annualHigh, annualActive };
   }
 
-  // ---------- Calm, Uncrowded Header (Pure Typographic Logo, Zero Icons) ----------
+  // ---------- Calm, Uncrowded Header ----------
   function renderHeader() {
     const isFounder = (state.userEmail || '').toLowerCase() === FOUNDER_EMAIL;
     const links = [
-      { id: 'year', label: t('navDest') },
-      { id: 'trip', label: t('navTrip') },
-      { id: 'vault', label: t('navMem') },
-      { id: 'storyboard', label: t('navFilm') },
+      { id: 'year', label: t('navExplore') },
+      { id: 'trip', label: t('navPlan') },
+      { id: 'vault', label: t('navVault') },
+      { id: 'storyboard', label: t('navStory') },
     ];
     return `
-      <header class="sticky top-0 z-30 bg-[#FBF9F5]/92 backdrop-blur-md border-b border-stone-200/80">
+      <header class="sticky top-0 z-30 backdrop-blur-xl border-b border-stone-200/70" style="background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);">
         <div class="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
-          <button onclick="Roamd.go('year')" class="cursor-pointer text-left group">
-            <span class="roamd-mark text-3xl sm:text-[34px]">ro<span class="mark-a">a</span>md</span>
+          <button onclick="Roamd.go('year')" class="cursor-pointer text-left">
+            ${renderLogo(false)}
           </button>
 
-          <nav class="hidden md:flex items-center gap-8">
+          <nav class="hidden md:flex items-center gap-9">
             ${links
               .map(
                 (l) => `
               <button onclick="Roamd.go('${l.id}')" class="text-[15px] transition-colors cursor-pointer pb-1 ${
                   state.view === l.id
-                    ? 'text-stone-900 font-semibold border-b-2 border-[#C25934]'
-                    : 'text-stone-500 hover:text-stone-900 font-medium'
+                    ? 'font-semibold border-b-2 border-theme-accent text-stone-950'
+                    : 'text-stone-500 hover:text-stone-950 font-medium'
                 }">${l.label}</button>`
               )
               .join('')}
           </nav>
 
           <div class="flex items-center gap-3 sm:gap-4">
-            <button onclick="Roamd.toggleLang()" class="text-sm font-semibold px-3 py-1.5 rounded-full border border-stone-200 bg-white text-stone-800 hover:border-stone-400 cursor-pointer">
+            <button onclick="Roamd.toggleLang()" class="text-sm font-semibold px-3.5 py-1.5 rounded-full border border-stone-300/80 bg-white/80 text-stone-800 hover:border-stone-500 cursor-pointer">
               ${state.lang === 'ar' ? 'EN' : 'عربي'}
             </button>
 
@@ -410,277 +410,325 @@
             </select>
 
             <button onclick="Roamd.openSignIn()" class="text-sm font-semibold px-4 py-2 rounded-full transition-colors cursor-pointer ${
-              isFounder
-                ? 'bg-[#C25934]/12 text-[#9A3412] hover:bg-[#C25934]/20'
-                : 'bg-stone-900 text-stone-50 hover:bg-stone-800'
+              isFounder ? 'bg-theme-soft text-theme-accent border border-theme-accent/30' : 'bg-stone-900 text-stone-50 hover:bg-stone-800'
             }">
               ${isFounder ? t('founder') : state.userEmail ? esc(state.userEmail.split('@')[0]) : t('signIn')}
             </button>
           </div>
         </div>
-
-        <!-- Mobile simple text nav -->
-        <div class="md:hidden flex items-center justify-around border-t border-stone-200/60 py-2.5 px-4">
-          ${links
-            .map(
-              (l) => `
-            <button onclick="Roamd.go('${l.id}')" class="text-sm cursor-pointer ${
-                state.view === l.id ? 'text-[#C25934] font-semibold' : 'text-stone-500 font-medium'
-              }">${l.label}</button>`
-            )
-            .join('')}
-        </div>
       </header>
     `;
   }
 
-  // ---------- View 1: Editorial Destinations & Year Plan ----------
+  function renderMobileBottomNav() {
+    const items = [
+      { id: 'year', label: t('navExplore'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/>' },
+      { id: 'trip', label: t('navPlan'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>' },
+      { id: 'vault', label: t('navVault'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/>' },
+      { id: 'storyboard', label: t('navStory'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>' },
+    ];
+    return `
+      <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-stone-200/80 backdrop-blur-xl px-2 py-2 flex items-center justify-around" style="background-color: color-mix(in srgb, var(--bg-canvas) 95%, transparent); padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
+        ${items
+          .map(
+            (l) => `
+          <button onclick="Roamd.go('${l.id}')" class="flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-2xl min-w-[64px] transition-colors cursor-pointer ${
+              state.view === l.id ? 'text-theme-accent bg-theme-soft font-semibold' : 'text-stone-500 font-medium'
+            }">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">${l.icon}</svg>
+            <span class="text-[11px] leading-none">${l.label}</span>
+          </button>`
+          )
+          .join('')}
+      </nav>
+    `;
+  }
+
+  // ---------- View 1: Explore & Year Atlas ----------
   function renderYearPlan(metrics) {
-    const regions = ['All', ...Array.from(new Set(EPISODES.map((e) => e.region)))];
-    const filtered = state.regionFilter === 'All' ? EPISODES : EPISODES.filter((e) => e.region === state.regionFilter);
+    const theme = THEMES[state.country] || THEMES.egypt;
+    const isAr = state.lang === 'ar';
     const p = state.party || {};
 
     return `
       <main class="fade-soft">
-        <!-- Full-Bleed Editorial Travel Hero -->
-        <section class="relative h-[440px] sm:h-[500px] w-full overflow-hidden flex items-end">
-          <img src="/images/ep01-luxor.jpg" alt="Golden hour on the Nile" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/35 to-stone-950/15"></div>
-          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pb-12 sm:pb-14 text-white space-y-4">
-            <div class="text-xs sm:text-sm font-medium uppercase tracking-[0.22em] text-orange-200">
-              ${t('heroKicker')}
+        <!-- Founding Member subtle top announcement -->
+        <div class="text-center py-2 px-4 text-xs sm:text-sm font-medium text-white" style="background-color: var(--accent);">
+          ${t('foundingBanner')}
+        </div>
+
+        <!-- Full-Bleed Architectural Travel Hero + Country Theme Switcher + 12-Month Season Ribbon -->
+        <section class="relative min-h-[540px] sm:min-h-[600px] w-full overflow-hidden flex flex-col justify-between">
+          <img src="${theme.heroPhoto}" alt="${theme.nameEn}" class="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-stone-950/25"></div>
+
+          <!-- Top Floating Country Theme Switcher -->
+          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pt-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full bg-stone-950/45 backdrop-blur-md border border-white/15">
+              ${Object.values(THEMES)
+                .map(
+                  (c) => `
+                <button onclick="Roamd.setCountry('${c.id}')" class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
+                    state.country === c.id
+                      ? 'bg-white text-stone-900 shadow-sm'
+                      : 'text-white/85 hover:text-white hover:bg-white/10'
+                  }">${c.flag} ${isAr ? c.nameAr : c.nameEn}</button>`
+                )
+                .join('')}
             </div>
-            <h1 class="font-serif-travel text-4xl sm:text-6xl font-semibold leading-[1.08] max-w-3xl">
-              ${t('heroTitle')}
+            <span class="px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold tracking-wider uppercase">
+              ${isAr ? theme.seasonTagAr : theme.seasonTagEn}
+            </span>
+          </div>
+
+          <!-- Center Editorial Headline -->
+          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 py-10 text-white space-y-5">
+            <h1 class="font-editorial text-5xl sm:text-7xl font-semibold leading-[1.04] max-w-3xl">
+              ${isAr ? theme.heroHeadlineAr : theme.heroHeadlineEn}
             </h1>
-            <p class="text-stone-200 text-base sm:text-lg max-w-2xl leading-relaxed font-normal">
-              ${t('heroSub')}
+            <p class="text-stone-200 text-base sm:text-xl max-w-2xl leading-relaxed font-normal">
+              ${isAr ? theme.heroSubAr : theme.heroSubEn}
             </p>
-            <div class="flex flex-wrap items-center gap-3 pt-2">
-              <button onclick="Roamd.openMovie()" class="px-6 py-3 rounded-full bg-white text-stone-900 hover:bg-stone-100 text-sm font-semibold transition-colors cursor-pointer">
-                ${t('watchFilm')}
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="document.getElementById('planSection')?.scrollIntoView({behavior:'smooth'})" class="px-7 py-3.5 rounded-full bg-white text-stone-900 hover:bg-stone-100 text-sm font-semibold transition-colors cursor-pointer">
+                ${t('ctaExplore')}
               </button>
-              <button onclick="Roamd.go('vault')" class="px-6 py-3 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-sm font-semibold transition-colors cursor-pointer">
-                ${t('openVault')}
+              <button onclick="Roamd.openMovie()" class="px-7 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-sm font-semibold transition-colors cursor-pointer">
+                ${t('ctaStory')}
               </button>
             </div>
           </div>
+
+          <!-- Interactive 12-Month Season Filmstrip (Docked along Hero Bottom for Egypt) -->
+          ${
+            state.country === 'egypt'
+              ? `<div class="relative z-10 w-full border-t border-white/15 bg-stone-950/55 backdrop-blur-md">
+                  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-3.5 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+                    ${EPISODES.map((ep) => {
+                      const lbl = epLabel(ep);
+                      return `
+                        <button onclick="Roamd.openEpisode('${ep.id}')" class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-left transition-all cursor-pointer">
+                          <img src="${getEpisodePhoto(ep)}" class="w-9 h-9 rounded-xl object-cover shrink-0" />
+                          <div>
+                            <div class="text-[11px] font-semibold text-orange-200 leading-tight">${lbl.monthShort} · ${ep.climate.avgC}</div>
+                            <div class="text-xs font-semibold text-white whitespace-nowrap">${esc(lbl.gov.split('(')[0].trim())}</div>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>`
+              : `<div class="h-6"></div>`
+          }
         </section>
 
-        <div class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-12">
-          <!-- Calm, Spacious Travel Preferences Bar -->
-          <section class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-xs space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-100 pb-5">
-              <div>
-                <h2 class="font-serif-travel text-2xl sm:text-3xl font-semibold text-stone-900">${t('tailorTitle')}</h2>
-                <p class="text-sm text-stone-500 mt-1">${t('tailorSub')}</p>
-              </div>
-              <div class="sm:text-right">
-                <div class="text-xs font-medium text-stone-500">
-                  ${t('estYear')} (${state.nightsPerTrip} ${t('nightsMo')} · ${esc(getPartySummary())})
-                </div>
-                <div class="font-serif-travel text-2xl sm:text-3xl font-semibold text-stone-900 mt-0.5">
-                  ${
-                    state.budgetTier === 'all'
-                      ? `${fmtMoney(metrics.annualLow)} – ${fmtMoney(metrics.annualHigh)}`
-                      : fmtMoney(metrics.annualActive)
-                  }
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <!-- Budget Tier (with All!) -->
-              <div class="space-y-2.5">
-                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('budgetTier')}</div>
-                <div class="flex flex-wrap gap-2">
-                  ${[
-                    ['all', t('bAll')],
-                    ['low', t('bLow')],
-                    ['mid', t('bMid')],
-                    ['high', t('bHigh')],
-                  ]
-                    .map(
-                      ([k, lbl]) => `
-                    <button onclick="Roamd.setBudgetTier('${k}')" class="px-3.5 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
-                        state.budgetTier === k
-                          ? 'bg-stone-900 text-white border-stone-900'
-                          : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'
-                      }">${lbl}</button>`
-                    )
-                    .join('')}
-                </div>
-              </div>
-
-              <!-- Multi-Select Party Composition -->
-              <div class="space-y-2.5 lg:col-span-2">
-                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('whosGoing')} <span class="normal-case font-normal text-stone-400">${t('selectMulti')}</span></div>
-                <div class="flex flex-wrap gap-2">
-                  ${[
-                    ['couple', t('pCouple')],
-                    ['children', t('pChildren')],
-                    ['parents', t('pParents')],
-                    ['pets', t('pPets')],
-                  ]
-                    .map(
-                      ([k, lbl]) => `
-                    <button onclick="Roamd.toggleParty('${k}')" class="px-3.5 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
-                        p[k]
-                          ? 'bg-[#C25934] text-white border-[#C25934]'
-                          : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'
-                      }">${p[k] ? '✓ ' : ''}${lbl}</button>`
-                    )
-                    .join('')}
-                </div>
-              </div>
-
-              <!-- Style, Nights & Global Swaps -->
-              <div class="space-y-2.5">
-                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('styleScope')}</div>
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="Roamd.setTravelMode(state.travelMode === 'bleisure' ? 'leisure' : 'bleisure')" class="px-3.5 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
-                    state.travelMode === 'bleisure'
-                      ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                      : 'bg-stone-50 text-stone-700 border-stone-200'
-                  }">${state.travelMode === 'bleisure' ? t('mBleisure') : t('mLeisure')}</button>
-                  <button onclick="Roamd.setScopeMode(state.scopeMode === 'global' ? 'egypt' : 'global')" class="px-3.5 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
-                    state.scopeMode === 'global'
-                      ? 'bg-stone-900 text-white border-stone-900'
-                      : 'bg-stone-50 text-stone-700 border-stone-200'
-                  }">${state.scopeMode === 'global' ? t('sGlobal') : t('sEgypt')}</button>
-                  <select onchange="Roamd.setNights(Number(this.value))" aria-label="Nights per trip" class="px-3 py-2 rounded-full text-sm font-medium border border-stone-200 bg-stone-50 text-stone-700 outline-none cursor-pointer">
-                    ${[2, 3, 5, 7].map((n) => `<option value="${n}" ${state.nightsPerTrip === n ? 'selected' : ''}>${n} ${t('nightsMo')}</option>`).join('')}
-                  </select>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Clean Interactive Route Map (Collapsible) -->
-          <section class="bg-white rounded-3xl border border-stone-200/90 overflow-hidden shadow-xs">
-            <div class="px-6 py-4 flex items-center justify-between border-b border-stone-100">
-              <div>
-                <h3 class="font-serif-travel text-xl font-semibold text-stone-900">Your 12-Month Route</h3>
-                <p class="text-sm text-stone-500">Click any stop on the map to inspect climate, transit, and live costs.</p>
-              </div>
-              <button onclick="Roamd.toggleMap()" class="text-sm font-semibold text-[#C25934] hover:underline cursor-pointer">
-                ${state.showMap ? 'Hide map' : 'Show map'}
-              </button>
-            </div>
-            ${state.showMap ? `<div id="roamdYearMap" class="w-full h-80 sm:h-96 z-10"></div>` : ''}
-          </section>
-
-          <!-- Destinations Header & Region Filter -->
-          <section class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <h2 class="font-serif-travel text-3xl font-semibold text-stone-900">Twelve Months of Journeys</h2>
-                <p class="text-base text-stone-500 mt-1">Timed to the best weather, local occasions, and hotel rates of the year.</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                ${regions
-                  .map(
-                    (r) => `
-                  <button onclick="Roamd.setRegionFilter('${esc(r)}')" class="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
-                      state.regionFilter === r ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-400'
-                    }">${esc(r)}</button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-
-            <!-- Magazine-Style Destination Cards (Spacious, Real Photography, Easy to Read) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              ${filtered
-                .map((ep) => {
-                  const photo = getEpisodePhoto(ep);
-                  const tk = activeTierKey();
-                  const dom = calcDomesticForTier(ep, tk);
-                  const domLow = calcDomesticForTier(ep, 'low');
-                  const domHigh = calcDomesticForTier(ep, 'high');
-                  const intl = calcIntlForTier(ep, tk);
-                  const intlCheaper = state.scopeMode === 'global' && intl > 0 && intl < dom;
-                  const isSwapped = state.scopeMode === 'global' && Boolean(state.swappedEpisodes[ep.id]);
-                  const pet = getPetAdvice(ep);
-                  const meta = (window.ROAMD_MAP_META || {})[ep.id];
-
-                  return `
-                    <article onclick="Roamd.openEpisode('${ep.id}')" class="group bg-white rounded-3xl border overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col ${
-                    isSwapped ? 'border-[#0F766E] ring-1 ring-[#0F766E]/30' : 'border-stone-200/80'
-                  }">
-                      <div class="relative h-56 overflow-hidden">
-                        <img src="${photo}" alt="${esc(ep.governorate)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/65 via-transparent to-stone-950/20"></div>
-                        <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/92 backdrop-blur-sm text-stone-900 text-xs font-semibold">
-                          ${ep.month}
-                        </div>
-                        <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">
-                          ${ep.climate.avgC} · ${ep.climate.badge}
-                        </div>
-                        <div class="absolute bottom-4 left-4 right-4 text-white">
-                          <div class="text-xs font-medium uppercase tracking-wider text-orange-200">
-                            ${isSwapped ? `Global Swap · ${esc(ep.pricing.intlAlt.dest)}` : ep.governorate}
-                          </div>
-                          <h3 class="font-serif-travel text-2xl font-semibold leading-snug mt-0.5">${ep.title}</h3>
-                        </div>
-                      </div>
-
-                      <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                        <div class="space-y-3">
-                          <p class="text-sm text-stone-600 leading-relaxed">${ep.subtitle}</p>
-
-                          <div class="flex items-baseline justify-between pt-1">
-                            <div>
-                              <div class="text-xs text-stone-400 font-medium">${ep.pricing.demand}</div>
-                              <div class="text-base font-semibold text-stone-900 mt-0.5">
-                                ${
-                                  isSwapped
-                                    ? fmtMoney(intl)
-                                    : state.budgetTier === 'all'
-                                    ? `${fmtMoney(domLow)} – ${fmtMoney(domHigh)}`
-                                    : fmtMoney(dom)
-                                }
-                              </div>
-                            </div>
-                            <div class="text-right text-xs text-stone-500 font-medium">
-                              ${meta ? esc(meta.transit.best) : ''}
-                            </div>
-                          </div>
-
-                          ${
-                            intlCheaper
-                              ? `<div class="p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200/80 text-sm space-y-1.5" onclick="event.stopPropagation()">
-                                  <div class="font-semibold text-teal-900">Cheaper abroad: ${esc(ep.pricing.intlAlt.dest)} (${fmtMoney(intl)})</div>
-                                  <div class="flex items-center justify-between gap-2 text-xs text-teal-800">
-                                    <span>Save ~${fmtMoney(dom - intl)} incl. flights</span>
-                                    <button onclick="Roamd.toggleIntlSwap('${ep.id}')" class="font-semibold underline cursor-pointer">${isSwapped ? 'Restore Egypt' : 'Swap trip'}</button>
-                                  </div>
-                                </div>`
-                              : ''
-                          }
-                        </div>
-
-                        <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-                          <span>${state.travelMode === 'bleisure' ? `Wi-Fi ${ep.remoteWork.score}/10` : ep.season}</span>
-                          <span>${p.pets ? pet.label : ep.pricing.advanceBooking.split('(')[0].trim()}</span>
-                        </div>
-                      </div>
-                    </article>
-                  `;
-                })
-                .join('')}
-            </div>
-          </section>
-        </div>
+        ${
+          state.country !== 'egypt'
+            ? renderCountryPackPreview(theme, isAr)
+            : renderEgyptFullYear(metrics, p, isAr)
+        }
       </main>
     `;
   }
 
-  // ---------- View 2: Airy Editorial Trip Planner ----------
+  function renderCountryPackPreview(theme, isAr) {
+    return `
+      <div id="planSection" class="max-w-6xl mx-auto px-5 sm:px-8 py-12 space-y-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-[0.2em] text-theme-accent">${isAr ? theme.seasonTagAr : theme.seasonTagEn}</div>
+            <h2 class="font-editorial text-4xl font-semibold text-stone-900 mt-1">${isAr ? `أحلى مواسم السفر في ${theme.nameAr}` : `Best Seasons in ${theme.nameEn}`}</h2>
+          </div>
+          <button onclick="Roamd.setCountry('egypt')" class="px-5 py-2.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">
+            ${t('backToEgypt')}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+          ${(theme.highlights || [])
+            .map(
+              (h) => `
+            <div class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all">
+              <div class="relative h-56">
+                <img src="${h.photo}" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
+                <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-white/92 text-stone-900 text-xs font-semibold">${esc(h.month)}</span>
+                <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-stone-950/60 text-white text-xs font-medium">${esc(h.avgC)}</span>
+                <div class="absolute bottom-4 left-5 right-5 text-white">
+                  <h3 class="font-editorial text-3xl font-semibold">${esc(h.city)}</h3>
+                </div>
+              </div>
+              <div class="p-6 flex items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <p class="text-base text-stone-700">${esc(h.bestFor)}</p>
+                  <div class="text-xs text-stone-400 font-medium">Remote Work Wi-Fi: ${esc(h.wifi)}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xs text-stone-400">Est. 3 nights</div>
+                  <div class="text-lg font-bold text-stone-900">${fmtMoney(h.est3nEgp)}</div>
+                </div>
+              </div>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEgyptFullYear(metrics, p, isAr) {
+    const regions = ['All', ...Array.from(new Set(EPISODES.map((e) => e.region)))];
+    const filtered = state.regionFilter === 'All' ? EPISODES : EPISODES.filter((e) => e.region === state.regionFilter);
+
+    return `
+      <div id="planSection" class="max-w-6xl mx-auto px-5 sm:px-8 py-12 space-y-12">
+        <!-- Tailor Your Year -->
+        <section class="bg-white/95 rounded-3xl border border-stone-200/85 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-100 pb-5">
+            <div>
+              <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900">${t('tailorTitle')}</h2>
+              <p class="text-base text-stone-500 mt-1">${t('tailorSub')}</p>
+            </div>
+            <div class="sm:text-right">
+              <div class="text-xs font-medium text-stone-500">${t('estYear')} (${state.nightsPerTrip} ${t('nightsMo')} · ${esc(getPartySummary())})</div>
+              <div class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900 mt-0.5">
+                ${state.budgetTier === 'all' ? `${fmtMoney(metrics.annualLow)} – ${fmtMoney(metrics.annualHigh)}` : fmtMoney(metrics.annualActive)}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="space-y-2.5">
+              <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('budgetTier')}</div>
+              <div class="flex flex-wrap gap-2">
+                ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
+                  .map(([k, lbl]) => `<button onclick="Roamd.setBudgetTier('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${state.budgetTier === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${lbl}</button>`)
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2.5 lg:col-span-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('whosGoing')} <span class="normal-case font-normal text-stone-400">${t('selectMulti')}</span></div>
+              <div class="flex flex-wrap gap-2">
+                ${[['couple', t('pCouple')], ['children', t('pChildren')], ['parents', t('pParents')], ['pets', t('pPets')]]
+                  .map(([k, lbl]) => `<button onclick="Roamd.toggleParty('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${p[k] ? 'bg-theme-accent text-white border-theme-accent' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${p[k] ? '✓ ' : ''}${lbl}</button>`)
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('styleScope')}</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="Roamd.setTravelMode(state.travelMode === 'bleisure' ? 'leisure' : 'bleisure')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.travelMode === 'bleisure' ? 'bg-theme-secondary text-white border-transparent' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.travelMode === 'bleisure' ? t('mBleisure') : t('mLeisure')}</button>
+                <button onclick="Roamd.setScopeMode(state.scopeMode === 'global' ? 'egypt' : 'global')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.scopeMode === 'global' ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.scopeMode === 'global' ? t('sGlobal') : t('sEgypt')}</button>
+                <select onchange="Roamd.setNights(Number(this.value))" aria-label="Nights" class="px-3 py-2 rounded-full text-sm font-medium border border-stone-200 bg-stone-50 text-stone-700 outline-none cursor-pointer">
+                  ${[2, 3, 5, 7].map((n) => `<option value="${n}" ${state.nightsPerTrip === n ? 'selected' : ''}>${n} ${t('nightsMo')}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive Map -->
+        <section class="bg-white/95 rounded-3xl border border-stone-200/85 overflow-hidden shadow-xs">
+          <div class="px-6 py-4 flex items-center justify-between border-b border-stone-100">
+            <div>
+              <h3 class="font-editorial text-2xl font-semibold text-stone-900">${t('routeTitle')}</h3>
+              <p class="text-sm text-stone-500">${t('routeSub')}</p>
+            </div>
+            <button onclick="Roamd.toggleMap()" class="text-sm font-semibold text-theme-accent hover:underline cursor-pointer">${state.showMap ? t('hideMap') : t('showMap')}</button>
+          </div>
+          ${state.showMap ? `<div id="roamdYearMap" class="w-full h-80 sm:h-96 z-10"></div>` : ''}
+        </section>
+
+        <!-- 12 Destinations Grid -->
+        <section class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900">${t('twelveTitle')}</h2>
+              <p class="text-base text-stone-500 mt-1">${t('twelveSub')}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${regions.map((r) => `<button onclick="Roamd.setRegionFilter('${esc(r)}')" class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${state.regionFilter === r ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-400'}">${esc(r)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            ${filtered
+              .map((ep) => {
+                const lbl = epLabel(ep);
+                const photo = getEpisodePhoto(ep);
+                const tk = activeTierKey();
+                const dom = calcDomesticForTier(ep, tk);
+                const domLow = calcDomesticForTier(ep, 'low');
+                const domHigh = calcDomesticForTier(ep, 'high');
+                const intl = calcIntlForTier(ep, tk);
+                const intlCheaper = state.scopeMode === 'global' && intl > 0 && intl < dom;
+                const isSwapped = state.scopeMode === 'global' && Boolean(state.swappedEpisodes[ep.id]);
+                const pet = getPetAdvice(ep);
+                const meta = (window.ROAMD_MAP_META || {})[ep.id];
+
+                return `
+                  <article onclick="Roamd.openEpisode('${ep.id}')" class="group bg-white rounded-3xl border overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col ${isSwapped ? 'border-theme-secondary ring-1 ring-teal-600/30' : 'border-stone-200/80'}">
+                    <div class="relative h-56 overflow-hidden">
+                      <img src="${photo}" alt="${esc(lbl.gov)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-stone-950/20"></div>
+                      <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/92 backdrop-blur-sm text-stone-900 text-xs font-semibold">${esc(lbl.month)}</div>
+                      <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${ep.climate.avgC}</div>
+                      <div class="absolute bottom-4 left-4 right-4 text-white">
+                        <div class="text-xs font-medium uppercase tracking-wider text-orange-200">${isSwapped ? esc(ep.pricing.intlAlt.dest) : esc(lbl.gov)}</div>
+                        <h3 class="font-editorial text-2xl sm:text-[26px] font-semibold leading-snug mt-0.5">${esc(lbl.title)}</h3>
+                      </div>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                      <div class="space-y-3">
+                        <p class="text-sm text-stone-600 leading-relaxed">${esc(lbl.sub)}</p>
+                        <div class="flex items-baseline justify-between pt-1">
+                          <div>
+                            <div class="text-xs text-stone-400 font-medium">${ep.pricing.demand}</div>
+                            <div class="text-base font-bold text-stone-900 mt-0.5">
+                              ${isSwapped ? fmtMoney(intl) : state.budgetTier === 'all' ? `${fmtMoney(domLow)} – ${fmtMoney(domHigh)}` : fmtMoney(dom)}
+                            </div>
+                          </div>
+                          <div class="text-right text-xs text-stone-500 font-medium">${meta ? esc(meta.transit.best) : ''}</div>
+                        </div>
+
+                        ${
+                          intlCheaper
+                            ? `<div class="p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200/80 text-sm space-y-1.5" onclick="event.stopPropagation()">
+                                <div class="font-semibold text-teal-900">${isAr ? 'أوفر برّه مصر:' : 'Cheaper abroad:'} ${esc(ep.pricing.intlAlt.dest)} (${fmtMoney(intl)})</div>
+                                <div class="flex items-center justify-between gap-2 text-xs text-teal-800">
+                                  <span>${isAr ? 'توفير ~' : 'Save ~'}${fmtMoney(dom - intl)}</span>
+                                  <button onclick="Roamd.toggleIntlSwap('${ep.id}')" class="font-semibold underline cursor-pointer">${isSwapped ? (isAr ? 'رجّع مصر' : 'Restore Egypt') : (isAr ? 'بدّل للخارج' : 'Swap trip')}</button>
+                                </div>
+                              </div>`
+                            : ''
+                        }
+                      </div>
+
+                      <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+                        <span>${state.travelMode === 'bleisure' ? `Wi-Fi ${ep.remoteWork.score}/10` : ep.season}</span>
+                        <span>${p.pets ? pet.label : ep.pricing.advanceBooking.split('(')[0].trim()}</span>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  // ---------- View 2: Trip Planner ----------
   function renderTripHub() {
     const ep = getEpisode(state.selectedEpisodeId);
+    const lbl = epLabel(ep);
     const photo = getEpisodePhoto(ep);
     const meta = (window.ROAMD_MAP_META || {})[ep.id];
+    const cityTone = CITY_ACCENTS[ep.id];
     const p = state.party || {};
     const pet = getPetAdvice(ep);
     const places = getEpisodePlaces(ep);
@@ -689,38 +737,37 @@
     const epPhotos = getEpisodePhotos(ep.id);
     const st = getStatus(ep.id);
     const tk = activeTierKey();
-    const dom = calcDomesticForTier(ep, tk);
     const intl = calcIntlForTier(ep, tk);
     const isSwapped = state.scopeMode === 'global' && Boolean(state.swappedEpisodes[ep.id]);
 
     const tabs = [
-      { id: 'guide', label: `Places & Culture (${places.length})` },
-      { id: 'food', label: `Dining & Dishes (${foods.length})` },
-      { id: 'bookings', label: `Bookings (${bookings.length})` },
-      { id: 'memories', label: `Photos & Journal (${epPhotos.length})` },
+      { id: 'guide', label: `${t('tabPlaces')} (${places.length})` },
+      { id: 'food', label: `${t('tabFood')} (${foods.length})` },
+      { id: 'bookings', label: `${t('tabBook')} (${bookings.length})` },
+      { id: 'memories', label: `${t('tabPhotos')} (${epPhotos.length})` },
     ];
     const filteredPlaces = state.guideCatFilter === 'All' ? places : places.filter((x) => x.cat === state.guideCatFilter);
 
     return `
       <main class="fade-soft">
-        <!-- Full-Bleed Episode Cover -->
-        <section class="relative h-80 sm:h-96 w-full overflow-hidden flex items-end">
-          <img src="${photo}" alt="${esc(ep.governorate)}" class="absolute inset-0 w-full h-full object-cover" />
+        <section class="relative h-80 sm:h-[420px] w-full overflow-hidden flex items-end">
+          <img src="${photo}" alt="${esc(lbl.gov)}" class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/35 to-stone-950/15"></div>
-          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pb-8 sm:pb-10 text-white flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pb-9 text-white flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div class="space-y-2 max-w-2xl">
-              <div class="text-xs font-medium uppercase tracking-[0.2em] text-orange-200">
-                Episode ${String(ep.episode).padStart(2, '0')} · ${ep.month} · ${ep.climate.avgC} (${ep.climate.badge})
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-200">
+                <span>${esc(lbl.month)} · ${ep.climate.avgC}</span>
+                ${cityTone ? `<span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white">${esc(cityTone.label)}</span>` : ''}
               </div>
-              <h1 class="font-serif-travel text-4xl sm:text-5xl font-semibold leading-tight">${ep.title}</h1>
-              <p class="text-stone-200 text-base">${ep.governorate} — ${ep.subtitle}</p>
+              <h1 class="font-editorial text-4xl sm:text-6xl font-semibold leading-tight">${esc(lbl.title)}</h1>
+              <p class="text-stone-200 text-base sm:text-lg">${esc(lbl.gov)} — ${esc(lbl.sub)}</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <select onchange="Roamd.setEpisodeStatus('${ep.id}', this.value)" class="px-4 py-2.5 rounded-full bg-white/95 text-stone-900 text-sm font-semibold cursor-pointer outline-none">
                 ${['Planned', 'Active', 'Completed'].map((opt) => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
               </select>
-              <button onclick="Roamd.openMovie('${ep.id}')" class="px-5 py-2.5 rounded-full bg-[#C25934] hover:bg-[#A64827] text-white text-sm font-semibold cursor-pointer">
-                Play Episode Film
+              <button onclick="Roamd.openMovie('${ep.id}')" class="px-5 py-2.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">
+                ${state.lang === 'ar' ? 'شغّل حكاية الرحلة' : 'Play Chapter Story'}
               </button>
             </div>
           </div>
@@ -728,50 +775,33 @@
 
         <div class="max-w-6xl mx-auto px-5 sm:px-8 py-8 space-y-8">
           <!-- Month Switcher -->
-          <div class="flex items-center gap-2 overflow-x-auto pb-2">
-            ${EPISODES.map(
-              (e) => `
-              <button onclick="Roamd.openEpisode('${e.id}')" class="shrink-0 px-4 py-2 rounded-full text-sm font-medium border cursor-pointer transition-colors ${
-                e.id === ep.id ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400'
-              }">${e.monthShort} · ${e.governorate.split('(')[0].trim()}</button>`
-            ).join('')}
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+            ${EPISODES.map((e) => {
+              const el = epLabel(e);
+              return `<button onclick="Roamd.openEpisode('${e.id}')" class="shrink-0 px-4 py-2 rounded-full text-sm font-medium border cursor-pointer transition-colors ${e.id === ep.id ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400'}">${esc(el.monthShort)} · ${esc(el.gov.split('(')[0].trim())}</button>`;
+            }).join('')}
           </div>
 
-          <!-- Destination HD Photo Gallery Strip -->
+          <!-- HD Gallery -->
           <section class="space-y-3">
-            <h2 class="font-serif-travel text-2xl font-semibold text-stone-900">${t('galleryTitle')} · ${ep.governorate}</h2>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('galleryTitle')} · ${esc(lbl.gov)}</h2>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
               ${(EPISODE_EXTRAS[ep.id]?.gallery || [photo])
-                .map(
-                  (src, idx) => `
-                <button onclick="Roamd.openStaticPhoto('${src}', '${esc(ep.governorate)} · Scene ${idx + 1}')" class="group relative h-36 sm:h-44 rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80">
-                  <img src="${src}" alt="${esc(ep.governorate)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                </button>`
-                )
+                .map((src, idx) => `<button onclick="Roamd.openStaticPhoto('${src}', '${esc(lbl.gov)} · ${idx + 1}')" class="group relative h-36 sm:h-44 rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80"><img src="${src}" alt="${esc(lbl.gov)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /></button>`)
                 .join('')}
             </div>
           </section>
 
-          <!-- Budget & Stay Comparison (Shows all 3 tiers cleanly when Budget = All) -->
-          <section class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 space-y-6">
+          <!-- Stays, Rates & Transit -->
+          <section class="bg-white/95 rounded-3xl border border-stone-200/90 p-6 sm:p-8 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="font-serif-travel text-2xl font-semibold text-stone-900">Stays, Rates &amp; Smart Timing</h2>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${state.lang === 'ar' ? 'الإقامة والأسعار وأفضل وقت للحجز' : 'Stays, Rates & Smart Timing'}</h2>
                 <p class="text-sm text-stone-500 mt-0.5">${ep.pricing.demand} · ${esc(ep.pricing.advanceBooking)}</p>
               </div>
               <div class="flex flex-wrap gap-1.5">
-                ${[
-                  ['all', 'Compare All'],
-                  ['low', 'Budget'],
-                  ['mid', 'Mid'],
-                  ['high', 'Luxury'],
-                ]
-                  .map(
-                    ([k, lbl]) => `
-                  <button onclick="Roamd.setBudgetTier('${k}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                      state.budgetTier === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-600 border-stone-200'
-                    }">${lbl}</button>`
-                  )
+                ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
+                  .map(([k, l]) => `<button onclick="Roamd.setBudgetTier('${k}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${state.budgetTier === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-600 border-stone-200'}">${l}</button>`)
                   .join('')}
               </div>
             </div>
@@ -779,100 +809,71 @@
             <div class="grid grid-cols-1 ${state.budgetTier === 'all' ? 'md:grid-cols-3' : 'md:grid-cols-1'} gap-4">
               ${(state.budgetTier === 'all' ? ['low', 'mid', 'high'] : [state.budgetTier])
                 .map((k) => {
-                  const t = ep.pricing.tiers[k];
+                  const tier = ep.pricing.tiers[k];
                   const tot = calcDomesticForTier(ep, k);
-                  const lbl = k === 'low' ? 'Budget-Friendly' : k === 'mid' ? 'Mid-Range Comfort' : 'High / Luxurious';
+                  const tl = k === 'low' ? t('bLow') : k === 'mid' ? t('bMid') : t('bHigh');
                   return `
-                    <div class="p-5 rounded-2xl bg-[#FBF9F5] border border-stone-200/80 space-y-2.5">
+                    <div class="p-5 rounded-2xl border border-stone-200/80 space-y-2" style="background-color: var(--bg-canvas);">
                       <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-[#C25934]">${lbl}</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-theme-accent">${tl}</span>
                         <span class="text-lg font-bold text-stone-900">${fmtMoney(tot)}</span>
                       </div>
-                      <div class="text-base font-semibold text-stone-900">${esc(t.stay)}</div>
-                      <div class="text-sm text-stone-600">${fmtMoney(t.nightlyEgp)} / night · ${esc(t.transport)}</div>
-                      <div class="text-xs text-stone-500">${state.nightsPerTrip} nights · ${esc(getPartySummary())}</div>
+                      <div class="text-base font-semibold text-stone-900">${esc(tier.stay)}</div>
+                      <div class="text-sm text-stone-600">${fmtMoney(tier.nightlyEgp)} / night · ${esc(tier.transport)}</div>
                     </div>
                   `;
                 })
                 .join('')}
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-              <div class="p-5 rounded-2xl bg-orange-50/60 border border-orange-200/70 space-y-2">
-                <div class="text-sm font-semibold text-stone-900">Booking &amp; Seasonality Advice</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="p-5 rounded-2xl bg-theme-soft border border-stone-200/70 space-y-2">
+                <div class="text-sm font-semibold text-stone-900">${state.lang === 'ar' ? 'نصيحة التوقيت والأسعار' : 'Booking & Seasonality Advice'}</div>
                 <p class="text-sm text-stone-700 leading-relaxed">${esc(ep.pricing.aiAdvice)}</p>
-                <p class="text-xs text-stone-500">Flights &amp; transit: ${esc(ep.pricing.flightTrend)}</p>
+                <p class="text-xs text-stone-500">${esc(ep.pricing.flightTrend)}</p>
               </div>
-
               ${
                 state.scopeMode === 'global' && ep.pricing.intlAlt
                   ? `<div class="p-5 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-2">
                       <div class="flex items-center justify-between gap-2">
-                        <div class="text-sm font-semibold text-teal-950">International Alternative: ${esc(ep.pricing.intlAlt.dest)}</div>
+                        <div class="text-sm font-semibold text-teal-950">${state.lang === 'ar' ? 'البديل العالمي:' : 'Global Alternative:'} ${esc(ep.pricing.intlAlt.dest)}</div>
                         <span class="text-sm font-bold text-teal-800">${fmtMoney(intl)}</span>
                       </div>
                       <p class="text-sm text-teal-900/85 leading-relaxed">${esc(ep.pricing.intlAlt.why)}</p>
-                      <button onclick="Roamd.toggleIntlSwap('${ep.id}')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${
-                      isSwapped ? 'bg-stone-900 text-white' : 'bg-[#0F766E] text-white hover:bg-teal-800'
-                    }">${isSwapped ? 'Swapped to Global (Click to restore Egypt)' : 'Swap this month to ' + esc(ep.pricing.intlAlt.dest)}</button>
+                      <button onclick="Roamd.toggleIntlSwap('${ep.id}')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${isSwapped ? 'bg-stone-900 text-white' : 'bg-theme-secondary text-white'}">${isSwapped ? 'Restore Egypt' : 'Swap this month'}</button>
                     </div>`
-                  : `<div class="p-5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2">
-                      <div class="text-sm font-semibold text-stone-900">Remote Work &amp; Comfort</div>
-                      <p class="text-sm text-stone-600 leading-relaxed">Wi-Fi Score: <b>${ep.remoteWork.score}/10</b> — ${esc(ep.remoteWork.wifi)}. ${esc(ep.remoteWork.vibe)}</p>
-                    </div>`
+                  : `<div class="p-5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2"><div class="text-sm font-semibold text-stone-900">Remote Work (${ep.remoteWork.score}/10)</div><p class="text-sm text-stone-600">${esc(ep.remoteWork.wifi)}. ${esc(ep.remoteWork.vibe)}</p></div>`
               }
             </div>
 
-            <!-- Multimodal Transit + Party/Pet Notes -->
             ${
               meta
-                ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70">
-                      <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">By Car</div>
-                      <div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.car)}</div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70">
-                      <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">By Train</div>
-                      <div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.train)}</div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70">
-                      <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">By Flight · Recommended: ${esc(meta.transit.best)}</div>
-                      <div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.flight)}</div>
-                    </div>
+                ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالسيارة' : 'By Car'}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.car)}</div></div>
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالقطار' : 'By Train'}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.train)}</div></div>
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالطيران · الأفضل:' : 'By Flight · Best:'} ${esc(meta.transit.best)}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.flight)}</div></div>
                   </div>`
                 : ''
             }
 
-            <div class="text-sm text-stone-600 space-y-1.5 pt-1">
+            <div class="text-sm text-stone-600 space-y-1.5">
               <div><span class="font-semibold text-stone-900">Remote Work (${ep.remoteWork.score}/10):</span> ${esc(ep.remoteWork.wifi)} · ${esc(ep.remoteWork.coworking)}</div>
-              ${p.pets ? `<div><span class="font-semibold text-[#C25934]">Traveling with 3 Cats (${pet.label}):</span> ${esc(pet.note)}</div>` : ''}
-              ${p.parents ? `<div><span class="font-semibold text-[#0F766E]">Elderly Parents:</span> ${esc(getAccessibilityNote(ep))}</div>` : ''}
+              ${p.pets ? `<div><span class="font-semibold text-theme-accent">3 Cats (${pet.label}):</span> ${esc(pet.note)}</div>` : ''}
+              ${p.parents ? `<div><span class="font-semibold text-theme-secondary">Elderly Parents:</span> ${esc(getAccessibilityNote(ep))}</div>` : ''}
               <div><span class="font-semibold text-stone-900">Family Note:</span> ${esc(ep.familyTip)}</div>
             </div>
           </section>
 
-          <!-- Clean Editorial Sub-Tabs -->
+          <!-- Sub-Tabs -->
           <div class="flex flex-wrap gap-6 border-b border-stone-200">
-            ${tabs
-              .map(
-                (t) => `
-              <button onclick="Roamd.setTripTab('${t.id}')" class="pb-3 text-base cursor-pointer transition-colors ${
-                  state.tripTab === t.id
-                    ? 'text-stone-900 font-semibold border-b-2 border-[#C25934]'
-                    : 'text-stone-500 hover:text-stone-900 font-medium'
-                }">${t.label}</button>`
-              )
-              .join('')}
+            ${tabs.map((tb) => `<button onclick="Roamd.setTripTab('${tb.id}')" class="pb-3 text-base cursor-pointer ${state.tripTab === tb.id ? 'text-stone-950 font-semibold border-b-2 border-theme-accent' : 'text-stone-500 hover:text-stone-900 font-medium'}">${tb.label}</button>`).join('')}
           </div>
 
           ${
-            state.tripTab === 'guide'
-              ? renderGuideTab(ep, filteredPlaces)
-              : state.tripTab === 'food'
-              ? renderFoodTab(ep, foods)
-              : state.tripTab === 'bookings'
-              ? renderBookingsTab(ep, bookings)
-              : renderMemoriesTab(ep, epPhotos)
+            state.tripTab === 'guide' ? renderGuideTab(ep, filteredPlaces)
+            : state.tripTab === 'food' ? renderFoodTab(ep, foods)
+            : state.tripTab === 'bookings' ? renderBookingsTab(ep, bookings)
+            : renderMemoriesTab(ep, epPhotos)
           }
         </div>
       </main>
@@ -884,60 +885,48 @@
       <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
-            ${['All', 'Touristic', 'Cultural', 'Religious', 'Live Show']
-              .map(
-                (c) => `
-              <button onclick="Roamd.setGuideCat('${c}')" class="px-4 py-1.5 rounded-full text-sm font-medium border cursor-pointer ${
-                  state.guideCatFilter === c ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200'
-                }">${c}</button>`
-              )
-              .join('')}
+            ${['All', 'Touristic', 'Cultural', 'Religious', 'Live Show'].map((c) => `<button onclick="Roamd.setGuideCat('${c}')" class="px-4 py-1.5 rounded-full text-sm font-medium border cursor-pointer ${state.guideCatFilter === c ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200'}">${c}</button>`).join('')}
           </div>
           <div class="flex flex-wrap gap-2">
-            ${ep.occasions.map((o) => `<span class="px-3 py-1 rounded-full bg-orange-50 text-[#9A3412] text-xs font-medium">${esc(o)}</span>`).join('')}
+            ${ep.occasions.map((o) => `<span class="px-3 py-1 rounded-full bg-theme-soft text-theme-accent text-xs font-semibold">${esc(o)}</span>`).join('')}
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${filteredPlaces
-            .map((p) => {
-              const visited = Boolean(state.visitedPlaces[p.id]);
-              const attached = photos.filter((ph) => ph.placeId === p.id);
-              return `
-                <div class="bg-white rounded-2xl border p-5 space-y-3 ${visited ? 'border-teal-300 bg-teal-50/25' : 'border-stone-200/80'}">
-                  <div class="flex items-start gap-4">
-                    <button onclick="Roamd.togglePlace('${p.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${
-                visited ? 'bg-[#0F766E] border-[#0F766E] text-white' : 'bg-white border-stone-300 hover:border-stone-500'
-              }">${visited ? '✓' : ''}</button>
-                    <div class="flex-1 space-y-1">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h4 class="text-base font-semibold ${visited ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(p.name)}</h4>
-                        <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">${esc(p.cat)}</span>
-                      </div>
-                      <p class="text-sm text-stone-600 leading-relaxed">${esc(p.tip)}</p>
+          ${filteredPlaces.map((p) => {
+            const visited = Boolean(state.visitedPlaces[p.id]);
+            const attached = photos.filter((ph) => ph.placeId === p.id);
+            return `
+              <div class="bg-white rounded-2xl border p-5 space-y-3 ${visited ? 'border-teal-300 bg-teal-50/20' : 'border-stone-200/80'}">
+                <div class="flex items-start gap-4">
+                  <button onclick="Roamd.togglePlace('${p.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${visited ? 'bg-theme-secondary border-transparent text-white' : 'bg-white border-stone-300'}">${visited ? '✓' : ''}</button>
+                  <div class="flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h4 class="text-base font-semibold ${visited ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(p.name)}</h4>
+                      <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">${esc(p.cat)}</span>
                     </div>
-                  </div>
-                  <div class="pl-10 flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div class="flex items-center gap-1.5">
-                      ${attached.slice(0, 3).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-9 h-9 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}
-                      ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${attached.length} saved</span>` : ''}
-                    </div>
-                    <label class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
-                      ${t('addPhotoTicket')}
-                      <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${p.id}', '${esc(p.name)}', '${esc(p.cat)}')" />
-                    </label>
+                    <p class="text-sm text-stone-600 leading-relaxed">${esc(p.tip)}</p>
                   </div>
                 </div>
-              `;
-            })
-            .join('')}
+                <div class="pl-10 flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-1.5">
+                    ${attached.slice(0, 3).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-10 h-10 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}
+                    ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${attached.length} saved</span>` : ''}
+                  </div>
+                  <label class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
+                    ${t('addPhotoTicket')}
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${p.id}', '${esc(p.name)}', '${esc(p.cat)}')" />
+                  </label>
+                </div>
+              </div>`;
+          }).join('')}
         </div>
 
         <form onsubmit="Roamd.addCustomPlace(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-4"><label class="block text-xs font-medium text-stone-500 mb-1">Add a place</label><input name="name" required placeholder="e.g., Sunset Felucca or Local Mosque" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">Category</label><select name="cat" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white"><option>Touristic</option><option>Cultural</option><option>Religious</option></select></div>
+          <div class="sm:col-span-4"><label class="block text-xs font-medium text-stone-500 mb-1">Add a place or show</label><input name="name" required placeholder="Place, mosque, church, or live show" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">Category</label><select name="cat" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white"><option>Touristic</option><option>Cultural</option><option>Religious</option><option>Live Show</option></select></div>
           <div class="sm:col-span-4"><label class="block text-xs font-medium text-stone-500 mb-1">Note</label><input name="tip" placeholder="Timing or family tip..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold cursor-pointer">Add Stop</button></div>
+          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold cursor-pointer">Add</button></div>
         </form>
       </div>
     `;
@@ -947,38 +936,39 @@
     return `
       <div class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${foods
-            .map((f) => {
-              const entry = state.triedFood[f.id] || { tried: false, note: '' };
-              return `
-                <div class="bg-white rounded-2xl border p-5 space-y-3 ${entry.tried ? 'border-orange-300 bg-orange-50/20' : 'border-stone-200/80'}">
+          ${foods.map((f) => {
+            const entry = state.triedFood[f.id] || { tried: false, note: '' };
+            const attached = photos.filter((ph) => ph.placeId === f.id);
+            return `
+              <div class="bg-white rounded-2xl border p-5 space-y-3 ${entry.tried ? 'border-orange-300 bg-orange-50/20' : 'border-stone-200/80'}">
+                <div class="flex items-start justify-between gap-3">
                   <div class="flex items-start gap-3">
-                    <button onclick="Roamd.toggleFood('${f.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${
-                entry.tried ? 'bg-[#C25934] border-[#C25934] text-white' : 'bg-white border-stone-300'
-              }">${entry.tried ? '✓' : ''}</button>
+                    <button onclick="Roamd.toggleFood('${f.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${entry.tried ? 'bg-theme-accent border-transparent text-white' : 'bg-white border-stone-300'}">${entry.tried ? '✓' : ''}</button>
                     <div>
                       <div class="flex flex-wrap items-center gap-2">
                         <h4 class="text-base font-semibold text-stone-900">${esc(f.name)}</h4>
-                        ${f.partner ? `<span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0F766E] text-xs font-semibold">Partner</span>` : ''}
+                        ${f.partner ? `<span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-theme-secondary text-xs font-semibold">Partner</span>` : ''}
                       </div>
-                      <div class="text-sm font-medium text-[#C25934] mt-0.5">${esc(f.dish)}</div>
+                      <div class="text-sm font-medium text-theme-accent mt-0.5">${esc(f.dish)}</div>
                     </div>
                   </div>
-                  <p class="text-sm text-stone-600 pl-9">${esc(f.note)}</p>
-                  <div class="pl-9">
-                    <input type="text" value="${esc(entry.note || '')}" onchange="Roamd.saveFoodNote('${f.id}', this.value)" placeholder="Write your family's review of this meal..." class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-[#C25934]" />
-                  </div>
+                  <label class="shrink-0 px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer">
+                    ${t('addPhotoTicket')}
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${f.id}', '${esc(f.name + ' — ' + f.dish)}', 'Food')" />
+                  </label>
                 </div>
-              `;
-            })
-            .join('')}
+                <p class="text-sm text-stone-600 pl-9">${esc(f.note)}</p>
+                ${attached.length ? `<div class="pl-9 flex gap-1.5">${attached.slice(0, 4).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-11 h-11 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}</div>` : ''}
+                <div class="pl-9"><input type="text" value="${esc(entry.note || '')}" onchange="Roamd.saveFoodNote('${f.id}', this.value)" placeholder="Write your family's review of this meal..." class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-theme-accent" /></div>
+              </div>`;
+          }).join('')}
         </div>
 
         <form onsubmit="Roamd.addCustomFood(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Restaurant</label><input name="name" required placeholder="Restaurant name" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-4"><label class="block text-xs font-medium text-stone-500 mb-1">Dish tried</label><input name="dish" required placeholder="Favorite dish" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Note</label><input name="note" placeholder="Atmosphere, view..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-[#C25934] text-white text-sm font-semibold cursor-pointer">Log Meal</button></div>
+          <div class="sm:col-span-4"><label class="block text-xs font-medium text-stone-500 mb-1">Dish</label><input name="dish" required placeholder="Favorite dish" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+          <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Note</label><input name="note" placeholder="View, vibe..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-theme-accent text-white text-sm font-semibold cursor-pointer">Log Meal</button></div>
         </form>
       </div>
     `;
@@ -989,30 +979,10 @@
     return `
       <div class="space-y-5">
         <div class="flex items-center justify-between bg-white rounded-2xl border border-stone-200 px-5 py-4">
-          <span class="text-sm font-medium text-stone-600">Saved reservations &amp; tickets for ${ep.month}</span>
+          <span class="text-sm font-medium text-stone-600">Saved reservations &amp; tickets</span>
           <span class="text-base font-bold text-stone-900">Total: ${fmtMoney(total)}</span>
         </div>
-
-        ${
-          bookings.length
-            ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${bookings
-                  .map(
-                    (b) => `
-                  <div class="bg-white rounded-2xl border border-stone-200 p-5 flex items-start justify-between gap-3">
-                    <div class="space-y-1">
-                      <div class="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">${esc(b.type)} ${b.date ? '· ' + esc(b.date) : ''}</div>
-                      <h4 class="text-base font-semibold text-stone-900">${esc(b.title)}</h4>
-                      <div class="text-sm text-stone-600">${b.ref ? `Ref: ${esc(b.ref)} · ` : ''}${b.costEgp ? fmtMoney(b.costEgp) : ''}</div>
-                    </div>
-                    <button onclick="Roamd.deleteBooking('${ep.id}', '${b.id}')" class="text-stone-400 hover:text-rose-600 text-sm cursor-pointer">Remove</button>
-                  </div>`
-                  )
-                  .join('')}
-              </div>`
-            : `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">No bookings saved for ${ep.month} yet.</div>`
-        }
-
+        ${bookings.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${bookings.map((b) => `<div class="bg-white rounded-2xl border border-stone-200 p-5 flex items-start justify-between gap-3"><div class="space-y-1"><div class="text-xs font-semibold uppercase text-theme-secondary">${esc(b.type)} ${b.date ? '· ' + esc(b.date) : ''}</div><h4 class="text-base font-semibold text-stone-900">${esc(b.title)}</h4><div class="text-sm text-stone-600">${b.ref ? `Ref: ${esc(b.ref)} · ` : ''}${b.costEgp ? fmtMoney(b.costEgp) : ''}</div></div><button onclick="Roamd.deleteBooking('${ep.id}', '${b.id}')" class="text-stone-400 hover:text-rose-600 text-sm cursor-pointer">Remove</button></div>`).join('')}</div>` : `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">No bookings saved for this chapter yet.</div>`}
         <form onsubmit="Roamd.addBooking(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">Type</label><select name="type" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white"><option>Hotel</option><option>Flight</option><option>Train / Car</option><option>Restaurant</option><option>Ticket</option></select></div>
           <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Booking</label><input name="title" required placeholder="Hotel or airline" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
@@ -1029,53 +999,34 @@
     return `
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 space-y-3">
-          <h3 class="font-serif-travel text-xl font-semibold text-stone-900">Episode Journal</h3>
-          <textarea rows="6" onchange="Roamd.saveEpisodeNote('${ep.id}', this.value)" placeholder="Write your story, highlights, or narration lines for this episode..." class="w-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed outline-none focus:bg-white focus:border-[#C25934]">${esc(state.episodeNotes[ep.id] || '')}</textarea>
-          <p class="text-xs text-stone-400">Appears automatically as subtitles when you play your 2027 Film.</p>
+          <h3 class="font-editorial text-2xl font-semibold text-stone-900">Chapter Journal</h3>
+          <textarea rows="6" onchange="Roamd.saveEpisodeNote('${ep.id}', this.value)" placeholder="Write your story, highlights, or reflections for this chapter..." class="w-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed outline-none focus:bg-white focus:border-theme-accent">${esc(state.episodeNotes[ep.id] || '')}</textarea>
         </div>
         <div class="lg:col-span-7 space-y-5">
           <form onsubmit="Roamd.uploadPhoto(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 space-y-3">
-            <div class="text-sm font-semibold text-stone-900">Upload photos from ${ep.governorate}</div>
+            <div class="text-sm font-semibold text-stone-900">Upload photos or tickets</div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <div class="sm:col-span-5"><input name="file" type="file" accept="image/*" multiple required class="w-full text-sm file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-stone-100 file:text-stone-800 cursor-pointer" /></div>
-              <div class="sm:col-span-3"><select name="category" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"><option>Attraction</option><option>Food</option><option>Culture</option><option>Religious</option><option>Family</option><option>Sunset</option></select></div>
-              <div class="sm:col-span-4"><input name="caption" placeholder="Photo caption..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" /></div>
+              <div class="sm:col-span-5"><input name="file" type="file" accept="image/*" multiple required class="w-full text-sm" /></div>
+              <div class="sm:col-span-3"><select name="category" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"><option>Attraction</option><option>Food</option><option>Culture</option><option>Religious</option><option>Family</option><option>Ticket</option></select></div>
+              <div class="sm:col-span-4"><input name="caption" placeholder="Caption..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" /></div>
             </div>
-            <button type="submit" class="px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-teal-800 text-white text-sm font-semibold cursor-pointer">Save to Vault</button>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-theme-secondary text-white text-sm font-semibold cursor-pointer">Save to Vault</button>
           </form>
-
-          ${
-            epPhotos.length
-              ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  ${epPhotos
-                    .map(
-                      (p) => `
-                    <div class="group relative bg-white rounded-2xl border border-stone-200 overflow-hidden">
-                      <img onclick="Roamd.openLightbox('${p.id}')" src="${p.dataUrl}" alt="${esc(p.caption)}" class="w-full h-40 object-cover cursor-pointer" />
-                      <button onclick="Roamd.deletePhoto('${p.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-stone-950/60 text-white text-xs opacity-0 group-hover:opacity-100 cursor-pointer">✕</button>
-                      <div class="p-3"><div class="text-xs text-stone-400">${esc(p.category)}</div><div class="text-sm font-medium text-stone-800 truncate">${esc(p.caption || ep.governorate)}</div></div>
-                    </div>`
-                    )
-                    .join('')}
-                </div>`
-              : `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">No photos logged for ${ep.governorate} yet.</div>`
-          }
+          ${epPhotos.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-4">${epPhotos.map((p) => `<div class="group relative bg-white rounded-2xl border border-stone-200 overflow-hidden"><img onclick="Roamd.openLightbox('${p.id}')" src="${p.dataUrl}" class="w-full h-40 object-cover cursor-pointer" /><button onclick="Roamd.deletePhoto('${p.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-stone-950/60 text-white text-xs opacity-0 group-hover:opacity-100 cursor-pointer">✕</button><div class="p-3"><div class="text-xs text-stone-400">${esc(p.category)}</div><div class="text-sm font-medium text-stone-800 truncate">${esc(p.caption)}</div></div></div>`).join('')}</div>` : `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">No photos or tickets saved here yet.</div>`}
         </div>
       </div>
     `;
   }
 
-  // ---------- View 3: Memory Vault ----------
+  // ---------- View 3: Memory Vault (with lightweight Past Trip archive) ----------
   function renderMemoryVault() {
     const q = (state.vaultSearch || '').trim().toLowerCase();
+    const pastTrips = state.pastTrips || [];
     const filtered = photos.filter((p) => {
       const ep = getEpisode(p.episodeId);
       if (state.vaultEpisodeFilter !== 'All' && p.episodeId !== state.vaultEpisodeFilter) return false;
       if (state.vaultCatFilter !== 'All' && p.category !== state.vaultCatFilter) return false;
-      if (q) {
-        const hay = `${p.caption || ''} ${p.category || ''} ${ep?.governorate || ''} ${ep?.title || ''} ${ep?.month || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (q && !`${p.caption || ''} ${p.category || ''} ${p.location || ''} ${p.date || ''} ${ep?.governorate || ''} ${ep?.title || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -1083,184 +1034,163 @@
       <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8 fade-soft">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 class="font-serif-travel text-4xl font-semibold text-stone-900">Memory Vault</h1>
-            <p class="text-base text-stone-500 mt-1">Search every trip photo by city, dish, or moment—no more endless scrolling.</p>
+            <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-stone-900">${t('vaultTitle')}</h1>
+            <p class="text-base text-stone-500 mt-1">${t('vaultSub')}</p>
           </div>
-          <button onclick="Roamd.openMovie()" class="px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">Play as Film</button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="Roamd.togglePastTripForm()" class="px-5 py-2.5 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 text-sm font-semibold cursor-pointer">${t('addPastTrip')}</button>
+            <button onclick="Roamd.openMovie()" class="px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${t('playStory')}</button>
+          </div>
         </div>
-
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap gap-3">
-          <input type="text" value="${esc(state.vaultSearch)}" oninput="Roamd.setVaultSearch(this.value)" placeholder="Search by city, dish, or caption..." class="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-[#C25934]" />
-          <select onchange="Roamd.setVaultEpisode(this.value)" class="px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
-            <option value="All">All 12 Months</option>
-            ${EPISODES.map((e) => `<option value="${e.id}" ${state.vaultEpisodeFilter === e.id ? 'selected' : ''}>${e.monthShort} · ${e.governorate}</option>`).join('')}
-          </select>
-          <select onchange="Roamd.setVaultCat(this.value)" class="px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
-            ${['All', 'Attraction', 'Food', 'Culture', 'Religious', 'Family', 'Sunset'].map((c) => `<option value="${c}" ${state.vaultCatFilter === c ? 'selected' : ''}>${c === 'All' ? 'All Categories' : c}</option>`).join('')}
-          </select>
-        </div>
-
-        <form onsubmit="Roamd.uploadPhoto(event, this.episodeId.value)" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-          <div class="sm:col-span-3"><select name="episodeId" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">${EPISODES.map((e) => `<option value="${e.id}">${e.monthShort} · ${e.governorate}</option>`).join('')}</select></div>
-          <div class="sm:col-span-2"><select name="category" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white"><option>Attraction</option><option>Food</option><option>Culture</option><option>Religious</option><option>Family</option><option>Sunset</option></select></div>
-          <div class="sm:col-span-3"><input name="caption" placeholder="Caption..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><input name="file" type="file" accept="image/*" multiple required class="w-full text-xs" /></div>
-          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-full bg-[#0F766E] text-white text-sm font-semibold cursor-pointer">Upload</button></div>
-        </form>
 
         ${
-          filtered.length
-            ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                ${filtered
-                  .map((p) => {
-                    const ep = getEpisode(p.episodeId);
-                    return `
-                      <div class="group bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-xs">
-                        <div class="relative h-56 overflow-hidden">
-                          <img onclick="Roamd.openLightbox('${p.id}')" src="${p.dataUrl}" class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500" />
-                          <button onclick="Roamd.deletePhoto('${p.id}')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-stone-950/60 text-white text-xs opacity-0 group-hover:opacity-100 cursor-pointer">✕</button>
-                        </div>
-                        <div class="p-4">
-                          <div class="text-xs font-medium text-[#C25934]">${ep?.month} · ${esc(p.category)}</div>
-                          <div class="text-base font-semibold text-stone-900 mt-0.5">${esc(p.caption || ep?.title || '')}</div>
-                        </div>
-                      </div>`;
-                  })
-                  .join('')}
-              </div>`
-            : `<div class="bg-white rounded-3xl border border-stone-200 p-14 text-center space-y-2">
-                <h3 class="font-serif-travel text-2xl font-semibold text-stone-900">Your vault awaits your first memory</h3>
-                <p class="text-sm text-stone-500 max-w-md mx-auto">Upload photos from any trip above or inside a destination's Trip Planner. Everything stays organized and ready for your year-end film.</p>
-              </div>`
+          state.showPastTripForm
+            ? `<form onsubmit="Roamd.addPastTrip(event)" class="bg-white rounded-3xl border border-theme-accent/30 p-6 shadow-xs space-y-4 fade-soft">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('pastTripTitle')}</h2>
+                    <p class="text-sm text-stone-500 mt-0.5">${t('pastTripSub')}</p>
+                  </div>
+                  <button type="button" onclick="Roamd.togglePastTripForm()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-900 cursor-pointer">✕</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'اسم الرحلة' : 'Trip Name'}</label>
+                    <input name="title" required placeholder="${state.lang === 'ar' ? 'مثال: صيف اليونان أو إجازة أسوان' : 'e.g. Summer in Athens or Aswan 2025'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'المدينة / البلد' : 'City / Country'}</label>
+                    <input name="location" required placeholder="${state.lang === 'ar' ? 'مثال: روما، إيطاليا' : 'e.g. Rome, Italy'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'التاريخ (اختياري)' : 'Date (auto from photo)'}</label>
+                    <input name="date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'الصور أو التذاكر' : 'Photos or Tickets'}</label>
+                    <input name="files" type="file" accept="image/*" multiple required class="w-full text-sm py-1.5" />
+                  </div>
+                </div>
+                <div class="flex justify-end">
+                  <button type="submit" class="px-6 py-2.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">${t('savePastTrip')}</button>
+                </div>
+              </form>`
+            : ''
         }
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap gap-3">
+          <input type="text" value="${esc(state.vaultSearch)}" oninput="Roamd.setVaultSearch(this.value)" placeholder="${t('vaultSearchPh')}" class="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+          <select onchange="Roamd.setVaultEpisode(this.value)" class="px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
+            <option value="All">${t('allChapters')}</option>
+            ${EPISODES.map((e) => `<option value="${e.id}" ${state.vaultEpisodeFilter === e.id ? 'selected' : ''}>${esc(epLabel(e).monthShort)} · ${esc(epLabel(e).gov)}</option>`).join('')}
+            ${pastTrips.map((pt) => `<option value="${pt.id}" ${state.vaultEpisodeFilter === pt.id ? 'selected' : ''}>${esc(pt.date || 'Past')} · ${esc(pt.title)}</option>`).join('')}
+          </select>
+          <select onchange="Roamd.setVaultCat(this.value)" class="px-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
+            ${['All', 'Attraction', 'Food', 'Culture', 'Religious', 'Live Show', 'Family', 'Ticket', 'Past Trip'].map((c) => `<option value="${c}" ${state.vaultCatFilter === c ? 'selected' : ''}>${c === 'All' ? t('allCats') : c}</option>`).join('')}
+          </select>
+        </div>
+
+        ${filtered.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">${filtered.map((p) => { const ep = getEpisode(p.episodeId); const lbl = ep.isPast ? { month: p.date || ep.month, title: ep.title } : epLabel(ep); return `<div class="group bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-xs"><div class="relative h-56 overflow-hidden"><img onclick="Roamd.openLightbox('${p.id}')" src="${p.dataUrl}" class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500" /><button onclick="Roamd.deletePhoto('${p.id}')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-stone-950/60 text-white text-xs opacity-100 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer">✕</button></div><div class="p-4"><div class="text-xs font-medium text-theme-accent">${esc(lbl.month)} · ${esc(p.location || p.category)}</div><div class="text-base font-semibold text-stone-900 mt-0.5">${esc(p.caption || lbl.title)}</div></div></div>`; }).join('')}</div>` : `<div class="bg-white rounded-3xl border border-stone-200 p-12 sm:p-14 text-center space-y-2"><h3 class="font-editorial text-3xl font-semibold text-stone-900">${t('vaultEmptyTitle')}</h3><p class="text-sm text-stone-500 max-w-md mx-auto">${t('vaultEmptySub')}</p></div>`}
       </main>
     `;
   }
 
-  // ---------- View 4: Storyboard & Film ----------
+  // ---------- View 4: Story Anthology ----------
   function renderStoryboard() {
     return `
       <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8 fade-soft">
         <section class="rounded-3xl bg-stone-950 text-white p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div class="space-y-2">
-            <div class="text-xs uppercase tracking-[0.22em] text-orange-300 font-medium">12-Episode Documentary Series</div>
-            <h1 class="font-serif-travel text-4xl font-semibold">${esc(state.seriesTitle)}</h1>
-            <p class="text-stone-400 text-base">Watch your entire year unfold as a calm, cinematic travel film.</p>
+            <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">${t('storyTitle')}</h1>
+            <p class="text-stone-400 text-base">${t('storySub')}</p>
           </div>
-          <button onclick="Roamd.openMovie()" class="shrink-0 px-6 py-3.5 rounded-full bg-[#C25934] hover:bg-[#A64827] text-white text-sm font-semibold cursor-pointer">
-            Play Full 12-Episode Film
-          </button>
+          <button onclick="Roamd.openMovie()" class="shrink-0 px-6 py-3.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">${t('playStory')}</button>
         </section>
 
         <div class="space-y-5">
           ${EPISODES.map((ep) => {
-            const photo = getEpisodePhoto(ep);
-            const note = state.episodeNotes[ep.id] || ep.subtitle;
+            const lbl = epLabel(ep);
             return `
               <div class="bg-white rounded-3xl border border-stone-200/80 p-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div class="md:col-span-4 h-44 rounded-2xl overflow-hidden relative">
-                  <img src="${photo}" alt="${esc(ep.governorate)}" class="w-full h-full object-cover" />
-                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-stone-900 text-xs font-semibold">Ep ${String(ep.episode).padStart(2, '0')} · ${ep.monthShort}</span>
+                  <img src="${getEpisodePhoto(ep)}" class="w-full h-full object-cover" />
+                  <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-stone-900 text-xs font-semibold">${esc(lbl.monthShort)}</span>
                 </div>
                 <div class="md:col-span-5 space-y-2">
-                  <div class="text-xs font-semibold uppercase tracking-wider text-[#C25934]">${ep.governorate} · ${ep.climate.avgC}</div>
-                  <h3 class="font-serif-travel text-2xl font-semibold text-stone-900">${ep.title}</h3>
-                  <p class="text-sm text-stone-600 leading-relaxed">${esc(note)}</p>
+                  <div class="text-xs font-semibold uppercase tracking-wider text-theme-accent">${esc(lbl.gov)} · ${ep.climate.avgC}</div>
+                  <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${esc(lbl.title)}</h3>
+                  <p class="text-sm text-stone-600 leading-relaxed">${esc(state.episodeNotes[ep.id] || lbl.sub)}</p>
                 </div>
                 <div class="md:col-span-3 flex md:flex-col items-center md:items-end gap-2.5">
-                  <button onclick="Roamd.openMovie('${ep.id}')" class="px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">Play Episode</button>
-                  <button onclick="Roamd.openEpisode('${ep.id}')" class="text-sm font-medium text-stone-500 hover:text-stone-900 cursor-pointer">Open Planner →</button>
+                  <button onclick="Roamd.openMovie('${ep.id}')" class="px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${t('playChapter')}</button>
+                  <button onclick="Roamd.openEpisode('${ep.id}')" class="text-sm font-medium text-stone-500 hover:text-stone-900 cursor-pointer">${t('openPlanner')}</button>
                 </div>
-              </div>
-            `;
+              </div>`;
           }).join('')}
         </div>
       </main>
     `;
   }
 
-  // ---------- View 5: Social Media Studio (Accessible cleanly from Footer / Founder Menu) ----------
+  // ---------- View 5: Social Media & WhatsApp Studio ----------
   function renderSocialStudio() {
     const ep = getEpisode(state.selectedEpisodeId);
-    const tk = activeTierKey();
-    const dom = calcDomesticForTier(ep, tk);
-    const intl = calcIntlForTier(ep, tk);
-    const igPost = `Episode ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n\nPlanned with roamd — matching ${ep.climate.avgC} weather, ${ep.remoteWork.score}/10 remote-work Wi-Fi, and family comfort.\n\nMust-see: ${ep.attractions[0]?.name}\nMust-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\nSmart timing: ${ep.pricing.advanceBooking}\n\nYour year, mapped. Your memories, filmed. — roamd.web.app`;
-    const liPost = `Building roamd in public while living it for 12 months.\n\nEpisode ${String(ep.episode).padStart(2, '0')}: ${ep.title} (${ep.governorate}).\n• Live domestic vs. global cost benchmark (${fmtMoney(dom)} vs. ${ep.pricing.intlAlt?.dest || 'abroad'} at ${fmtMoney(intl)})\n• Multi-select party planning (couple, children, elderly parents, 3 cats)\n• Searchable photo memory vault + 12-episode documentary film.\n\nTry the pilot at roamd.web.app.`;
-    const reelScript = `[0–3s] Stop scrolling through 10,000 camera roll photos to find one trip.\n[3–10s] Meet roamd — plan your whole year around weather, holidays, remote work, family & pets, and know when flying abroad beats peak local rates.\n[10–20s] Log every dish, ticket, and photo — then press Play to watch your year as a 12-episode film.\n[20–25s] Explore roamd.web.app.`;
-    const waMsg = `🌍 *${ep.month}: ${ep.governorate}* — _${ep.title}_\n\n☀️ Weather: ${ep.climate.avgC} (${ep.climate.badge})\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Food pick: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlanned on *roamd* — check out our 2027 plan:\nhttps://roamd.web.app`;
+    const lbl = epLabel(ep);
+    const dom = calcDomesticForTier(ep, activeTierKey());
+    const waMsg = `🌍 *${ep.month}: ${ep.governorate}* — _${ep.title}_\n\n☀️ ${ep.climate.avgC} (${ep.climate.badge})\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Food pick: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlanned on *ROAMD* — Live the world, in season.\nhttps://roamd.web.app`;
+    const igPost = `Chapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n\nLive the world, in season — planned on ROAMD around ${ep.climate.avgC} weather, ${ep.remoteWork.score}/10 remote-work Wi-Fi, and family comfort.\n\nMust-see: ${ep.attractions[0]?.name}\nMust-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\nJoin in January 2027 for 1 Full Year of ROAMD Pro Free → roamd.web.app\n@roamd.app #ROAMD #LiveInSeason`;
+    const liPost = `Building ROAMD — Live the world, in season.\n\nChapter ${String(ep.episode).padStart(2, '0')}: ${ep.title} (${ep.governorate}).\n• Dynamic country & city cultural themes\n• Domestic vs. global cost benchmarks\n• Multi-select party planning (couple, children, elderly parents, 3 cats)\n• Personal photo & ticket vault.\n\nExplore the pilot at roamd.web.app.`;
 
     return `
       <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8 fade-soft">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div class="text-xs font-semibold uppercase tracking-[0.2em] text-[#C25934]">Founder Studio</div>
-            <h1 class="font-serif-travel text-4xl font-semibold text-stone-900">AI Social Media &amp; WhatsApp Studio</h1>
+            <div class="text-xs font-semibold uppercase tracking-[0.2em] text-theme-accent">Founder Studio · Suggested Handles: @roamd.app / @roamdtravel</div>
+            <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-stone-900">Social Media &amp; WhatsApp Studio</h1>
           </div>
           <select onchange="Roamd.selectStudioEpisode(this.value)" class="px-4 py-2.5 rounded-full border border-stone-200 bg-white text-sm font-semibold cursor-pointer">
-            ${EPISODES.map((e) => `<option value="${e.id}" ${e.id === ep.id ? 'selected' : ''}>Ep ${String(e.episode).padStart(2, '0')} · ${e.governorate}</option>`).join('')}
+            ${EPISODES.map((e) => `<option value="${e.id}" ${e.id === ep.id ? 'selected' : ''}>${esc(epLabel(e).monthShort)} · ${esc(epLabel(e).gov)}</option>`).join('')}
           </select>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="bg-white rounded-3xl border border-teal-200 p-6 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-base font-semibold text-stone-900">WhatsApp Share Message (Friends &amp; Family)</h3>
-              <div class="flex gap-2">
-                <button onclick="Roamd.copyText('studioWa')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">Copy</button>
-                <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="px-3.5 py-1 rounded-full bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-semibold">Send on WhatsApp</a>
+              <h3 class="text-base font-semibold text-stone-900">WhatsApp Share</h3>
+              <div class="flex gap-1.5">
+                <button onclick="Roamd.copyText('studioWa')" class="px-3 py-1 rounded-full bg-stone-100 text-xs font-semibold cursor-pointer">Copy</button>
+                <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-theme-secondary text-white text-xs font-semibold">Send</a>
               </div>
             </div>
-            <textarea id="studioWa" rows="9" class="w-full p-3.5 rounded-xl bg-teal-50/40 border border-teal-200/70 text-sm leading-relaxed text-stone-800 outline-none">${esc(waMsg)}</textarea>
+            <textarea id="studioWa" rows="10" class="w-full p-3.5 rounded-xl bg-teal-50/40 border border-teal-200/70 text-sm leading-relaxed text-stone-800 outline-none">${esc(waMsg)}</textarea>
           </div>
-          ${[
-            ['Instagram Post', igPost],
-            ['LinkedIn Update', liPost],
-            ['25-Second Reel Script', reelScript],
-          ]
-            .map(
-              ([title, txt], i) => `
-            <div class="bg-white rounded-3xl border border-stone-200 p-6 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-base font-semibold text-stone-900">${title}</h3>
-                <button onclick="Roamd.copyText('studioPost${i}')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">Copy</button>
-              </div>
-              <textarea id="studioPost${i}" rows="9" class="w-full p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed text-stone-700 outline-none">${esc(txt)}</textarea>
-            </div>`
-            )
+          ${[['Instagram Post', igPost], ['LinkedIn Founder Update', liPost]]
+            .map(([title, txt], i) => `<div class="bg-white rounded-3xl border border-stone-200 p-6 space-y-3"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-stone-900">${title}</h3><button onclick="Roamd.copyText('studioPost${i}')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">Copy</button></div><textarea id="studioPost${i}" rows="10" class="w-full p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed text-stone-700 outline-none">${esc(txt)}</textarea></div>`)
             .join('')}
         </div>
       </main>
     `;
   }
 
-  // ---------- Fullscreen Cinematic Film Player ----------
+  // ---------- Story Player ----------
   let movieSlides = [], movieIdx = 0, moviePlaying = true, movieTimer = null, movieSpeedMs = 5500;
   function buildMovieSlides(singleEpId) {
     const eps = singleEpId ? [getEpisode(singleEpId)] : EPISODES;
     const slides = [];
     for (const ep of eps) {
+      const lbl = epLabel(ep);
       const epPhotos = getEpisodePhotos(ep.id);
-      const isSwapped = state.scopeMode === 'global' && Boolean(state.swappedEpisodes[ep.id]);
-      const dest = isSwapped ? ep.pricing.intlAlt.dest : ep.governorate;
-      slides.push({
-        kicker: `Episode ${String(ep.episode).padStart(2, '0')} · ${ep.month} · ${dest}`,
-        headline: ep.title,
-        subtitle: state.episodeNotes[ep.id] || ep.subtitle,
-        photoUrl: getEpisodePhoto(ep),
-      });
-      for (const p of epPhotos) {
-        slides.push({
-          kicker: `${ep.month} · ${dest} · ${p.category}`,
-          headline: p.caption || ep.title,
-          subtitle: state.episodeNotes[ep.id] || ep.subtitle,
-          photoUrl: p.dataUrl,
-        });
+      slides.push({ kicker: `${lbl.month} · ${lbl.gov}`, headline: lbl.title, subtitle: state.episodeNotes[ep.id] || lbl.sub, photoUrl: getEpisodePhoto(ep) });
+      for (const p of epPhotos) slides.push({ kicker: `${lbl.month} · ${lbl.gov} · ${p.category}`, headline: p.caption || lbl.title, subtitle: state.episodeNotes[ep.id] || lbl.sub, photoUrl: p.dataUrl });
+    }
+    if (!singleEpId) {
+      for (const pt of state.pastTrips || []) {
+        const ptPhotos = getEpisodePhotos(pt.id);
+        for (const p of ptPhotos) slides.push({ kicker: `${p.date || pt.date} · ${pt.location}`, headline: pt.title, subtitle: p.caption || pt.location, photoUrl: p.dataUrl });
       }
     }
     return slides;
   }
-
   function renderMovieSlide() {
     const modal = document.getElementById('movieModal');
     if (!modal || !movieSlides.length) return;
@@ -1268,12 +1198,9 @@
     const pct = (((movieIdx + 1) / movieSlides.length) * 100).toFixed(1);
     modal.innerHTML = `
       <div class="relative flex-1 overflow-hidden flex flex-col justify-between p-6 sm:p-12">
-        <div class="absolute inset-0 overflow-hidden">
-          <img src="${s.photoUrl}" class="w-full h-full object-cover kb-active opacity-80" />
-          <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/30 to-stone-950/55"></div>
-        </div>
+        <div class="absolute inset-0 overflow-hidden"><img src="${s.photoUrl}" class="w-full h-full object-cover kb-active opacity-80" /><div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/30 to-stone-950/55"></div></div>
         <div class="relative z-10 flex items-center justify-between">
-          <span class="roamd-mark roamd-mark-light text-2xl">ro<span class="mark-a">a</span>md</span>
+          ${renderLogo(true)}
           <div class="flex items-center gap-3">
             <select onchange="Roamd.setMovieSpeed(Number(this.value))" class="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-semibold cursor-pointer">
               <option value="3500" ${movieSpeedMs === 3500 ? 'selected' : ''} class="text-stone-900">Fast (3.5s)</option>
@@ -1285,7 +1212,7 @@
         </div>
         <div class="relative z-10 max-w-3xl space-y-3 fade-soft pb-4">
           <div class="text-xs uppercase tracking-[0.22em] text-orange-200 font-semibold">${esc(s.kicker)}</div>
-          <h2 class="font-serif-travel text-4xl sm:text-6xl font-semibold leading-tight text-white">${esc(s.headline)}</h2>
+          <h2 class="font-editorial text-4xl sm:text-6xl font-semibold leading-tight text-white">${esc(s.headline)}</h2>
           <p class="text-base sm:text-xl text-stone-200 leading-relaxed max-w-2xl">${esc(s.subtitle)}</p>
         </div>
         <div class="relative z-10 space-y-4">
@@ -1302,15 +1229,7 @@
       </div>
     `;
   }
-  function scheduleMovieTick() {
-    clearTimeout(movieTimer);
-    if (!moviePlaying) return;
-    movieTimer = setTimeout(() => {
-      movieIdx = (movieIdx + 1) % movieSlides.length;
-      renderMovieSlide();
-      scheduleMovieTick();
-    }, movieSpeedMs);
-  }
+  function scheduleMovieTick() { clearTimeout(movieTimer); if (!moviePlaying) return; movieTimer = setTimeout(() => { movieIdx = (movieIdx + 1) % movieSlides.length; renderMovieSlide(); scheduleMovieTick(); }, movieSpeedMs); }
 
   // ---------- Interactive Map ----------
   let activeMap = null;
@@ -1320,42 +1239,35 @@
     if (activeMap) { try { activeMap.remove(); } catch {} activeMap = null; }
     const metaMap = window.ROAMD_MAP_META || {};
     const map = L.map(el, { scrollWheelZoom: false }).setView([27.3, 30.8], 6);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 18,
-    }).addTo(map);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 }).addTo(map);
     const latlngs = [];
     for (const ep of EPISODES) {
       const m = metaMap[ep.id];
       if (!m?.coords) continue;
       latlngs.push(m.coords);
-      const isDone = getStatus(ep.id) === 'Completed';
+      const lbl = epLabel(ep);
+      const pinColor = CITY_ACCENTS[ep.id]?.accent || '#B8502D';
       const icon = L.divIcon({
         className: 'roamd-pin',
-        html: `<div style="width:28px;height:28px;border-radius:999px;background:${isDone ? '#0F766E' : '#C25934'};color:#fff;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:DM Sans,sans-serif;">${ep.episode}</div>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
+        html: `<div style="width:28px;height:28px;border-radius:999px;background:${pinColor};color:#fff;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:DM Sans,sans-serif;">${ep.episode}</div>`,
+        iconSize: [28, 28], iconAnchor: [14, 14],
       });
-      const cost = calcDomesticForTier(ep, activeTierKey());
       L.marker(m.coords, { icon }).addTo(map).bindPopup(`
         <div style="font-family:DM Sans,sans-serif;min-width:190px;">
-          <div style="font-size:11px;font-weight:600;color:#C25934;">${ep.month}</div>
-          <div style="font-size:15px;font-weight:700;color:#1C1917;margin:2px 0;">${esc(ep.governorate)}</div>
-          <div style="font-size:12px;color:#57534E;margin-bottom:8px;">${ep.climate.avgC} · ${fmtMoney(cost)} · ${esc(m.transit.best)}</div>
-          <button onclick="Roamd.openEpisode('${ep.id}')" style="width:100%;padding:7px 12px;border-radius:999px;background:#1C1917;color:#fff;font-size:12px;font-weight:600;border:none;cursor:pointer;">Open Trip Planner</button>
+          <div style="font-size:11px;font-weight:600;color:${pinColor};">${esc(lbl.month)}</div>
+          <div style="font-size:15px;font-weight:700;color:#1B1917;margin:2px 0;">${esc(lbl.gov)}</div>
+          <div style="font-size:12px;color:#57534E;margin-bottom:8px;">${ep.climate.avgC} · ${fmtMoney(calcDomesticForTier(ep, activeTierKey()))} · ${esc(m.transit.best)}</div>
+          <button onclick="Roamd.openEpisode('${ep.id}')" style="width:100%;padding:7px 12px;border-radius:999px;background:#1B1917;color:#fff;font-size:12px;font-weight:600;border:none;cursor:pointer;">Open Planner</button>
         </div>
       `);
     }
-    if (latlngs.length > 1) {
-      L.polyline(latlngs, { color: '#C25934', weight: 2.2, dashArray: '6 8', opacity: 0.7 }).addTo(map);
-    }
+    if (latlngs.length > 1) L.polyline(latlngs, { color: '#B8502D', weight: 2.2, dashArray: '6 8', opacity: 0.7 }).addTo(map);
     activeMap = map;
   }
 
   // ---------- Main Render ----------
   function render() {
-    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = state.lang === 'ar' ? 'ar' : 'en';
+    applyTheme();
     const root = document.getElementById('app');
     if (!root) return;
     const metrics = computeMetrics();
@@ -1369,269 +1281,131 @@
     root.innerHTML = `
       ${renderHeader()}
       ${body}
-      <footer class="max-w-6xl mx-auto px-5 sm:px-8 py-10 mt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-500">
+      <footer class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-28 md:pb-10 mt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-500">
         <div class="flex items-center gap-3">
-          <span class="roamd-mark text-2xl">ro<span class="mark-a">a</span>md</span>
-          <span>· Your year, mapped. Your memories, filmed.</span>
+          ${renderLogo(false)}
+          <span>· ${state.lang === 'ar' ? 'عيش العالم في أجمل مواسمه.' : 'Live the world, in season.'}</span>
         </div>
         <div class="flex items-center gap-5">
-          <button onclick="Roamd.go('studio')" class="hover:text-stone-900 font-medium cursor-pointer">Social Studio</button>
-          <button onclick="Roamd.exportBackup()" class="hover:text-stone-900 font-medium cursor-pointer">Export Backup</button>
+          <button onclick="Roamd.go('studio')" class="hover:text-stone-900 font-medium cursor-pointer">${state.lang === 'ar' ? 'استوديو السوشيال والواتساب' : 'Social & WhatsApp Studio'}</button>
+          <button onclick="Roamd.exportBackup()" class="hover:text-stone-900 font-medium cursor-pointer">${state.lang === 'ar' ? 'نسخة احتياطية' : 'Export Backup'}</button>
         </div>
       </footer>
+      ${renderMobileBottomNav()}
     `;
-    if (state.view === 'year' && state.showMap) initYearMap();
+    if (state.view === 'year' && state.country === 'egypt' && state.showMap) initYearMap();
   }
 
   // ---------- Public Actions ----------
   window.Roamd = {
-    toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); render(); },
-    openStaticPhoto(src, caption) {
-      const modal = document.getElementById('lightboxModal');
-      if (!modal) return;
-      modal.innerHTML = `
-        <div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl">
-          <div class="relative bg-black flex items-center justify-center max-h-[78vh]">
-            <img src="${src}" class="max-h-[78vh] object-contain" />
-            <button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 text-white cursor-pointer">✕</button>
-          </div>
-          <div class="p-4 text-white text-sm font-semibold">${esc(caption)}</div>
-        </div>
-      `;
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-    },
-    async uploadForPlace(ev, epId, placeId, placeName, cat) {
-      const files = Array.from(ev.target.files || []);
-      if (!files.length) return;
-      for (const file of files) {
-        const dataUrl = await compressImageFile(file);
-        const item = {
-          id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          episodeId: epId,
-          placeId,
-          category: cat || 'Attraction',
-          caption: placeName,
-          date: new Date().toISOString().slice(0, 10),
-          dataUrl,
-        };
-        await idbPutPhoto(item);
-        photos.unshift(item);
-      }
-      state.visitedPlaces[placeId] = true;
-      saveState();
-      showToast(`Saved ${files.length} photo${files.length > 1 ? 's' : ''} to ${placeName}`);
-      render();
-    },
     go(view) { state.view = view; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
-    openEpisode(epId) { state.selectedEpisodeId = epId; state.view = 'trip'; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    setCountry(c) { state.country = c; state.view = 'year'; saveState(); render(); },
+    openEpisode(epId) { state.country = 'egypt'; state.selectedEpisodeId = epId; state.view = 'trip'; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); render(); },
     setCurrency(c) { state.currency = c; saveState(); render(); },
     setBudgetTier(t) { state.budgetTier = t; saveState(); render(); },
     setNights(n) { state.nightsPerTrip = n; saveState(); render(); },
     setTravelMode(m) { state.travelMode = m; saveState(); render(); },
     setScopeMode(s) { state.scopeMode = s; saveState(); render(); },
     toggleMap() { state.showMap = !state.showMap; saveState(); render(); },
-    toggleParty(key) {
-      state.party[key] = !state.party[key];
-      saveState();
-      render();
-    },
-    toggleIntlSwap(epId) {
-      state.swappedEpisodes[epId] = !state.swappedEpisodes[epId];
-      saveState();
-      showToast(state.swappedEpisodes[epId] ? 'Swapped to international getaway' : 'Restored Egypt destination');
-      render();
-    },
+    toggleParty(key) { state.party[key] = !state.party[key]; saveState(); render(); },
+    toggleIntlSwap(epId) { state.swappedEpisodes[epId] = !state.swappedEpisodes[epId]; saveState(); showToast(state.swappedEpisodes[epId] ? 'Swapped to global alternative' : 'Restored Egypt'); render(); },
     setRegionFilter(r) { state.regionFilter = r; render(); },
     setTripTab(t) { state.tripTab = t; saveState(); render(); },
     setGuideCat(c) { state.guideCatFilter = c; render(); },
     setEpisodeStatus(epId, st) { state.episodeStatus[epId] = st; saveState(); showToast(`Marked as ${st}`); render(); },
     togglePlace(id) { state.visitedPlaces[id] = !state.visitedPlaces[id]; saveState(); render(); },
-    toggleFood(id) {
-      const curr = state.triedFood[id] || { tried: false, note: '' };
-      state.triedFood[id] = { ...curr, tried: !curr.tried };
-      saveState(); render();
-    },
-    saveFoodNote(id, note) {
-      const curr = state.triedFood[id] || { tried: true, note: '' };
-      state.triedFood[id] = { ...curr, tried: true, note };
-      saveState(); showToast('Dining note saved');
-    },
-    addCustomPlace(ev, epId) {
-      ev.preventDefault();
-      const f = ev.target;
-      const list = state.customPlaces[epId] || [];
-      list.push({ id: 'cp-' + Date.now(), name: f.name.value.trim(), cat: f.cat.value, tip: f.tip.value.trim() || 'Added to your itinerary.' });
-      state.customPlaces[epId] = list;
-      saveState(); showToast('Stop added'); render();
-    },
-    addCustomFood(ev, epId) {
-      ev.preventDefault();
-      const f = ev.target;
-      const list = state.customFood[epId] || [];
-      const id = 'cf-' + Date.now();
-      list.push({ id, name: f.name.value.trim(), dish: f.dish.value.trim(), partner: false, note: f.note.value.trim() || 'Logged meal.' });
-      state.customFood[epId] = list;
-      state.triedFood[id] = { tried: true, note: '' };
-      saveState(); showToast('Meal logged'); render();
-    },
-    addBooking(ev, epId) {
-      ev.preventDefault();
-      const f = ev.target;
-      const list = state.bookings[epId] || [];
-      list.push({ id: 'bk-' + Date.now(), type: f.type.value, title: f.title.value.trim(), ref: f.ref.value.trim(), date: f.date.value, costEgp: Number(f.costEgp.value || 0) });
-      state.bookings[epId] = list;
-      saveState(); showToast('Booking saved'); render();
-    },
+    toggleFood(id) { const curr = state.triedFood[id] || { tried: false, note: '' }; state.triedFood[id] = { ...curr, tried: !curr.tried }; saveState(); render(); },
+    saveFoodNote(id, note) { const curr = state.triedFood[id] || { tried: true, note: '' }; state.triedFood[id] = { ...curr, tried: true, note }; saveState(); showToast('Saved'); },
+    addCustomPlace(ev, epId) { ev.preventDefault(); const f = ev.target; const list = state.customPlaces[epId] || []; list.push({ id: 'cp-' + Date.now(), name: f.name.value.trim(), cat: f.cat.value, tip: f.tip.value.trim() || 'Added stop.' }); state.customPlaces[epId] = list; saveState(); showToast('Added'); render(); },
+    addCustomFood(ev, epId) { ev.preventDefault(); const f = ev.target; const list = state.customFood[epId] || []; const id = 'cf-' + Date.now(); list.push({ id, name: f.name.value.trim(), dish: f.dish.value.trim(), partner: false, note: f.note.value.trim() || 'Logged.' }); state.customFood[epId] = list; state.triedFood[id] = { tried: true, note: '' }; saveState(); showToast('Logged'); render(); },
+    addBooking(ev, epId) { ev.preventDefault(); const f = ev.target; const list = state.bookings[epId] || []; list.push({ id: 'bk-' + Date.now(), type: f.type.value, title: f.title.value.trim(), ref: f.ref.value.trim(), date: f.date.value, costEgp: Number(f.costEgp.value || 0) }); state.bookings[epId] = list; saveState(); showToast('Booking saved'); render(); },
     deleteBooking(epId, bkId) { state.bookings[epId] = (state.bookings[epId] || []).filter((b) => b.id !== bkId); saveState(); render(); },
     saveEpisodeNote(epId, val) { state.episodeNotes[epId] = val; saveState(); showToast('Journal saved'); },
     async uploadPhoto(ev, epId) {
-      ev.preventDefault();
-      const f = ev.target;
-      const files = Array.from(f.file.files || []);
-      if (!files.length) return;
-      for (const file of files) {
-        const dataUrl = await compressImageFile(file);
-        const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: epId, category: f.category.value, caption: f.caption.value.trim() || file.name.replace(/\.[^.]+$/, ''), date: new Date().toISOString().slice(0, 10), dataUrl };
-        await idbPutPhoto(item);
-        photos.unshift(item);
-      }
-      f.reset(); showToast(`Saved ${files.length} photo${files.length > 1 ? 's' : ''}`); render();
+      ev.preventDefault(); const f = ev.target; const files = Array.from(f.file.files || []); if (!files.length) return;
+      for (const file of files) { const dataUrl = await compressImageFile(file); const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: epId, category: f.category.value, caption: f.caption.value.trim() || file.name.replace(/\.[^.]+$/, ''), date: new Date().toISOString().slice(0, 10), dataUrl }; await idbPutPhoto(item); photos.unshift(item); }
+      f.reset(); showToast(`Saved ${files.length} item${files.length > 1 ? 's' : ''}`); render();
     },
-    async deletePhoto(id) { await idbDeletePhoto(id); photos = photos.filter((p) => p.id !== id); showToast('Photo removed'); render(); },
+    async uploadForPlace(ev, epId, placeId, placeName, cat) {
+      const files = Array.from(ev.target.files || []); if (!files.length) return;
+      for (const file of files) { const dataUrl = await compressImageFile(file); const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: epId, placeId, category: cat || 'Attraction', caption: placeName, date: new Date().toISOString().slice(0, 10), dataUrl }; await idbPutPhoto(item); photos.unshift(item); }
+      state.visitedPlaces[placeId] = true; saveState(); showToast(`Saved to ${placeName}`); render();
+    },
+    async deletePhoto(id) { await idbDeletePhoto(id); photos = photos.filter((p) => p.id !== id); showToast('Removed'); render(); },
     setVaultSearch(v) { state.vaultSearch = v; render(); },
     setVaultEpisode(v) { state.vaultEpisodeFilter = v; render(); },
     setVaultCat(v) { state.vaultCatFilter = v; render(); },
+    togglePastTripForm() { state.showPastTripForm = !state.showPastTripForm; render(); },
+    async addPastTrip(ev) {
+      ev.preventDefault();
+      const f = ev.target;
+      const files = Array.from(f.files.files || []);
+      if (!files.length) return;
+      const title = f.title.value.trim();
+      const location = f.location.value.trim();
+      const manualDate = f.date.value;
+      const firstDate = manualDate || (files[0].lastModified ? new Date(files[0].lastModified).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10));
+      const tripId = 'past-' + Date.now();
+      state.pastTrips = [{ id: tripId, title, location, date: firstDate }, ...(state.pastTrips || [])];
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file);
+        const fileDate = manualDate || (file.lastModified ? new Date(file.lastModified).toISOString().slice(0, 10) : firstDate);
+        const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: tripId, category: 'Past Trip', location, caption: `${title} · ${file.name.replace(/\.[^.]+$/, '')}`, date: fileDate, dataUrl };
+        await idbPutPhoto(item);
+        photos.unshift(item);
+      }
+      state.showPastTripForm = false;
+      saveState();
+      showToast(state.lang === 'ar' ? `تم حفظ رحلة "${title}" (${files.length} صورة)` : `Archived "${title}" (${files.length} item${files.length > 1 ? 's' : ''})`);
+      render();
+    },
     selectStudioEpisode(epId) { state.selectedEpisodeId = epId; saveState(); render(); },
-    copyText(elId) { const el = document.getElementById(elId); if (el) { navigator.clipboard?.writeText(el.value); showToast('Copied to clipboard'); } },
+    copyText(elId) { const el = document.getElementById(elId); if (el) { navigator.clipboard?.writeText(el.value); showToast('Copied'); } },
+    openStaticPhoto(src, caption) {
+      const m = document.getElementById('lightboxModal'); if (!m) return;
+      m.innerHTML = `<div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl"><div class="relative bg-black flex items-center justify-center max-h-[78vh]"><img src="${src}" class="max-h-[78vh] object-contain" /><button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 text-white cursor-pointer">✕</button></div><div class="p-4 text-white text-sm font-semibold">${esc(caption)}</div></div>`;
+      m.classList.remove('hidden'); m.classList.add('flex');
+    },
     openLightbox(photoId) {
-      const p = photos.find((x) => x.id === photoId);
-      const modal = document.getElementById('lightboxModal');
-      if (!p || !modal) return;
+      const p = photos.find((x) => x.id === photoId); const m = document.getElementById('lightboxModal'); if (!p || !m) return;
       const ep = getEpisode(p.episodeId);
-      modal.innerHTML = `
-        <div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl">
-          <div class="relative bg-black flex items-center justify-center max-h-[75vh]">
-            <img src="${p.dataUrl}" class="max-h-[75vh] object-contain" />
-            <button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 text-white cursor-pointer">✕</button>
-          </div>
-          <div class="p-5 flex items-center justify-between text-white">
-            <div><div class="text-xs text-orange-300 font-medium">${ep?.month} · ${ep?.governorate} · ${esc(p.category)}</div><div class="text-base font-semibold mt-0.5">${esc(p.caption)}</div></div>
-            <div class="text-xs text-stone-400">${esc(p.date)}</div>
-          </div>
-        </div>
-      `;
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      m.innerHTML = `<div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl"><div class="relative bg-black flex items-center justify-center max-h-[75vh]"><img src="${p.dataUrl}" class="max-h-[75vh] object-contain" /><button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 text-white cursor-pointer">✕</button></div><div class="p-5 flex items-center justify-between text-white"><div><div class="text-xs text-orange-300 font-medium">${esc(epLabel(ep).month)} · ${esc(p.category)}</div><div class="text-base font-semibold mt-0.5">${esc(p.caption)}</div></div><div class="text-xs text-stone-400">${esc(p.date)}</div></div></div>`;
+      m.classList.remove('hidden'); m.classList.add('flex');
     },
     closeLightbox() { const m = document.getElementById('lightboxModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } },
     openSignIn() {
-      const modal = document.getElementById('lightboxModal');
-      if (!modal) return;
+      const m = document.getElementById('lightboxModal'); if (!m) return;
       const isFounder = (state.userEmail || '').toLowerCase() === FOUNDER_EMAIL;
-      modal.innerHTML = `
+      m.innerHTML = `
         <div class="max-w-md w-full bg-white rounded-3xl p-7 space-y-5 shadow-2xl">
-          <div class="flex items-center justify-between">
-            <span class="roamd-mark text-3xl">ro<span class="mark-a">a</span>md</span>
-            <button onclick="Roamd.closeLightbox()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 cursor-pointer">✕</button>
-          </div>
-          ${
-            state.userEmail
-              ? `<div class="space-y-4">
-                  <div class="p-4 rounded-2xl bg-[#FBF9F5] border border-stone-200 flex items-center justify-between">
-                    <div><div class="text-sm font-semibold text-stone-900">${isFounder ? 'Founder Account' : 'Signed In'}</div><div class="text-xs text-stone-500">${esc(state.userEmail)}</div></div>
-                    <button onclick="Roamd.signOut()" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">Sign out</button>
-                  </div>
-                  <form onsubmit="Roamd.changePassword(event)" class="space-y-3">
-                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Update Password</div>
-                    <input name="newPassword" type="password" minlength="6" required placeholder="New password (min 6 characters)" class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-[#C25934]" />
-                    <div id="pwdMsg" class="text-xs font-medium hidden"></div>
-                    <div class="flex gap-2">
-                      <button type="submit" class="flex-1 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">Update</button>
-                      <button type="button" onclick="Roamd.sendResetEmail()" class="px-4 py-2.5 rounded-full bg-stone-100 text-stone-700 text-sm font-medium cursor-pointer">Email Reset</button>
-                    </div>
-                  </form>
-                </div>`
-              : `<form onsubmit="Roamd.submitSignIn(event)" class="space-y-3.5">
-                  <p class="text-sm text-stone-500">Sign in with your Founder or Traveler credentials.</p>
-                  <input name="email" type="email" required placeholder="Email" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-[#C25934]" />
-                  <input name="password" type="password" required placeholder="Password" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-[#C25934]" />
-                  <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
-                  <button type="submit" class="w-full py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer">Sign in</button>
-                </form>`
-          }
+          <div class="flex items-center justify-between">${renderLogo(false)}<button onclick="Roamd.closeLightbox()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 cursor-pointer">✕</button></div>
+          ${state.userEmail ? `<div class="space-y-4"><div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between"><div><div class="text-sm font-semibold text-stone-900">${isFounder ? t('founder') : 'Signed In'}</div><div class="text-xs text-stone-500">${esc(state.userEmail)}</div></div><button onclick="Roamd.signOut()" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">${t('signOut')}</button></div><form onsubmit="Roamd.changePassword(event)" class="space-y-3"><div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Update Password</div><input name="newPassword" type="password" minlength="6" required placeholder="New password (min 6 chars)" class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" /><div id="pwdMsg" class="text-xs font-medium hidden"></div><div class="flex gap-2"><button type="submit" class="flex-1 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">Update</button><button type="button" onclick="Roamd.sendResetEmail()" class="px-4 py-2.5 rounded-full bg-stone-100 text-stone-700 text-sm font-medium cursor-pointer">Email Reset</button></div></form></div>` : `<form onsubmit="Roamd.submitSignIn(event)" class="space-y-3.5"><p class="text-sm text-stone-500">${t('signInDesc')}</p><input name="email" type="email" required placeholder="${t('emailPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" /><input name="password" type="password" required placeholder="${t('passwordPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" /><div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div><button type="submit" class="w-full py-3 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${t('signIn')}</button></form>`}
         </div>
       `;
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      m.classList.remove('hidden'); m.classList.add('flex');
     },
     async submitSignIn(ev) {
-      ev.preventDefault();
-      const email = ev.target.email.value.trim();
-      const password = ev.target.password.value;
-      const errEl = document.getElementById('signInErr');
+      ev.preventDefault(); const email = ev.target.email.value.trim(); const password = ev.target.password.value; const errEl = document.getElementById('signInErr');
       if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
-      try {
-        if (fbAuth) await fbAuth.signInWithEmailAndPassword(email, password);
-        state.userEmail = email;
-        saveState();
-        this.closeLightbox();
-        showToast(email.toLowerCase() === FOUNDER_EMAIL ? 'Welcome back, Founder' : 'Signed in');
-        render();
-      } catch (e) {
-        if (errEl) { errEl.textContent = e?.message || 'Sign-in failed.'; errEl.classList.remove('hidden'); }
-      }
+      try { if (fbAuth) await fbAuth.signInWithEmailAndPassword(email, password); state.userEmail = email; saveState(); this.closeLightbox(); showToast(email.toLowerCase() === FOUNDER_EMAIL ? 'Welcome back, Founder' : 'Signed in'); render(); }
+      catch (e) { if (errEl) { errEl.textContent = e?.message || 'Sign-in failed.'; errEl.classList.remove('hidden'); } }
     },
     async signOut() { try { if (fbAuth) await fbAuth.signOut(); } catch {} state.userEmail = ''; saveState(); this.closeLightbox(); showToast('Signed out'); render(); },
-    async changePassword(ev) {
-      ev.preventDefault();
-      const msg = document.getElementById('pwdMsg');
-      try {
-        if (!fbAuth?.currentUser) throw new Error('Please sign in again to update your password.');
-        await fbAuth.currentUser.updatePassword(ev.target.newPassword.value);
-        ev.target.reset();
-        if (msg) { msg.textContent = 'Password updated.'; msg.className = 'text-xs font-medium text-teal-700'; }
-      } catch (e) {
-        if (msg) { msg.textContent = e?.message || 'Could not update password.'; msg.className = 'text-xs font-medium text-rose-600'; }
-      }
-    },
-    async sendResetEmail() {
-      const msg = document.getElementById('pwdMsg');
-      try {
-        if (!fbAuth || !state.userEmail) throw new Error('No email on file.');
-        await fbAuth.sendPasswordResetEmail(state.userEmail);
-        if (msg) { msg.textContent = `Reset link sent to ${state.userEmail}`; msg.className = 'text-xs font-medium text-teal-700'; }
-      } catch (e) {
-        if (msg) { msg.textContent = e?.message || 'Could not send reset email.'; msg.className = 'text-xs font-medium text-rose-600'; }
-      }
-    },
-    openMovie(singleEpId) {
-      movieSlides = buildMovieSlides(singleEpId);
-      movieIdx = 0; moviePlaying = true;
-      const modal = document.getElementById('movieModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-      renderMovieSlide(); scheduleMovieTick();
-    },
+    async changePassword(ev) { ev.preventDefault(); const msg = document.getElementById('pwdMsg'); try { if (!fbAuth?.currentUser) throw new Error('Sign in again to update password.'); await fbAuth.currentUser.updatePassword(ev.target.newPassword.value); ev.target.reset(); if (msg) { msg.textContent = 'Password updated.'; msg.className = 'text-xs font-medium text-teal-700'; } } catch (e) { if (msg) { msg.textContent = e?.message || 'Error'; msg.className = 'text-xs font-medium text-rose-600'; } } },
+    async sendResetEmail() { const msg = document.getElementById('pwdMsg'); try { if (!fbAuth || !state.userEmail) throw new Error('No email.'); await fbAuth.sendPasswordResetEmail(state.userEmail); if (msg) { msg.textContent = `Reset link sent to ${state.userEmail}`; msg.className = 'text-xs font-medium text-teal-700'; } } catch (e) { if (msg) { msg.textContent = e?.message || 'Error'; msg.className = 'text-xs font-medium text-rose-600'; } } },
+    openMovie(singleEpId) { movieSlides = buildMovieSlides(singleEpId); movieIdx = 0; moviePlaying = true; const m = document.getElementById('movieModal'); m.classList.remove('hidden'); m.classList.add('flex'); renderMovieSlide(); scheduleMovieTick(); },
     closeMovie() { clearTimeout(movieTimer); const m = document.getElementById('movieModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } },
     movieToggle() { moviePlaying = !moviePlaying; renderMovieSlide(); scheduleMovieTick(); },
     movieNext() { movieIdx = (movieIdx + 1) % movieSlides.length; renderMovieSlide(); scheduleMovieTick(); },
     moviePrev() { movieIdx = (movieIdx - 1 + movieSlides.length) % movieSlides.length; renderMovieSlide(); scheduleMovieTick(); },
     setMovieSpeed(ms) { movieSpeedMs = ms; scheduleMovieTick(); },
-    exportBackup() {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'roamd-backup.json'; a.click();
-      URL.revokeObjectURL(url); showToast('Backup exported');
-    },
+    exportBackup() { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'roamd-backup.json'; a.click(); URL.revokeObjectURL(url); showToast('Backup exported'); },
   };
 
   (async function boot() {
     photos = await idbGetAllPhotos();
-    if (fbAuth) {
-      fbAuth.onAuthStateChanged((user) => {
-        if (user?.email && state.userEmail !== user.email) {
-          state.userEmail = user.email; saveState(); render();
-        }
-      });
-    }
+    if (fbAuth) fbAuth.onAuthStateChanged((user) => { if (user?.email && state.userEmail !== user.email) { state.userEmail = user.email; saveState(); render(); } });
     render();
   })();
 })();
