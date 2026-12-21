@@ -964,14 +964,34 @@
             }).join('')}
           </div>
 
-          <!-- HD Gallery -->
+          <!-- Swipeable HD Gallery Carousel -->
           <section class="space-y-3">
-            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('galleryTitle')} · ${esc(lbl.gov)}</h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-              ${(EPISODE_EXTRAS[ep.id]?.gallery || [photo])
-                .map((src, idx) => `<button onclick="Roamd.openStaticPhoto('${src}', '${esc(lbl.gov)} · ${idx + 1}')" class="group relative h-36 sm:h-44 rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80"><img src="${src}" alt="${esc(lbl.gov)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /></button>`)
-                .join('')}
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('galleryTitle')} · ${esc(lbl.gov)}</h2>
+              <div class="flex items-center gap-2">
+                <button onclick="Roamd.scrollGallery(-1)" aria-label="Previous photos" class="w-9 h-9 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 flex items-center justify-center text-base font-semibold cursor-pointer">‹</button>
+                <button onclick="Roamd.scrollGallery(1)" aria-label="Next photos" class="w-9 h-9 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 flex items-center justify-center text-base font-semibold cursor-pointer">›</button>
+              </div>
             </div>
+            ${(() => {
+              const galleryItems = [
+                ...(EPISODE_EXTRAS[ep.id]?.gallery || [photo]).map((src, idx) => ({ src, caption: `${lbl.gov} · ${idx + 1}` })),
+                ...epPhotos.map((ph) => ({ src: ph.dataUrl, caption: ph.caption || lbl.gov })),
+              ];
+              return `
+                <div id="roamdGalleryTrack" class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2" style="-webkit-overflow-scrolling: touch;">
+                  ${galleryItems
+                    .map(
+                      (item, idx) => `
+                    <button onclick="Roamd.openGalleryLightbox('${ep.id}', ${idx})" class="group relative shrink-0 w-[82%] sm:w-[46%] md:w-[32%] h-52 sm:h-56 rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80 snap-start">
+                      <img src="${item.src}" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${idx + 1} / ${galleryItems.length}</span>
+                    </button>`
+                    )
+                    .join('')}
+                </div>
+              `;
+            })()}
           </section>
 
           <!-- Stays, Rates & Transit -->
@@ -1560,6 +1580,57 @@
       const m = document.getElementById('lightboxModal'); if (!m) return;
       m.innerHTML = `<div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl"><div class="relative bg-black flex items-center justify-center max-h-[78vh]"><img src="${src}" class="max-h-[78vh] object-contain" /><button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 text-white cursor-pointer">✕</button></div><div class="p-4 text-white text-sm font-semibold">${esc(caption)}</div></div>`;
       m.classList.remove('hidden'); m.classList.add('flex');
+    },
+    scrollGallery(dir) {
+      const track = document.getElementById('roamdGalleryTrack');
+      if (!track) return;
+      const isRtl = document.documentElement.dir === 'rtl';
+      const step = Math.max(260, Math.round(track.clientWidth * 0.78));
+      track.scrollBy({ left: dir * step * (isRtl ? -1 : 1), behavior: 'smooth' });
+    },
+    _galleryItems: [],
+    _galleryIdx: 0,
+    openGalleryLightbox(epId, idx) {
+      const ep = getEpisode(epId);
+      const lbl = epLabel(ep);
+      const photo = getEpisodePhoto(ep);
+      const epPhotos = getEpisodePhotos(ep.id);
+      this._galleryItems = [
+        ...(EPISODE_EXTRAS[ep.id]?.gallery || [photo]).map((src, i) => ({ src, caption: `${lbl.gov} · ${i + 1}` })),
+        ...epPhotos.map((ph) => ({ src: ph.dataUrl, caption: ph.caption || lbl.gov })),
+      ];
+      this._galleryIdx = Math.max(0, Math.min(idx || 0, this._galleryItems.length - 1));
+      this._renderGalleryLightbox();
+    },
+    stepGalleryLightbox(delta) {
+      if (!this._galleryItems.length) return;
+      this._galleryIdx = (this._galleryIdx + delta + this._galleryItems.length) % this._galleryItems.length;
+      this._renderGalleryLightbox();
+    },
+    _renderGalleryLightbox() {
+      const m = document.getElementById('lightboxModal');
+      const item = this._galleryItems[this._galleryIdx];
+      if (!m || !item) return;
+      m.innerHTML = `
+        <div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl">
+          <div class="relative bg-black flex items-center justify-center min-h-[45vh] max-h-[76vh]">
+            <img src="${item.src}" class="max-h-[76vh] w-auto object-contain" />
+            <button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/65 text-white cursor-pointer">✕</button>
+            ${
+              this._galleryItems.length > 1
+                ? `<button onclick="Roamd.stepGalleryLightbox(-1)" aria-label="Previous" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 text-white text-2xl flex items-center justify-center cursor-pointer">‹</button>
+                   <button onclick="Roamd.stepGalleryLightbox(1)" aria-label="Next" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 text-white text-2xl flex items-center justify-center cursor-pointer">›</button>`
+                : ''
+            }
+          </div>
+          <div class="p-4 flex items-center justify-between text-white text-sm">
+            <span class="font-semibold">${esc(item.caption)}</span>
+            <span class="text-stone-400 text-xs">${this._galleryIdx + 1} / ${this._galleryItems.length}</span>
+          </div>
+        </div>
+      `;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     },
     openLightbox(photoId) {
       const p = photos.find((x) => x.id === photoId); const m = document.getElementById('lightboxModal'); if (!p || !m) return;
