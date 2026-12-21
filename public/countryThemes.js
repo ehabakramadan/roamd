@@ -11,8 +11,8 @@ window.ROAMD_COUNTRY_THEMES = {
     heroPhoto: '/images/ep01-luxor.jpg',
     heroHeadlineEn: 'Roam the world, in season.',
     heroHeadlineAr: 'لف العالم في أجمل مواسمه.',
-    heroSubEn: 'One calm, intelligent home to plan your entire year around weather, holidays, work, family, and rates—and keep every place, meal, and memory alive.',
-    heroSubAr: 'مكان واحد ذكي وهادي تخطط فيه لسنة كاملة من السفر حسب الجو والأعياد وشغلك وعيلتك وأفضل الأسعار — وتحتفظ فيه بكل مكان وأكلة وذكرى.',
+    heroSubEn: 'More than a travel planner—your personal journal to plan every trip in season, log your own photos, videos, tickets & dishes on the spot, and turn your journeys into a movie.',
+    heroSubAr: 'أكتر من مجرد مخطط رحلات — منصتك الشخصية لتخطيط رحلاتك في أجمل مواسمها، وتوثيق صورك وتذاكرك ومذكراتك لحظة بلحظة، وتحويلها لفيلم وحكاية.',
     vars: {
       '--bg-canvas': '#FAF7F2',
       '--bg-tint': '#F3ECE1',

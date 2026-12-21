@@ -941,7 +941,26 @@
     const tfPlan = state.timeframe !== 'year' ? buildTimeframePlan(state.timeframe) : null;
 
     return `
-      <div id="planSection" class="max-w-6xl mx-auto px-5 sm:px-8 py-12 space-y-12">
+      <div id="planSection" class="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-10 sm:space-y-12">
+        <!-- Why roamd is Different: Not a booking site — Plan, Log Memories & Create Your Movie -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="bg-white/95 rounded-3xl border border-orange-200/80 p-5 sm:p-6 space-y-2 shadow-xs">
+            <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#B8502D]">${isAr ? '٠١ · خطّط بذكاء' : '01 · Plan In Season'}</div>
+            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'رحلاتك في أحلى مواسمها' : 'Beyond TripAdvisor & Expedia'}</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'تخطيط ذكي حسب الجو وأسعار الفنادق والمواصلات وعيلتك وحيواناتك الأليفة وشغلك أونلاين.' : 'Smart seasonal planning tuned to weather, live rates, companions, pets, and remote work—not generic listings.'}</p>
+          </div>
+          <div class="bg-white/95 rounded-3xl border border-teal-200/80 p-5 sm:p-6 space-y-2 shadow-xs">
+            <div class="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">${isAr ? '٠٢ · وثّق لحظة بلحظة' : '02 · Log Your Real Memories'}</div>
+            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'صورك وتذاكرك على كل مكان' : 'Your Living Travel Journal'}</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'ارفع صورك من الموبايل أو Apple Photos أو Google Drive واحفظ تذاكرك وملاحظاتك على كل معلم ومطعم زرته.' : 'Pin your photos, videos, tickets, dishes, and notes directly to the exact places you visit—plus archive past trips.'}</p>
+          </div>
+          <div onclick="Roamd.go('storyboard')" class="bg-white/95 rounded-3xl border border-amber-200/80 p-5 sm:p-6 space-y-2 shadow-xs hover:shadow-md transition-shadow cursor-pointer">
+            <div class="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">${isAr ? '٠٣ · حوّلها لفيلم وحكاية' : '03 · Turn Journeys Into a Movie'}</div>
+            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'حكايتك في فيديو MP4 فوري' : 'Instant Travel Movie Studio'}</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'بضغطة واحدة حوّل رحلاتك كلها أو أي رحلة لفيديو MP4 مجاني بالصوت والموسيقى تتفرج عليه مع العيلة.' : 'One click turns your year—or any single trip—into a downloadable MP4 travel movie with music to relive forever.'}</p>
+          </div>
+        </section>
+
         <!-- Tailor Your Year or Custom Timeframe -->
         <section class="bg-white/95 rounded-3xl border border-stone-200/85 p-6 sm:p-8 shadow-xs space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-100 pb-5">
@@ -2082,7 +2101,7 @@
     const lbl = epLabel(ep);
     const pinColor = CITY_ACCENTS[ep.id]?.accent || '#B8502D';
     const map = L.map(el, { scrollWheelZoom: false }).setView(coords, 11);
-    const street = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 }).addTo(map);
+    const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri &copy; OpenStreetMap', maxZoom: 18 }).addTo(map);
     const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 18 });
     L.control.layers({ [state.lang === 'ar' ? 'خريطة' : 'Map']: street, [state.lang === 'ar' ? 'قمر صناعي' : 'Satellite']: satellite }).addTo(map);
     const icon = L.divIcon({
@@ -2106,7 +2125,9 @@
     if (activeMap) { try { activeMap.remove(); } catch {} activeMap = null; }
     const metaMap = window.ROAMD_MAP_META || {};
     const map = L.map(el, { scrollWheelZoom: false }).setView([27.3, 30.8], 6);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 }).addTo(map);
+    const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri &copy; OpenStreetMap', maxZoom: 18 }).addTo(map);
+    const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 18 });
+    L.control.layers({ [state.lang === 'ar' ? 'خريطة' : 'Map']: street, [state.lang === 'ar' ? 'قمر صناعي' : 'Satellite']: satellite }).addTo(map);
     const latlngs = [];
     for (const ep of EPISODES) {
       const m = metaMap[ep.id];
