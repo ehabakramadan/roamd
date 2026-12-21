@@ -14,6 +14,7 @@
   const CITY_ACCENTS = window.ROAMD_CITY_ACCENTS || {};
   const AR_DATA = window.ROAMD_AR_CONTENT || { regions: {}, categories: {}, episodes: {} };
   const OFFICIAL = window.ROAMD_OFFICIAL_RATES || { sources: [], carRentalDailyEgp: { economy: 1250, suv: 2800, van: 4800 }, byEpisode: {} };
+  const LOCAL_FINDS = window.ROAMD_LOCAL_FINDS || {};
   const FX = window.ROAMD_FX || {
     EGP: { symbol: 'EGP', rate: 1 },
     USD: { symbol: '$', rate: 1 / 50.5 },
@@ -130,6 +131,8 @@
       episodeStatus: {},
       visitedPlaces: {},
       triedFood: {},
+      doneFinds: {},
+      customFinds: {},
       customPlaces: {},
       customFood: {},
       bookings: {},
@@ -214,7 +217,11 @@
       hideMap: 'Hide map', showMap: 'Show map',
       twelveTitle: 'Twelve Months, In Season', twelveSub: 'Every chapter timed to the finest weather, local occasions, and hotel value.',
       galleryTitle: 'Destination Gallery',
-      tabPlaces: 'Places, Culture & Shows', tabFood: 'Dining & Dishes', tabBook: 'Tickets & Bookings', tabPhotos: 'Photos & Notes',
+      tabPlaces: 'Places, Culture & Shows', tabFood: 'Dining & Dishes', tabFinds: 'Try & Souvenirs', tabBook: 'Tickets & Bookings', tabPhotos: 'Photos & Notes',
+      tryHeading: 'Signature Things to Try', trySub: 'Authentic local experiences you shouldn’t miss here.',
+      souvenirHeading: 'Souvenirs to Buy', souvenirSub: 'Meaningful local crafts & treats to bring home.',
+      addFindPlaceholder: 'Add your own experience or souvenir...',
+      addTryBtn: '+ Add Experience', addSouvenirBtn: '+ Add Souvenir',
       addPhotoTicket: '+ Photo / Ticket',
       vaultTitle: 'Memory Vault', vaultSub: 'Every photo and ticket you save—instantly searchable by city, attraction, or dish.',
       storyTitle: 'Twelve Chapters of 2027', storySub: 'Relive your year as a quiet, widescreen travel anthology.',
@@ -286,7 +293,11 @@
       hideMap: 'إخفاء الخريطة', showMap: 'إظهار الخريطة',
       twelveTitle: '١٢ شهر في أجمل مواسمهم', twelveSub: 'كل رحلة في أحلى جو ليها ومع الأعياد وأفضل أسعار الفنادق.',
       galleryTitle: 'معرض صور الوجهة',
-      tabPlaces: 'الأماكن والثقافة والعروض', tabFood: 'المطاعم والأكل', tabBook: 'التذاكر والحجوزات', tabPhotos: 'الصور والمذكرات',
+      tabPlaces: 'الأماكن والثقافة والعروض', tabFood: 'المطاعم والأكل', tabFinds: 'تجارب وهدايا تذكارية', tabBook: 'التذاكر والحجوزات', tabPhotos: 'الصور والمذكرات',
+      tryHeading: 'تجارب لازم تجربها هنا', trySub: 'أنشطة وتجارب محلية أصيلة ما تتفوتش في المدينة دي.',
+      souvenirHeading: 'هدايا وتذكارات تشتريها', souvenirSub: 'مشغولات يدوية ومنتجات محلية أصيلة تاخدها معاك.',
+      addFindPlaceholder: 'أضف تجربة أو هدية تذكارية بنفسك...',
+      addTryBtn: '+ أضف تجربة', addSouvenirBtn: '+ أضف تذكار',
       addPhotoTicket: '+ صورة / تذكرة',
       vaultTitle: 'خزنة الذكريات', vaultSub: 'كل صورك وتذاكرك متصنفة بالمدينة والمكان والأكلة — تلاقي أي ذكرى في ثواني.',
       storyTitle: '١٢ فصل من حكاية ٢٠٢٧', storySub: 'اتفرج على رحلات سنتك كلها كفيلم تسجيلي هادي وممتع.',
@@ -1090,11 +1101,13 @@
     const intl = calcIntlForTier(ep, tk);
     const isSwapped = state.scopeMode === 'global' && Boolean(state.swappedEpisodes[ep.id]);
 
+    const localFinds = getEpisodeFinds(ep.id);
     const tabs = [
-      { id: 'guide', label: `${t('tabPlaces')} (${places.length})` },
-      { id: 'food', label: `${t('tabFood')} (${foods.length})` },
-      { id: 'bookings', label: `${t('tabBook')} (${bookings.length})` },
-      { id: 'memories', label: `${t('tabPhotos')} (${epPhotos.length})` },
+      { id: 'guide', label: `${t('tabPlaces')} (${num(places.length)})` },
+      { id: 'food', label: `${t('tabFood')} (${num(foods.length)})` },
+      { id: 'finds', label: `${t('tabFinds')} (${num(localFinds.tryList.length + localFinds.souvenirs.length)})` },
+      { id: 'bookings', label: `${t('tabBook')} (${num(bookings.length)})` },
+      { id: 'memories', label: `${t('tabPhotos')} (${num(epPhotos.length)})` },
     ];
     const filteredPlaces = state.guideCatFilter === 'All' ? places : places.filter((x) => x.cat === state.guideCatFilter);
 
@@ -1321,6 +1334,7 @@
           ${
             state.tripTab === 'guide' ? renderGuideTab(ep, filteredPlaces)
             : state.tripTab === 'food' ? renderFoodTab(ep, foods)
+            : state.tripTab === 'finds' ? renderFindsTab(ep, localFinds)
             : state.tripTab === 'bookings' ? renderBookingsTab(ep, bookings)
             : renderMemoriesTab(ep, epPhotos)
           }
@@ -1427,6 +1441,79 @@
           <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Note</label><input name="note" placeholder="View, vibe..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
           <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-theme-accent text-white text-sm font-semibold cursor-pointer">Log Meal</button></div>
         </form>
+      </div>
+    `;
+  }
+
+  function getEpisodeFinds(epId) {
+    const base = LOCAL_FINDS[epId] || { tryList: [], souvenirs: [] };
+    const custom = (state.customFinds || {})[epId] || { tryList: [], souvenirs: [] };
+    return {
+      tryList: [...(base.tryList || []), ...(custom.tryList || [])],
+      souvenirs: [...(base.souvenirs || []), ...(custom.souvenirs || [])],
+    };
+  }
+
+  function renderFindsTab(ep, finds) {
+    const isAr = state.lang === 'ar';
+    return `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Things to Try -->
+        <div class="bg-white rounded-3xl border border-orange-200/80 p-6 space-y-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#B8502D]">${isAr ? 'تجارب محلية' : 'Local Experiences'}</div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 mt-0.5">${t('tryHeading')}</h3>
+            <p class="text-sm text-stone-500">${t('trySub')}</p>
+          </div>
+          <div class="space-y-2.5">
+            ${finds.tryList
+              .map((item) => {
+                const done = Boolean((state.doneFinds || {})[item.id]);
+                const text = isAr ? item.ar || item.en : item.en;
+                return `
+                  <button type="button" onclick="Roamd.toggleFind('${item.id}')" class="w-full flex items-start gap-3 p-3.5 rounded-2xl border text-start transition-colors cursor-pointer ${done ? 'bg-orange-50/70 border-orange-300' : 'bg-stone-50/70 hover:bg-white border-stone-200/80'}">
+                    <span class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${done ? 'bg-[#B8502D] border-transparent text-white' : 'bg-white border-stone-300'}">${done ? '✓' : ''}</span>
+                    <span class="text-sm font-medium leading-relaxed ${done ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(text)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          <form onsubmit="Roamd.addCustomFind(event, '${ep.id}', 'tryList')" class="flex gap-2 pt-2">
+            <input name="text" required placeholder="${t('addFindPlaceholder')}" class="flex-1 px-3.5 py-2 rounded-xl border border-stone-200 text-sm outline-none focus:border-[#B8502D]" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#B8502D] text-white text-xs font-semibold cursor-pointer shrink-0">${t('addTryBtn')}</button>
+          </form>
+        </div>
+
+        <!-- Souvenirs to Buy -->
+        <div class="bg-white rounded-3xl border border-amber-200/80 p-6 space-y-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-700">${isAr ? 'تسوق وتذكارات' : 'Local Shopping'}</div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 mt-0.5">${t('souvenirHeading')}</h3>
+            <p class="text-sm text-stone-500">${t('souvenirSub')}</p>
+          </div>
+          <div class="space-y-2.5">
+            ${finds.souvenirs
+              .map((item) => {
+                const done = Boolean((state.doneFinds || {})[item.id]);
+                const text = isAr ? item.ar || item.en : item.en;
+                return `
+                  <button type="button" onclick="Roamd.toggleFind('${item.id}')" class="w-full flex items-start justify-between gap-3 p-3.5 rounded-2xl border text-start transition-colors cursor-pointer ${done ? 'bg-amber-50/70 border-amber-300' : 'bg-stone-50/70 hover:bg-white border-stone-200/80'}">
+                    <div class="flex items-start gap-3">
+                      <span class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${done ? 'bg-amber-600 border-transparent text-white' : 'bg-white border-stone-300'}">${done ? '✓' : ''}</span>
+                      <span class="text-sm font-medium leading-relaxed ${done ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(text)}</span>
+                    </div>
+                    ${item.estEgp ? `<span class="shrink-0 text-xs font-bold text-amber-800 bg-amber-100/80 px-2.5 py-1 rounded-full">~${fmtMoney(item.estEgp)}</span>` : ''}
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          <form onsubmit="Roamd.addCustomFind(event, '${ep.id}', 'souvenirs')" class="flex gap-2 pt-2">
+            <input name="text" required placeholder="${t('addFindPlaceholder')}" class="flex-1 px-3.5 py-2 rounded-xl border border-stone-200 text-sm outline-none focus:border-amber-600" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold cursor-pointer shrink-0">${t('addSouvenirBtn')}</button>
+          </form>
+        </div>
       </div>
     `;
   }
@@ -1797,6 +1884,19 @@
     setGuideCat(c) { state.guideCatFilter = c; render(); },
     setEpisodeStatus(epId, st) { state.episodeStatus[epId] = st; saveState(); showToast(`Marked as ${st}`); render(); },
     togglePlace(id) { state.visitedPlaces[id] = !state.visitedPlaces[id]; saveState(); render(); },
+    toggleFind(id) { state.doneFinds = state.doneFinds || {}; state.doneFinds[id] = !state.doneFinds[id]; saveState(); render(); },
+    addCustomFind(ev, epId, kind) {
+      ev.preventDefault();
+      const text = ev.target.text.value.trim();
+      if (!text) return;
+      state.customFinds = state.customFinds || {};
+      const entry = state.customFinds[epId] || { tryList: [], souvenirs: [] };
+      entry[kind] = [...(entry[kind] || []), { id: 'cf-' + Date.now(), en: text, ar: text }];
+      state.customFinds[epId] = entry;
+      saveState();
+      showToast(state.lang === 'ar' ? 'تمت الإضافة' : 'Added');
+      render();
+    },
     toggleFood(id) { const curr = state.triedFood[id] || { tried: false, note: '' }; state.triedFood[id] = { ...curr, tried: !curr.tried }; saveState(); render(); },
     saveFoodNote(id, note) { const curr = state.triedFood[id] || { tried: true, note: '' }; state.triedFood[id] = { ...curr, tried: true, note }; saveState(); showToast('Saved'); },
     addCustomPlace(ev, epId) { ev.preventDefault(); const f = ev.target; const list = state.customPlaces[epId] || []; list.push({ id: 'cp-' + Date.now(), name: f.name.value.trim(), cat: f.cat.value, tip: f.tip.value.trim() || 'Added stop.' }); state.customPlaces[epId] = list; saveState(); showToast('Added'); render(); },
