@@ -610,8 +610,8 @@
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-stone-950/25"></div>
 
           <!-- Top Floating Country Theme Switcher -->
-          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pt-6 flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full bg-stone-950/45 backdrop-blur-md border border-white/15">
+          <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pt-6 flex items-center justify-between gap-3">
+            <div class="pill-rail gap-1.5 p-1.5 rounded-full bg-stone-950/45 backdrop-blur-md border border-white/15 max-w-full">
               ${Object.values(THEMES)
                 .map(
                   (c) => `
@@ -636,7 +636,7 @@
             <p class="text-stone-200 text-base sm:text-xl max-w-2xl leading-relaxed font-normal">
               ${isAr ? theme.heroSubAr : theme.heroSubEn}
             </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
+            <div class="pill-rail gap-3 pt-1">
               <button onclick="document.getElementById('planSection')?.scrollIntoView({behavior:'smooth'})" class="px-7 py-3.5 rounded-full bg-white text-stone-900 hover:bg-stone-100 text-sm font-semibold transition-colors cursor-pointer">
                 ${t('ctaExplore')}
               </button>
@@ -702,7 +702,7 @@
             <div class="text-xs font-semibold uppercase tracking-[0.2em] text-theme-accent">${isAr ? theme.seasonTagAr : theme.seasonTagEn}</div>
             <h2 class="font-editorial text-4xl font-semibold text-stone-900 mt-1">${isAr ? `خطط رحلتك في ${theme.nameAr}` : `Curated Route in ${theme.nameEn}`}</h2>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="pill-rail gap-2.5">
             <select onchange="Roamd.setTimeframe(this.value)" aria-label="${t('tfLabel')}" class="px-4 py-2.5 rounded-full border border-stone-300 bg-white text-sm font-semibold text-stone-800 cursor-pointer">
               <option value="1w" ${tf === '1w' ? 'selected' : ''}>${t('tf1w')}</option>
               <option value="2w" ${tf === '2w' ? 'selected' : ''}>${t('tf2w')}</option>
@@ -784,7 +784,7 @@
           <!-- Trip Duration Selector (Full Year vs 2 Months / 1 Month / 2 Weeks / 1 Week) -->
           <div class="space-y-2.5">
             <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('tfLabel')}</div>
-            <div class="flex flex-wrap gap-2">
+            <div class="pill-rail gap-2 pb-1">
               ${[['year', t('tfYear')], ['2m', t('tf2m')], ['1m', t('tf1m')], ['2w', t('tf2w')], ['1w', t('tf1w')]]
                 .map(([k, lbl]) => `<button onclick="Roamd.setTimeframe('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${state.timeframe === k ? 'bg-theme-accent text-white border-theme-accent' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${lbl}</button>`)
                 .join('')}
@@ -792,27 +792,27 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="space-y-2.5">
+            <div class="space-y-2.5 min-w-0">
               <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('budgetTier')}</div>
-              <div class="flex flex-wrap gap-2">
+              <div class="pill-rail gap-2 pb-1">
                 ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
                   .map(([k, lbl]) => `<button onclick="Roamd.setBudgetTier('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${state.budgetTier === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${lbl}</button>`)
                   .join('')}
               </div>
             </div>
 
-            <div class="space-y-2.5 lg:col-span-2">
+            <div class="space-y-2.5 lg:col-span-2 min-w-0">
               <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('whosGoing')} <span class="normal-case font-normal text-stone-400">${t('selectMulti')}</span></div>
-              <div class="flex flex-wrap gap-2">
+              <div class="pill-rail gap-2 pb-1">
                 ${[['solo', t('pSolo')], ['couple', t('pCouple')], ['children', t('pChildren')], ['parents', t('pParents')], ['pets', t('pPets')]]
                   .map(([k, lbl]) => `<button onclick="Roamd.toggleParty('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${p[k] ? 'bg-theme-accent text-white border-theme-accent' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${p[k] ? '✓ ' : ''}${lbl}</button>`)
                   .join('')}
               </div>
             </div>
 
-            <div class="space-y-2.5">
+            <div class="space-y-2.5 min-w-0">
               <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('styleScope')}</div>
-              <div class="flex flex-wrap gap-2">
+              <div class="pill-rail gap-2 pb-1">
                 <button onclick="Roamd.setTravelMode(state.travelMode === 'bleisure' ? 'leisure' : 'bleisure')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.travelMode === 'bleisure' ? 'bg-theme-secondary text-white border-transparent' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.travelMode === 'bleisure' ? t('mBleisure') : t('mLeisure')}</button>
                 <button onclick="Roamd.setScopeMode(state.scopeMode === 'global' ? 'egypt' : 'global')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.scopeMode === 'global' ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.scopeMode === 'global' ? t('sGlobal') : t('sEgypt')}</button>
                 <button onclick="Roamd.setResidency(state.residency === 'eg' ? 'intl' : 'eg')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.residency === 'eg' ? 'bg-theme-soft text-theme-accent border-theme-accent/30' : 'bg-stone-900 text-white border-stone-900'}">${state.residency === 'eg' ? t('resEg') : t('resIntl')}</button>
@@ -878,7 +878,7 @@
               <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900">${t('twelveTitle')}</h2>
               <p class="text-base text-stone-500 mt-1">${t('twelveSub')}</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="pill-rail gap-2 pb-1 max-w-full">
               ${regions.map((r) => `<button onclick="Roamd.setRegionFilter('${esc(r)}')" class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${state.regionFilter === r ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-400'}">${esc(locRegion(r))}</button>`).join('')}
             </div>
           </div>
@@ -992,7 +992,7 @@
               <h1 class="font-editorial text-4xl sm:text-6xl font-semibold leading-tight">${esc(lbl.title)}</h1>
               <p class="text-stone-200 text-base sm:text-lg">${esc(lbl.gov)} — ${esc(lbl.sub)}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="pill-rail gap-3">
               <select onchange="Roamd.setEpisodeStatus('${ep.id}', this.value)" class="px-4 py-2.5 rounded-full bg-white/95 text-stone-900 text-sm font-semibold cursor-pointer outline-none">
                 ${['Planned', 'Active', 'Completed'].map((opt) => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
               </select>
@@ -1049,7 +1049,7 @@
                 <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${state.lang === 'ar' ? 'الإقامة والأسعار وأفضل وقت للحجز' : 'Stays, Rates & Smart Timing'}</h2>
                 <p class="text-sm text-stone-500 mt-0.5">${esc(state.lang === 'ar' ? (arEp(ep.id)?.demand || ep.pricing.demand) : ep.pricing.demand)} · ${esc(state.lang === 'ar' ? (arEp(ep.id)?.advanceBooking || ep.pricing.advanceBooking) : ep.pricing.advanceBooking)}</p>
               </div>
-              <div class="flex flex-wrap gap-1.5">
+              <div class="pill-rail gap-1.5 pb-1 max-w-full">
                 ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
                   .map(([k, l]) => `<button onclick="Roamd.setBudgetTier('${k}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${state.budgetTier === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-600 border-stone-200'}">${l}</button>`)
                   .join('')}
@@ -1164,7 +1164,7 @@
           </section>
 
           <!-- Sub-Tabs -->
-          <div class="flex flex-wrap gap-6 border-b border-stone-200">
+          <div class="pill-rail gap-6 border-b border-stone-200">
             ${tabs.map((tb) => `<button onclick="Roamd.setTripTab('${tb.id}')" class="pb-3 text-base cursor-pointer ${state.tripTab === tb.id ? 'text-stone-950 font-semibold border-b-2 border-theme-accent' : 'text-stone-500 hover:text-stone-900 font-medium'}">${tb.label}</button>`).join('')}
           </div>
 
@@ -1182,11 +1182,11 @@
   function renderGuideTab(ep, filteredPlaces) {
     return `
       <div class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
+        <div class="space-y-2.5">
+          <div class="pill-rail gap-2 pb-1">
             ${['All', 'Touristic', 'Cultural', 'Religious', 'Live Show'].map((c) => `<button onclick="Roamd.setGuideCat('${c}')" class="px-4 py-1.5 rounded-full text-sm font-medium border cursor-pointer ${state.guideCatFilter === c ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200'}">${esc(locCat(c))}</button>`).join('')}
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="pill-rail gap-2 pb-1">
             ${ep.occasions.map((o) => `<span class="px-3 py-1 rounded-full bg-theme-soft text-theme-accent text-xs font-semibold">${esc(o)}</span>`).join('')}
           </div>
         </div>
@@ -1338,7 +1338,7 @@
             <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-stone-900">${t('vaultTitle')}</h1>
             <p class="text-base text-stone-500 mt-1">${t('vaultSub')}</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="pill-rail gap-2.5">
             <button onclick="Roamd.togglePastTripForm()" class="px-5 py-2.5 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 text-sm font-semibold cursor-pointer">${t('addPastTrip')}</button>
             <button onclick="Roamd.openMovie()" class="px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${t('playStory')}</button>
           </div>
@@ -1405,7 +1405,7 @@
             <h1 class="font-editorial text-4xl sm:text-5xl font-semibold">${t('storyTitle')}</h1>
             <p class="text-stone-400 text-base">${t('storySub')}</p>
           </div>
-          <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="pill-rail gap-3 shrink-0">
             <button onclick="Roamd.openExportModal()" class="px-6 py-3.5 rounded-full bg-white text-stone-900 hover:bg-stone-100 text-sm font-semibold cursor-pointer">${t('exportMp4')}</button>
             <button onclick="Roamd.openMovie()" class="px-6 py-3.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">${t('playStory')}</button>
           </div>

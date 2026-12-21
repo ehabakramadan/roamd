@@ -95,6 +95,21 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Single-line horizontal swipeable pill/filter rail (mobile & desktop) */
+    .pill-rail {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .pill-rail::-webkit-scrollbar { display: none; }
+    .pill-rail > * {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-orange-100 selection:text-stone-900">
