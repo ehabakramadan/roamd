@@ -1315,8 +1315,8 @@
                   ${galleryItems
                     .map(
                       (item, idx) => `
-                    <button onclick="Roamd.openGalleryLightbox('${ep.id}', ${idx})" class="group relative shrink-0 w-[82%] sm:w-[46%] md:w-[32%] h-52 sm:h-56 rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80 snap-start">
-                      <img src="${item.src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <button onclick="Roamd.openGalleryLightbox('${ep.id}', ${idx})" class="group relative shrink-0 w-[84%] sm:w-[46%] md:w-[32%] aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80 snap-start bg-stone-100">
+                      <img src="${item.src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
                       <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${num(idx + 1)} / ${num(galleryItems.length)}</span>
                     </button>`
                     )
@@ -1525,8 +1525,8 @@
             const fallback = (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
             return `
               <div class="bg-white rounded-2xl border overflow-hidden flex flex-col ${visited ? 'border-teal-300 bg-teal-50/20' : 'border-stone-200/80'}">
-                <button type="button" onclick="Roamd.openStaticPhoto('${pPhoto}', '${esc(p.name)}')" class="relative h-40 w-full overflow-hidden cursor-pointer group">
-                  <img src="${pPhoto}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <button type="button" onclick="Roamd.openStaticPhoto('${pPhoto}', '${esc(p.name)}')" class="relative w-full aspect-[16/10] overflow-hidden cursor-pointer group bg-stone-100">
+                  <img src="${pPhoto}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
                   <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-white/92 backdrop-blur-sm text-stone-800">${esc(locCat(p.cat))}</span>
                 </button>
                 <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
@@ -1577,8 +1577,8 @@
             const fallback = (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
             return `
               <div class="bg-white rounded-2xl border overflow-hidden flex flex-col ${entry.tried ? 'border-orange-300 bg-orange-50/20' : 'border-stone-200/80'}">
-                <button type="button" onclick="Roamd.openStaticPhoto('${fPhoto}', '${esc(f.name + ' — ' + f.dish)}')" class="relative h-36 w-full overflow-hidden cursor-pointer group">
-                  <img src="${fPhoto}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(f.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <button type="button" onclick="Roamd.openStaticPhoto('${fPhoto}', '${esc(f.name + ' — ' + f.dish)}')" class="relative w-full aspect-[16/10] overflow-hidden cursor-pointer group bg-stone-100">
+                  <img src="${fPhoto}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(f.name)}" loading="lazy" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
                   ${f.partner ? `<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/92 text-theme-secondary text-xs font-semibold">${t('partnerBadge')}</span>` : ''}
                 </button>
                 <div class="p-5 space-y-3">
