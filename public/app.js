@@ -2101,9 +2101,9 @@
     const lbl = epLabel(ep);
     const pinColor = CITY_ACCENTS[ep.id]?.accent || '#B8502D';
     const map = L.map(el, { scrollWheelZoom: false }).setView(coords, 11);
-    const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri &copy; OpenStreetMap', maxZoom: 18 }).addTo(map);
+    const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
     const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 18 });
-    L.control.layers({ [state.lang === 'ar' ? 'خريطة' : 'Map']: street, [state.lang === 'ar' ? 'قمر صناعي' : 'Satellite']: satellite }).addTo(map);
+    L.control.layers({ [state.lang === 'ar' ? 'خريطة' : 'OpenStreetMap']: street, [state.lang === 'ar' ? 'قمر صناعي' : 'Satellite']: satellite }).addTo(map);
     const icon = L.divIcon({
       className: 'roamd-pin',
       html: `<div style="width:32px;height:32px;border-radius:999px;background:${pinColor};color:#fff;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:DM Sans,sans-serif;">${ep.episode}</div>`,
@@ -2118,6 +2118,8 @@
       </div>
     `).openPopup();
     activeTripMap = map;
+    setTimeout(() => { try { map.invalidateSize(); } catch {} }, 250);
+    setTimeout(() => { try { map.invalidateSize(); } catch {} }, 700);
   }
   function initYearMap() {
     const el = document.getElementById('roamdYearMap');
@@ -2125,9 +2127,9 @@
     if (activeMap) { try { activeMap.remove(); } catch {} activeMap = null; }
     const metaMap = window.ROAMD_MAP_META || {};
     const map = L.map(el, { scrollWheelZoom: false }).setView([27.3, 30.8], 6);
-    const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri &copy; OpenStreetMap', maxZoom: 18 }).addTo(map);
+    const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
     const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 18 });
-    L.control.layers({ [state.lang === 'ar' ? 'خريطة' : 'Map']: street, [state.lang === 'ar' ? 'قمر صناعي' : 'Satellite']: satellite }).addTo(map);
+    L.control.layers({ [state.lang === 'ar' ? 'خريطة' : 'OpenStreetMap']: street, [state.lang === 'ar' ? 'قمر صناعي' : 'Satellite']: satellite }).addTo(map);
     const latlngs = [];
     for (const ep of EPISODES) {
       const m = metaMap[ep.id];
@@ -2154,6 +2156,8 @@
     }
     if (latlngs.length > 1) L.polyline(latlngs, { color: '#B8502D', weight: 2.2, dashArray: '6 8', opacity: 0.7 }).addTo(map);
     activeMap = map;
+    setTimeout(() => { try { map.invalidateSize(); } catch {} }, 250);
+    setTimeout(() => { try { map.invalidateSize(); } catch {} }, 700);
   }
 
   // ---------- Main Render ----------
