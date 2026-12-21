@@ -263,6 +263,10 @@
       flightLabel: 'EgyptAir Flight (RT)',
       perNight: 'night',
       partnerBadge: 'Partner',
+      gmapsTitle: 'Google Maps & Directions',
+      gmapsOpen: 'Open in Google Maps ↗',
+      gmapsDir: 'Directions from Cairo ↗',
+      gmapsPin: 'Map ↗',
     },
     ar: {
       navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
@@ -330,6 +334,10 @@
       flightLabel: 'طيران مصر للطيران (ذهاب وعودة)',
       perNight: 'الليلة',
       partnerBadge: 'شريك',
+      gmapsTitle: 'خريطة جوجل والاتجاهات',
+      gmapsOpen: 'افتح في خرائط جوجل ↗',
+      gmapsDir: 'الاتجاهات من القاهرة ↗',
+      gmapsPin: 'خريطة ↗',
     }
   };
   function t(k) { return (COPY[state.lang] || COPY.en)[k] || COPY.en[k] || k; }
@@ -1042,6 +1050,36 @@
             })()}
           </section>
 
+          <!-- Embedded Google Maps for this Destination -->
+          ${(() => {
+            const q = encodeURIComponent(`${ep.governorate}, Egypt`);
+            const coordsQ = meta?.coords ? `${meta.coords[0]},${meta.coords[1]}` : q;
+            const hl = state.lang === 'ar' ? 'ar' : 'en';
+            const embedUrl = `https://maps.google.com/maps?q=${coordsQ}&z=11&hl=${hl}&output=embed`;
+            const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
+            const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=Cairo,Egypt&destination=${q}`;
+            return `
+              <section class="bg-white/95 rounded-3xl border border-stone-200/85 overflow-hidden shadow-xs">
+                <div class="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100">
+                  <div>
+                    <h2 class="font-editorial text-2xl font-semibold text-stone-900">${t('gmapsTitle')} · ${esc(lbl.gov)}</h2>
+                  </div>
+                  <div class="pill-rail gap-2">
+                    <a href="${openUrl}" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">${t('gmapsOpen')}</a>
+                    <a href="${dirUrl}" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full border border-stone-300 bg-white text-stone-800 text-xs font-semibold hover:border-stone-900">${t('gmapsDir')}</a>
+                  </div>
+                </div>
+                <iframe
+                  title="${esc(lbl.gov)} Google Map"
+                  src="${embedUrl}"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  class="w-full h-64 sm:h-72 border-0"
+                ></iframe>
+              </section>
+            `;
+          })()}
+
           <!-- Stays, Rates & Transit -->
           <section class="bg-white/95 rounded-3xl border border-stone-200/90 p-6 sm:p-8 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1213,10 +1251,13 @@
                     ${attached.slice(0, 3).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-10 h-10 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}
                     ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${num(attached.length)} ${state.lang === 'ar' ? 'محفوظ' : 'saved'}</span>` : ''}
                   </div>
-                  <label class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
-                    ${t('addPhotoTicket')}
-                    <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${p.id}', '${esc(p.name)}', '${esc(p.cat)}')" />
-                  </label>
+                  <div class="flex items-center gap-2">
+                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawP.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700 transition-colors">${t('gmapsPin')}</a>
+                    <label class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
+                      ${t('addPhotoTicket')}
+                      <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${p.id}', '${esc(p.name)}', '${esc(p.cat)}')" />
+                    </label>
+                  </div>
                 </div>
               </div>`;
           }).join('')}
@@ -1253,10 +1294,13 @@
                       <div class="text-sm font-medium text-theme-accent mt-0.5">${esc(f.dish)}</div>
                     </div>
                   </div>
-                  <label class="shrink-0 px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer">
-                    ${t('addPhotoTicket')}
-                    <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${f.id}', '${esc(f.name + ' — ' + f.dish)}', 'Food')" />
-                  </label>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawF.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700">${t('gmapsPin')}</a>
+                    <label class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer">
+                      ${t('addPhotoTicket')}
+                      <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${f.id}', '${esc(f.name + ' — ' + f.dish)}', 'Food')" />
+                    </label>
+                  </div>
                 </div>
                 <p class="text-sm text-stone-600 ps-9">${esc(f.note)}</p>
                 ${attached.length ? `<div class="ps-9 flex gap-1.5">${attached.slice(0, 4).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-11 h-11 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}</div>` : ''}
@@ -1563,7 +1607,10 @@
           <div style="font-size:11px;font-weight:600;color:${pinColor};">${esc(lbl.month)}</div>
           <div style="font-size:15px;font-weight:700;color:#1B1917;margin:2px 0;">${esc(lbl.gov)}</div>
           <div style="font-size:12px;color:#57534E;margin-bottom:8px;">${ep.climate.avgC} · ${fmtMoney(calcDomesticForTier(ep, activeTierKey()))} · ${esc(m.transit.best)}</div>
-          <button onclick="Roamd.openEpisode('${ep.id}')" style="width:100%;padding:7px 12px;border-radius:999px;background:#1B1917;color:#fff;font-size:12px;font-weight:600;border:none;cursor:pointer;">Open Planner</button>
+          <div style="display:flex;gap:6px;">
+            <button onclick="Roamd.openEpisode('${ep.id}')" style="flex:1;padding:7px 10px;border-radius:999px;background:#1B1917;color:#fff;font-size:12px;font-weight:600;border:none;cursor:pointer;">${state.lang === 'ar' ? 'افتح التفاصيل' : 'Open Planner'}</button>
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" style="padding:7px 10px;border-radius:999px;background:#F5F5F4;color:#1B1917;font-size:12px;font-weight:600;text-decoration:none;border:1px solid #D6D3D1;">Maps ↗</a>
+          </div>
         </div>
       `);
     }
