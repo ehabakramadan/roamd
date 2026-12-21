@@ -12,6 +12,8 @@
   const EPISODES = window.ROAMD_EGYPT_2027 || [];
   const THEMES = window.ROAMD_COUNTRY_THEMES || {};
   const CITY_ACCENTS = window.ROAMD_CITY_ACCENTS || {};
+  const AR_DATA = window.ROAMD_AR_CONTENT || { regions: {}, categories: {}, episodes: {} };
+  const OFFICIAL = window.ROAMD_OFFICIAL_RATES || { sources: [], carRentalDailyEgp: { economy: 1250, suv: 2800, van: 4800 }, byEpisode: {} };
   const FX = window.ROAMD_FX || {
     EGP: { symbol: 'EGP', rate: 1 },
     USD: { symbol: '$', rate: 1 / 50.5 },
@@ -112,6 +114,7 @@
       guideCatFilter: 'All',
       showMap: true,
       lang: 'en',
+      residency: 'eg', // 'eg' (Egyptian/Arab) | 'intl' (Foreigner)
       currency: 'EGP',
       budgetTier: 'all',
       timeframe: 'year', // 'year' | '2m' | '1m' | '2w' | '1w'
@@ -148,11 +151,38 @@
   function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 
   function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function num(val) {
+    const s = String(val ?? '');
+    if (state.lang !== 'ar') return s;
+    const arDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    return s.replace(/[0-9]/g, (d) => arDigits[Number(d)]);
+  }
   function fmtMoney(egpAmount) {
     const cur = FX[state.currency] || FX.EGP;
     const val = Math.round(Number(egpAmount || 0) * cur.rate);
-    if (state.currency === 'EGP') return `${val.toLocaleString('en-US')} EGP`;
-    return `${cur.symbol}${val.toLocaleString('en-US')}`;
+    const formatted = val.toLocaleString('en-US');
+    if (state.currency === 'EGP') {
+      return state.lang === 'ar' ? `${num(formatted)} ج.م` : `${formatted} EGP`;
+    }
+    return state.lang === 'ar' ? `${cur.symbol}${num(formatted)}` : `${cur.symbol}${formatted}`;
+  }
+  function arEp(epId) { return (AR_DATA.episodes || {})[epId] || null; }
+  function locRegion(r) { return state.lang === 'ar' ? (AR_DATA.regions?.[r] || r) : r; }
+  function locCat(c) { return state.lang === 'ar' ? (AR_DATA.categories?.[c] || c) : c; }
+  function locPlace(epId, p) {
+    if (state.lang !== 'ar') return p;
+    const tr = arEp(epId)?.places?.[p.id];
+    return tr ? { ...p, name: tr.name, tip: tr.tip } : p;
+  }
+  function locFood(epId, f) {
+    if (state.lang !== 'ar') return f;
+    const tr = arEp(epId)?.food?.[f.id];
+    return tr ? { ...f, name: tr.name, dish: tr.dish, note: tr.note } : f;
+  }
+  function locTier(epId, tierKey, tierObj) {
+    if (state.lang !== 'ar') return tierObj;
+    const tr = arEp(epId)?.tiers?.[tierKey];
+    return tr ? { ...tierObj, stay: tr.stay, transport: tr.transport } : tierObj;
   }
   let toastTimer = null;
   function showToast(msg) {
@@ -223,6 +253,16 @@
       exportMusic: 'Include calm ambient soundtrack',
       exportStart: 'Generate & Download Video',
       exportCancel: 'Cancel',
+      residencyLabel: 'Ticket & Train Pricing',
+      resEg: 'Egyptian / Arab',
+      resIntl: 'Foreigner',
+      officialRatesTitle: 'Official Tickets & Transit Rates',
+      officialRatesSub: 'Verified Egyptian/Arab vs. Foreigner rates from official portals.',
+      carRentalLabel: 'Car Rental (Daily)',
+      trainLabel: 'ENR Talgo / Train (RT)',
+      flightLabel: 'EgyptAir Flight (RT)',
+      perNight: 'night',
+      partnerBadge: 'Partner',
     },
     ar: {
       navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
@@ -280,6 +320,16 @@
       exportMusic: 'إضافة موسيقى هادئة في الخلفية',
       exportStart: 'تجهيز وتحميل الفيديو',
       exportCancel: 'إلغاء',
+      residencyLabel: 'تسعير التذاكر والقطارات',
+      resEg: 'مصري / عربي',
+      resIntl: 'أجنبي / دولي',
+      officialRatesTitle: 'الأسعار الرسمية للتذاكر والمواصلات',
+      officialRatesSub: 'أسعار محدثة للمصريين والأجانب من المنصات الرسمية.',
+      carRentalLabel: 'إيجار سيارة (يومي)',
+      trainLabel: 'قطار تالجو / السكة الحديد',
+      flightLabel: 'طيران مصر للطيران (ذهاب وعودة)',
+      perNight: 'الليلة',
+      partnerBadge: 'شريك',
     }
   };
   function t(k) { return (COPY[state.lang] || COPY.en)[k] || COPY.en[k] || k; }
@@ -288,31 +338,26 @@
     return { month: ep.month, monthShort: ep.monthShort, gov: ep.governorate, title: ep.title, sub: ep.subtitle };
   }
 
-  // ---------- Bespoke Bilingual Logo (ROAMD in EN with integrated globe-O · رومد in Arabic!) ----------
+  // ---------- Bespoke Lowercase Bilingual Logo (roamd + Earth-horizon arc · رومـد + Earth-horizon arc) ----------
   function renderLogo(light = false) {
+    const col = light ? '#FFFFFF' : 'var(--ink)';
+    const arcCol = light ? '#FDBA74' : 'var(--accent)';
     if (state.lang === 'ar') {
-      const col = light ? '#FFFFFF' : 'var(--ink)';
-      const arcCol = light ? '#FDBA74' : 'var(--accent)';
       return `
         <span class="roamd-logo-ar" style="color:${col};">
           <span class="text-[28px] sm:text-[32px] tracking-tight leading-none">رومـد</span>
-          <svg width="58" height="7" viewBox="0 0 58 7" class="mt-0.5" aria-hidden="true">
-            <path d="M2 5.5 Q29 -0.5 56 5.5" fill="none" stroke="${arcCol}" stroke-width="2" stroke-linecap="round"/>
+          <svg width="62" height="8" viewBox="0 0 62 8" class="mt-0.5" aria-hidden="true">
+            <path d="M2 6.5 Q31 -1 60 6.5" fill="none" stroke="${arcCol}" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
         </span>
       `;
     }
-    const textCol = light ? '#FFFFFF' : 'var(--ink)';
-    const globeCol = light ? '#FDBA74' : 'var(--accent)';
     return `
-      <span class="roamd-logo-en text-[22px] sm:text-[25px]" dir="ltr" style="color:${textCol};">
-        <span>R</span>
-        <svg width="21" height="21" viewBox="0 0 24 24" class="inline-block -ml-1 mr-0.5" aria-label="O">
-          <circle cx="12" cy="12" r="9.2" fill="none" stroke="${globeCol}" stroke-width="2.2"/>
-          <ellipse cx="12" cy="12" rx="4.2" ry="9.2" fill="none" stroke="${globeCol}" stroke-width="1.3" opacity="0.85"/>
-          <line x1="3" y1="12" x2="21" y2="12" stroke="${globeCol}" stroke-width="1.3" opacity="0.85"/>
+      <span class="roamd-logo-en" dir="ltr" style="color:${col};">
+        <span class="text-[27px] sm:text-[31px] font-bold leading-none">roamd</span>
+        <svg width="86" height="8" viewBox="0 0 86 8" class="mt-0.5" aria-hidden="true">
+          <path d="M2 6.5 Q43 -1 84 6.5" fill="none" stroke="${arcCol}" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
-        <span>AMD</span>
       </span>
     `;
   }
@@ -331,8 +376,10 @@
       const encoded = 'url("data:image/svg+xml,' + encodeURIComponent(theme.patternSvg) + '")';
       root.style.setProperty('--theme-pattern', encoded);
     }
-    root.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    const dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    root.dir = dir;
     root.lang = state.lang === 'ar' ? 'ar' : 'en';
+    if (document.body) document.body.dir = dir;
   }
 
   // ---------- Helpers ----------
@@ -483,7 +530,7 @@
     return `
       <header class="sticky top-0 z-30 backdrop-blur-xl border-b border-stone-200/70" style="background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);">
         <div class="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
-          <button onclick="Roamd.go('year')" class="cursor-pointer text-left">
+          <button onclick="Roamd.go('year')" class="cursor-pointer text-start">
             ${renderLogo(false)}
           </button>
 
@@ -607,10 +654,10 @@
                     ${EPISODES.map((ep) => {
                       const lbl = epLabel(ep);
                       return `
-                        <button onclick="Roamd.openEpisode('${ep.id}')" class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-left transition-all cursor-pointer">
+                        <button onclick="Roamd.openEpisode('${ep.id}')" class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-start transition-all cursor-pointer">
                           <img src="${getEpisodePhoto(ep)}" class="w-9 h-9 rounded-xl object-cover shrink-0" />
                           <div>
-                            <div class="text-[11px] font-semibold text-orange-200 leading-tight">${lbl.monthShort} · ${ep.climate.avgC}</div>
+                            <div class="text-[11px] font-semibold text-orange-200 leading-tight">${lbl.monthShort} · ${num(ep.climate.avgC)}</div>
                             <div class="text-xs font-semibold text-white whitespace-nowrap">${esc(lbl.gov.split('(')[0].trim())}</div>
                           </div>
                         </button>
@@ -718,8 +765,8 @@
               <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900">${t('tailorTitle')}</h2>
               <p class="text-base text-stone-500 mt-1">${t('tailorSub')}</p>
             </div>
-            <div class="sm:text-right">
-              <div class="text-xs font-medium text-stone-500">${tfPlan ? `${t('tfTotalEst')} (${tfPlan.totalDays} ${isAr ? 'يوم' : 'days'} · ${esc(getPartySummary())})` : `${t('estYear')} (${state.nightsPerTrip} ${t('nightsMo')} · ${esc(getPartySummary())})`}</div>
+            <div class="sm:text-end">
+              <div class="text-xs font-medium text-stone-500">${tfPlan ? `${t('tfTotalEst')} (${num(tfPlan.totalDays)} ${isAr ? 'يوم' : 'days'} · ${esc(getPartySummary())})` : `${t('estYear')} (${num(state.nightsPerTrip)} ${t('nightsMo')} · ${esc(getPartySummary())})`}</div>
               <div class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900 mt-0.5">
                 ${
                   tfPlan
@@ -768,8 +815,9 @@
               <div class="flex flex-wrap gap-2">
                 <button onclick="Roamd.setTravelMode(state.travelMode === 'bleisure' ? 'leisure' : 'bleisure')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.travelMode === 'bleisure' ? 'bg-theme-secondary text-white border-transparent' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.travelMode === 'bleisure' ? t('mBleisure') : t('mLeisure')}</button>
                 <button onclick="Roamd.setScopeMode(state.scopeMode === 'global' ? 'egypt' : 'global')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.scopeMode === 'global' ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.scopeMode === 'global' ? t('sGlobal') : t('sEgypt')}</button>
+                <button onclick="Roamd.setResidency(state.residency === 'eg' ? 'intl' : 'eg')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.residency === 'eg' ? 'bg-theme-soft text-theme-accent border-theme-accent/30' : 'bg-stone-900 text-white border-stone-900'}">${state.residency === 'eg' ? t('resEg') : t('resIntl')}</button>
                 <select onchange="Roamd.setNights(Number(this.value))" aria-label="Nights" class="px-3 py-2 rounded-full text-sm font-medium border border-stone-200 bg-stone-50 text-stone-700 outline-none cursor-pointer">
-                  ${[2, 3, 5, 7].map((n) => `<option value="${n}" ${state.nightsPerTrip === n ? 'selected' : ''}>${n} ${t('nightsMo')}</option>`).join('')}
+                  ${[2, 3, 5, 7].map((n) => `<option value="${n}" ${state.nightsPerTrip === n ? 'selected' : ''}>${num(n)} ${t('nightsMo')}</option>`).join('')}
                 </select>
               </div>
             </div>
@@ -831,7 +879,7 @@
               <p class="text-base text-stone-500 mt-1">${t('twelveSub')}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              ${regions.map((r) => `<button onclick="Roamd.setRegionFilter('${esc(r)}')" class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${state.regionFilter === r ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-400'}">${esc(r)}</button>`).join('')}
+              ${regions.map((r) => `<button onclick="Roamd.setRegionFilter('${esc(r)}')" class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${state.regionFilter === r ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-400'}">${esc(locRegion(r))}</button>`).join('')}
             </div>
           </div>
 
@@ -856,7 +904,7 @@
                       <img src="${photo}" alt="${esc(lbl.gov)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                       <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-stone-950/20"></div>
                       <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/92 backdrop-blur-sm text-stone-900 text-xs font-semibold">${esc(lbl.month)}</div>
-                      <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${ep.climate.avgC}</div>
+                      <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${num(ep.climate.avgC)}</div>
                       <div class="absolute bottom-4 left-4 right-4 text-white">
                         <div class="text-xs font-medium uppercase tracking-wider text-orange-200">${isSwapped ? esc(ep.pricing.intlAlt.dest) : esc(lbl.gov)}</div>
                         <h3 class="font-editorial text-2xl sm:text-[26px] font-semibold leading-snug mt-0.5">${esc(lbl.title)}</h3>
@@ -999,7 +1047,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${state.lang === 'ar' ? 'الإقامة والأسعار وأفضل وقت للحجز' : 'Stays, Rates & Smart Timing'}</h2>
-                <p class="text-sm text-stone-500 mt-0.5">${ep.pricing.demand} · ${esc(ep.pricing.advanceBooking)}</p>
+                <p class="text-sm text-stone-500 mt-0.5">${esc(state.lang === 'ar' ? (arEp(ep.id)?.demand || ep.pricing.demand) : ep.pricing.demand)} · ${esc(state.lang === 'ar' ? (arEp(ep.id)?.advanceBooking || ep.pricing.advanceBooking) : ep.pricing.advanceBooking)}</p>
               </div>
               <div class="flex flex-wrap gap-1.5">
                 ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
@@ -1011,7 +1059,7 @@
             <div class="grid grid-cols-1 ${state.budgetTier === 'all' ? 'md:grid-cols-3' : 'md:grid-cols-1'} gap-4">
               ${(state.budgetTier === 'all' ? ['low', 'mid', 'high'] : [state.budgetTier])
                 .map((k) => {
-                  const tier = ep.pricing.tiers[k];
+                  const tier = locTier(ep.id, k, ep.pricing.tiers[k]);
                   const tot = calcDomesticForTier(ep, k);
                   const tl = k === 'low' ? t('bLow') : k === 'mid' ? t('bMid') : t('bHigh');
                   return `
@@ -1021,30 +1069,79 @@
                         <span class="text-lg font-bold text-stone-900">${fmtMoney(tot)}</span>
                       </div>
                       <div class="text-base font-semibold text-stone-900">${esc(tier.stay)}</div>
-                      <div class="text-sm text-stone-600">${fmtMoney(tier.nightlyEgp)} / night · ${esc(tier.transport)}</div>
+                      <div class="text-sm text-stone-600">${fmtMoney(tier.nightlyEgp)} / ${t('perNight')} · ${esc(tier.transport)}</div>
                     </div>
                   `;
                 })
                 .join('')}
             </div>
 
+            <!-- Official Tickets (Egyptian vs Foreigner) & Real Transit Rates -->
+            ${(() => {
+              const off = OFFICIAL.byEpisode?.[ep.id];
+              if (!off) return '';
+              const tr = off.transitRates || {};
+              const isEg = state.residency === 'eg';
+              return `
+                <div class="p-5 rounded-2xl bg-stone-50/90 border border-stone-200/80 space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-semibold text-stone-900">${t('officialRatesTitle')}</div>
+                      <div class="text-xs text-stone-500">${t('officialRatesSub')}</div>
+                    </div>
+                    <div class="inline-flex p-1 rounded-full bg-white border border-stone-200 self-start">
+                      <button onclick="Roamd.setResidency('eg')" class="px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${isEg ? 'bg-theme-accent text-white' : 'text-stone-600'}">${t('resEg')}</button>
+                      <button onclick="Roamd.setResidency('intl')" class="px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${!isEg ? 'bg-stone-900 text-white' : 'text-stone-600'}">${t('resIntl')}</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${(off.tickets || [])
+                      .map((tkItem) => {
+                        const price = isEg ? tkItem.egEgp : tkItem.intlEgp;
+                        return `
+                          <a href="${tkItem.url}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-white border border-stone-200/80 hover:border-theme-accent transition-colors">
+                            <span class="text-sm font-medium text-stone-800">${esc(state.lang === 'ar' ? tkItem.nameAr : tkItem.nameEn)}</span>
+                            <span class="text-sm font-bold text-theme-accent shrink-0">${fmtMoney(price)}</span>
+                          </a>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <div class="px-4 py-2.5 rounded-xl bg-white border border-stone-200/80">
+                      <div class="text-[11px] font-semibold uppercase text-stone-400">${t('carRentalLabel')}</div>
+                      <div class="text-sm font-bold text-stone-900 mt-0.5">${fmtMoney(tr.carDailyEgp || OFFICIAL.carRentalDailyEgp.economy)}</div>
+                    </div>
+                    <a href="https://obs.enr.gov.eg" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200/80 hover:border-theme-accent">
+                      <div class="text-[11px] font-semibold uppercase text-stone-400">${t('trainLabel')}</div>
+                      <div class="text-sm font-bold text-stone-900 mt-0.5">${(isEg ? tr.trainEgEgp : tr.trainIntlEgp) ? fmtMoney(isEg ? tr.trainEgEgp : tr.trainIntlEgp) : (state.lang === 'ar' ? 'بالسيارة / طيران' : 'Car / Flight route')}</div>
+                    </a>
+                    <a href="https://www.egyptair.com" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200/80 hover:border-theme-accent">
+                      <div class="text-[11px] font-semibold uppercase text-stone-400">${t('flightLabel')}</div>
+                      <div class="text-sm font-bold text-stone-900 mt-0.5">${tr.flightEgp ? fmtMoney(tr.flightEgp) : (state.lang === 'ar' ? 'مسافة برية قصيرة' : 'Easy drive from Cairo')}</div>
+                    </a>
+                  </div>
+                </div>
+              `;
+            })()}
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div class="p-5 rounded-2xl bg-theme-soft border border-stone-200/70 space-y-2">
                 <div class="text-sm font-semibold text-stone-900">${state.lang === 'ar' ? 'نصيحة التوقيت والأسعار' : 'Booking & Seasonality Advice'}</div>
-                <p class="text-sm text-stone-700 leading-relaxed">${esc(ep.pricing.aiAdvice)}</p>
-                <p class="text-xs text-stone-500">${esc(ep.pricing.flightTrend)}</p>
+                <p class="text-sm text-stone-700 leading-relaxed">${esc(state.lang === 'ar' ? (arEp(ep.id)?.aiAdvice || ep.pricing.aiAdvice) : ep.pricing.aiAdvice)}</p>
+                <p class="text-xs text-stone-500">${esc(state.lang === 'ar' ? (arEp(ep.id)?.flightTrend || ep.pricing.flightTrend) : ep.pricing.flightTrend)}</p>
               </div>
               ${
                 state.scopeMode === 'global' && ep.pricing.intlAlt
                   ? `<div class="p-5 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-2">
                       <div class="flex items-center justify-between gap-2">
-                        <div class="text-sm font-semibold text-teal-950">${state.lang === 'ar' ? 'البديل العالمي:' : 'Global Alternative:'} ${esc(ep.pricing.intlAlt.dest)}</div>
+                        <div class="text-sm font-semibold text-teal-950">${state.lang === 'ar' ? 'البديل العالمي:' : 'Global Alternative:'} ${esc(state.lang === 'ar' ? (arEp(ep.id)?.intlDest || ep.pricing.intlAlt.dest) : ep.pricing.intlAlt.dest)}</div>
                         <span class="text-sm font-bold text-teal-800">${fmtMoney(intl)}</span>
                       </div>
-                      <p class="text-sm text-teal-900/85 leading-relaxed">${esc(ep.pricing.intlAlt.why)}</p>
-                      <button onclick="Roamd.toggleIntlSwap('${ep.id}')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${isSwapped ? 'bg-stone-900 text-white' : 'bg-theme-secondary text-white'}">${isSwapped ? 'Restore Egypt' : 'Swap this month'}</button>
+                      <p class="text-sm text-teal-900/85 leading-relaxed">${esc(state.lang === 'ar' ? (arEp(ep.id)?.intlWhy || ep.pricing.intlAlt.why) : ep.pricing.intlAlt.why)}</p>
+                      <button onclick="Roamd.toggleIntlSwap('${ep.id}')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${isSwapped ? 'bg-stone-900 text-white' : 'bg-theme-secondary text-white'}">${isSwapped ? (state.lang === 'ar' ? 'الرجوع لمصر' : 'Restore Egypt') : (state.lang === 'ar' ? 'بدّل هذا الشهر' : 'Swap this month')}</button>
                     </div>`
-                  : `<div class="p-5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2"><div class="text-sm font-semibold text-stone-900">Remote Work (${ep.remoteWork.score}/10)</div><p class="text-sm text-stone-600">${esc(ep.remoteWork.wifi)}. ${esc(ep.remoteWork.vibe)}</p></div>`
+                  : `<div class="p-5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2"><div class="text-sm font-semibold text-stone-900">${state.lang === 'ar' ? 'الشغل أونلاين' : 'Remote Work'} (${num(ep.remoteWork.score)}/${num(10)})</div><p class="text-sm text-stone-600">${esc(ep.remoteWork.wifi)}. ${esc(ep.remoteWork.vibe)}</p></div>`
               }
             </div>
 
@@ -1087,7 +1184,7 @@
       <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
-            ${['All', 'Touristic', 'Cultural', 'Religious', 'Live Show'].map((c) => `<button onclick="Roamd.setGuideCat('${c}')" class="px-4 py-1.5 rounded-full text-sm font-medium border cursor-pointer ${state.guideCatFilter === c ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200'}">${c}</button>`).join('')}
+            ${['All', 'Touristic', 'Cultural', 'Religious', 'Live Show'].map((c) => `<button onclick="Roamd.setGuideCat('${c}')" class="px-4 py-1.5 rounded-full text-sm font-medium border cursor-pointer ${state.guideCatFilter === c ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200'}">${esc(locCat(c))}</button>`).join('')}
           </div>
           <div class="flex flex-wrap gap-2">
             ${ep.occasions.map((o) => `<span class="px-3 py-1 rounded-full bg-theme-soft text-theme-accent text-xs font-semibold">${esc(o)}</span>`).join('')}
@@ -1095,7 +1192,8 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${filteredPlaces.map((p) => {
+          ${filteredPlaces.map((rawP) => {
+            const p = locPlace(ep.id, rawP);
             const visited = Boolean(state.visitedPlaces[p.id]);
             const attached = photos.filter((ph) => ph.placeId === p.id);
             return `
@@ -1105,15 +1203,15 @@
                   <div class="flex-1 space-y-1">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <h4 class="text-base font-semibold ${visited ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(p.name)}</h4>
-                      <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">${esc(p.cat)}</span>
+                      <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">${esc(locCat(p.cat))}</span>
                     </div>
                     <p class="text-sm text-stone-600 leading-relaxed">${esc(p.tip)}</p>
                   </div>
                 </div>
-                <div class="pl-10 flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="ps-10 flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div class="flex items-center gap-1.5">
                     ${attached.slice(0, 3).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-10 h-10 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}
-                    ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${attached.length} saved</span>` : ''}
+                    ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${num(attached.length)} ${state.lang === 'ar' ? 'محفوظ' : 'saved'}</span>` : ''}
                   </div>
                   <label class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
                     ${t('addPhotoTicket')}
@@ -1138,7 +1236,8 @@
     return `
       <div class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${foods.map((f) => {
+          ${foods.map((rawF) => {
+            const f = locFood(ep.id, rawF);
             const entry = state.triedFood[f.id] || { tried: false, note: '' };
             const attached = photos.filter((ph) => ph.placeId === f.id);
             return `
@@ -1149,7 +1248,7 @@
                     <div>
                       <div class="flex flex-wrap items-center gap-2">
                         <h4 class="text-base font-semibold text-stone-900">${esc(f.name)}</h4>
-                        ${f.partner ? `<span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-theme-secondary text-xs font-semibold">Partner</span>` : ''}
+                        ${f.partner ? `<span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-theme-secondary text-xs font-semibold">${t('partnerBadge')}</span>` : ''}
                       </div>
                       <div class="text-sm font-medium text-theme-accent mt-0.5">${esc(f.dish)}</div>
                     </div>
@@ -1159,9 +1258,9 @@
                     <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${f.id}', '${esc(f.name + ' — ' + f.dish)}', 'Food')" />
                   </label>
                 </div>
-                <p class="text-sm text-stone-600 pl-9">${esc(f.note)}</p>
-                ${attached.length ? `<div class="pl-9 flex gap-1.5">${attached.slice(0, 4).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-11 h-11 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}</div>` : ''}
-                <div class="pl-9"><input type="text" value="${esc(entry.note || '')}" onchange="Roamd.saveFoodNote('${f.id}', this.value)" placeholder="Write your family's review of this meal..." class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-theme-accent" /></div>
+                <p class="text-sm text-stone-600 ps-9">${esc(f.note)}</p>
+                ${attached.length ? `<div class="ps-9 flex gap-1.5">${attached.slice(0, 4).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-11 h-11 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}</div>` : ''}
+                <div class="ps-9"><input type="text" value="${esc(entry.note || '')}" onchange="Roamd.saveFoodNote('${f.id}', this.value)" placeholder="${state.lang === 'ar' ? 'اكتب رأي العيلة في الأكلة دي...' : "Write your family's review of this meal..."}" class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-theme-accent" /></div>
               </div>`;
           }).join('')}
         </div>
@@ -1515,6 +1614,7 @@
     setNights(n) { state.nightsPerTrip = n; saveState(); render(); },
     setTravelMode(m) { state.travelMode = m; saveState(); render(); },
     setScopeMode(s) { state.scopeMode = s; saveState(); render(); },
+    setResidency(r) { state.residency = r; saveState(); render(); },
     toggleMap() { state.showMap = !state.showMap; saveState(); render(); },
     toggleParty(key) {
       state.party[key] = !state.party[key];

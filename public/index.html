@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROAMD — Live the world, in season.</title>
+  <title>roamd — Live the world, in season.</title>
   <meta name="description" content="One intelligent home to plan your entire year of travel around climate, rates, work, and family—and keep every place, meal, and memory alive." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,18 +48,18 @@
       letter-spacing: -0.01em;
     }
 
-    /* Bespoke ROAMD English wordmark (always LTR so letters never scatter in Arabic!) */
+    /* Bespoke lowercase roamd English wordmark with Earth-horizon arc */
     .roamd-logo-en {
       direction: ltr;
       unicode-bidi: isolate;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       font-family: 'DM Sans', sans-serif;
       font-weight: 700;
-      letter-spacing: 0.22em;
+      letter-spacing: -0.03em;
       line-height: 1;
-      text-transform: uppercase;
-      gap: 0.04em;
+      text-transform: lowercase;
     }
     /* Bespoke Arabic wordmark رومد */
     .roamd-logo-ar {
@@ -112,6 +112,8 @@
   <script src="/egypt2027Data.js"></script>
   <script src="/mapMeta.js"></script>
   <script src="/countryThemes.js"></script>
+  <script src="/arabicContent.js"></script>
+  <script src="/officialRates.js"></script>
   <script src="/storyExporter.js"></script>
   <script src="/app.js"></script>
 </body>

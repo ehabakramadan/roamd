@@ -227,8 +227,8 @@
         ctx.direction = isAr ? 'rtl' : 'ltr';
         ctx.textAlign = isAr ? 'right' : 'left';
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = isAr ? `700 32px ${fontHead}` : `700 24px ${fontBody}`;
-        ctx.fillText(isAr ? 'رومـد' : 'R O A M D', isAr ? w - padX : padX, 66);
+        ctx.font = isAr ? `700 32px ${fontHead}` : `700 28px ${fontBody}`;
+        ctx.fillText(isAr ? 'رومـد' : 'roamd', isAr ? w - padX : padX, 66);
 
         // Chapter counter on opposite side
         ctx.textAlign = isAr ? 'left' : 'right';
@@ -314,8 +314,8 @@
       ctx.textAlign = 'center';
       ctx.direction = isAr ? 'rtl' : 'ltr';
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = isAr ? `700 64px ${fontHead}` : `700 54px ${fontBody}`;
-      ctx.fillText(isAr ? 'رومـد' : 'R O A M D', w / 2, h / 2 - 18);
+      ctx.font = isAr ? `700 64px ${fontHead}` : `700 58px ${fontBody}`;
+      ctx.fillText(isAr ? 'رومـد' : 'roamd', w / 2, h / 2 - 18);
 
       ctx.fillStyle = '#FDBA74';
       ctx.font = `500 24px ${fontBody}`;
