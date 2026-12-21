@@ -3,87 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roamd — Your Year, Mapped. Your Memories, Filmed.</title>
-  <meta name="description" content="Plan your entire year by season, budget, remote-work readiness, and global rate benchmarks—log photos, food, tickets, and turn your journeys into a cinematic movie." />
+  <title>roamd — Your Year, Mapped. Your Memories, Filmed.</title>
+  <meta name="description" content="A serene, travel-first seasonal planner, personal memory vault, and cinematic storyboard for your year of journeys." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <style>
     :root {
-      --navy: #0F2347;
-      --sand: #FAF8F4;
-      --amber: #D97706;
-      --emerald: #059669;
+      --linen: #FBF9F5;
+      --paper: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --terracotta: #C25934;
+      --sea: #0F766E;
+      --stone: #E7E2DA;
     }
     html, body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--sand);
-      color: #0F172A;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--linen);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.6;
       scroll-behavior: smooth;
     }
-    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
-    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    html[dir="rtl"], html[dir="rtl"] body {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-serif-travel {
+      font-family: 'Fraunces', Georgia, serif;
+      font-variation-settings: "SOFT" 50, "WONK" 1;
+    }
 
-    /* Cleard-style minimalist wordmark */
-    .roamd-wordmark {
-      letter-spacing: -0.045em;
-      font-weight: 800;
+    /* Original, purely typographic roamd wordmark — zero icons, zero vectors */
+    .roamd-mark {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
       display: inline-flex;
       align-items: baseline;
-      line-height: 1;
+      color: var(--ink);
     }
-    .roamd-d {
-      color: #059669;
-      position: relative;
+    .roamd-mark .mark-a {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--terracotta);
+      padding-right: 1px;
     }
-    .roamd-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 9999px;
-      background: #D97706;
-      margin-left: 2px;
-      transform: translateY(-2px);
+    .roamd-mark-light {
+      color: #FFFFFF;
+    }
+    .roamd-mark-light .mark-a {
+      color: #FDBA74;
     }
 
-    /* Cinematic Ken Burns motion for Movie Mode */
+    /* Gentle Ken Burns for Movie Mode */
     @keyframes kenBurns {
       0%   { transform: scale(1.0) translate3d(0, 0, 0); }
-      100% { transform: scale(1.09) translate3d(-1.5%, -1%, 0); }
+      100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
     }
-    .kb-active {
-      animation: kenBurns 7s ease-out forwards;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
+    .kb-active { animation: kenBurns 7s ease-out forwards; }
+
+    @keyframes fadeSoft {
+      from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-    .fade-up { animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fade-soft { animation: fadeSoft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    /* Subtle scrollbar */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    /* Clean scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(15, 35, 71, 0.18); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(15, 35, 71, 0.32); }
+    ::-webkit-scrollbar-thumb { background: rgba(28, 25, 23, 0.16); border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body class="min-h-screen antialiased selection:bg-orange-100 selection:text-stone-900">
   <div id="app"></div>
 
-  <!-- Cinematic Movie / TV Series Modal Overlay -->
-  <div id="movieModal" class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex-col"></div>
+  <!-- Fullscreen Cinematic Movie Modal -->
+  <div id="movieModal" class="fixed inset-0 z-50 hidden bg-stone-950 text-white flex-col"></div>
 
-  <!-- Photo Lightbox Modal -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md items-center justify-center p-4"></div>
+  <!-- Lightbox / Sign-In / Filter Drawer Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-stone-950/80 backdrop-blur-md items-center justify-center p-4"></div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-[#0F2347] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl border border-white/10"></div>
+  <!-- Gentle Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-stone-900 text-stone-50 text-sm font-medium px-5 py-3 rounded-full shadow-xl"></div>
 
   <script src="/egypt2027Data.js"></script>
   <script src="/mapMeta.js"></script>
