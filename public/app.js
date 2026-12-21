@@ -289,6 +289,11 @@
       drivePh: 'Paste Google Drive photo links (one per line)...',
       driveImport: 'Import from Drive',
       openDrive: 'Open Google Drive ↗',
+      stayBooking: 'Booking.com ↗',
+      stayHotels: 'Google Hotels ↗',
+      stayTierLowDesc: 'Boutique guesthouse / serviced stay · Great value & local charm',
+      stayTierMidDesc: '4★–5★ resort or heritage hotel · Strong Wi-Fi, pool & breakfast',
+      stayTierHighDesc: 'Iconic 5★ luxury palace / eco-lodge · VIP comfort & private service',
     },
     ar: {
       navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
@@ -375,6 +380,11 @@
       drivePh: 'الصق روابط صور Google Drive (رابط في كل سطر)...',
       driveImport: 'استيراد من Drive',
       openDrive: 'افتح Google Drive ↗',
+      stayBooking: 'Booking.com ↗',
+      stayHotels: 'فنادق جوجل ↗',
+      stayTierLowDesc: 'بيت ضيافة بوتيك أو شقة فندقية · قيمة ممتازة وطابع محلي دافي',
+      stayTierMidDesc: 'فندق أو منتجع ٤–٥ نجوم · واي فاي قوي وحمام سباحة وفطار',
+      stayTierHighDesc: 'فندق ٥ نجوم فاخر أو نُزل بيئي أيقوني · خدمة VIP ورفاهية كاملة',
     }
   };
   function t(k) { return (COPY[state.lang] || COPY.en)[k] || COPY.en[k] || k; }
@@ -1354,17 +1364,36 @@
             <div class="grid grid-cols-1 ${state.budgetTier === 'all' ? 'md:grid-cols-3' : 'md:grid-cols-1'} gap-4">
               ${(state.budgetTier === 'all' ? ['low', 'mid', 'high'] : [state.budgetTier])
                 .map((k) => {
-                  const tier = locTier(ep.id, k, ep.pricing.tiers[k]);
+                  const rawTier = ep.pricing.tiers[k];
+                  const tier = locTier(ep.id, k, rawTier);
                   const tot = calcDomesticForTier(ep, k);
                   const tl = k === 'low' ? t('bLow') : k === 'mid' ? t('bMid') : t('bHigh');
+                  const desc = k === 'low' ? t('stayTierLowDesc') : k === 'mid' ? t('stayTierMidDesc') : t('stayTierHighDesc');
+                  const primaryStay = String(rawTier.stay || '').split('/')[0].split('+')[0].replace(/\(.*?\)/g, '').trim();
+                  const searchQ = encodeURIComponent(`${primaryStay} ${ep.governorate} Egypt`);
+                  const bookingUrl = `https://www.booking.com/searchresults.html?ss=${searchQ}`;
+                  const gHotelsUrl = `https://www.google.com/travel/hotels?q=${searchQ}`;
+                  const gMapsUrl = `https://www.google.com/maps/search/?api=1&query=${searchQ}`;
+                  const accentStyle = k === 'low' ? 'border-emerald-200/90 bg-emerald-50/35' : k === 'mid' ? 'border-amber-200/90 bg-amber-50/35' : 'border-orange-200/90 bg-orange-50/35';
                   return `
-                    <div class="p-5 rounded-2xl border border-stone-200/80 space-y-2" style="background-color: var(--bg-canvas);">
-                      <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-theme-accent">${tl}</span>
-                        <span class="text-lg font-bold text-stone-900">${fmtMoney(tot)}</span>
+                    <div class="p-5 rounded-2xl border ${accentStyle} flex flex-col justify-between gap-3.5">
+                      <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-bold uppercase tracking-wider text-theme-accent">${tl}</span>
+                          <span class="text-lg font-bold text-stone-900">${fmtMoney(tot)}</span>
+                        </div>
+                        <div class="text-base font-semibold text-stone-900 leading-snug">${esc(tier.stay)}</div>
+                        <p class="text-xs text-stone-600 leading-relaxed">${esc(desc)}</p>
+                        <div class="text-xs font-medium text-stone-700 pt-1">
+                          <div>${fmtMoney(tier.nightlyEgp)} / ${t('perNight')} · ${esc(tier.transport)}</div>
+                          <div class="text-stone-500 mt-0.5">${state.lang === 'ar' ? 'جودة الإنترنت:' : 'Wi-Fi:'} ${num(ep.remoteWork.score)}/${num(10)} · ${state.lang === 'ar' ? `تقدير لـ ${num(state.nightsPerTrip)} ليالي` : `Est. for ${state.nightsPerTrip} nights`}</div>
+                        </div>
                       </div>
-                      <div class="text-base font-semibold text-stone-900">${esc(tier.stay)}</div>
-                      <div class="text-sm text-stone-600">${fmtMoney(tier.nightlyEgp)} / ${t('perNight')} · ${esc(tier.transport)}</div>
+                      <div class="pill-rail gap-1.5 pt-2.5 border-t border-stone-200/70">
+                        <a href="${bookingUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold">${t('stayBooking')}</a>
+                        <a href="${gHotelsUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:border-stone-900 border border-stone-300 text-stone-800 text-[11px] font-semibold">${t('stayHotels')}</a>
+                        <a href="${gMapsUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:border-stone-900 border border-stone-300 text-stone-800 text-[11px] font-semibold">${t('gmapsPin')}</a>
+                      </div>
                     </div>
                   `;
                 })
