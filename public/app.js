@@ -120,7 +120,7 @@
       timeframe: 'year', // 'year' | '2m' | '1m' | '2w' | '1w'
       nightsPerTrip: 3,
       travelMode: 'bleisure',
-      party: { solo: false, couple: true, children: false, parents: false, pets: false },
+      party: { solo: false, couple: true, children: false, parents: false, friends: false, friendsCount: 2, pets: false, petType: 'Cats', petCount: 3 },
       scopeMode: 'global',
       swappedEpisodes: {},
       userEmail: '',
@@ -136,6 +136,7 @@
       episodeNotes: {},
       pastTrips: [],
       showPastTripForm: false,
+      companionsMenuOpen: false,
     };
   }
   function loadState() {
@@ -205,7 +206,8 @@
       estYear: 'Estimated year', nightsMo: 'nights/mo',
       budgetTier: 'Budget', bAll: 'All', bLow: 'Budget', bMid: 'Mid', bHigh: 'Luxury',
       whosGoing: 'Companions', selectMulti: '(select multiple)',
-      pSolo: 'Solo', pCouple: 'Couple', pChildren: 'Children', pParents: 'Elderly Parents', pPets: '3 Cats',
+      pSolo: 'Solo', pCouple: 'Couple', pChildren: 'Children', pParents: 'Elderly Parents', pFriends: 'Friends', pPets: 'Pets',
+      friendsCountLbl: 'Friends', petTypeLbl: 'Pet Type', petCountLbl: 'Pets',
       styleScope: 'Style & Scope', mBleisure: 'Remote + Leisure', mLeisure: 'Pure Leisure',
       sGlobal: '+ Global Swaps', sEgypt: 'Local Only',
       routeTitle: '12-Month Route Atlas', routeSub: 'Tap any numbered stop to inspect climate, transit, and live costs.',
@@ -276,7 +278,8 @@
       estYear: 'التكلفة التقديرية للسنة', nightsMo: 'ليالي/شهر',
       budgetTier: 'الميزانية', bAll: 'الكل', bLow: 'اقتصادية', bMid: 'متوسطة', bHigh: 'فاخرة',
       whosGoing: 'مين مسافر معاك؟', selectMulti: '(اختار أكتر من واحد)',
-      pSolo: 'مسافر لوحدي', pCouple: 'أنا وزوجتي', pChildren: 'الأولاد', pParents: 'الوالد والوالدة', pPets: '٣ قطط',
+      pSolo: 'مسافر لوحدي', pCouple: 'أنا وزوجتي', pChildren: 'الأولاد', pParents: 'الوالد والوالدة', pFriends: 'أصدقاء', pPets: 'حيوانات أليفة',
+      friendsCountLbl: 'عدد الأصدقاء', petTypeLbl: 'النوع', petCountLbl: 'العدد',
       styleScope: 'الأسلوب والنطاق', mBleisure: 'شغل أونلاين + فسحة', mLeisure: 'فسحة بس',
       sGlobal: '+ بدائل عالمية', sEgypt: 'محلي بس',
       routeTitle: 'أطلس رحلات الـ ١٢ شهر', routeSub: 'اضغط على أي مدينة على الخريطة عشان تشوف الجو والمواصلات والأسعار.',
@@ -391,6 +394,17 @@
   }
 
   // ---------- Helpers ----------
+  function locPetType(pt) {
+    if (state.lang !== 'ar') return pt;
+    const map = { Cats: 'قطط', Dogs: 'كلاب', 'Cats & Dogs': 'قطط وكلاب', Birds: 'طيور', Other: 'أخرى' };
+    return map[pt] || pt;
+  }
+  function getPetSummary() {
+    const p = state.party || {};
+    const c = Number(p.petCount || 1);
+    const kind = locPetType(p.petType || 'Cats');
+    return `${num(c)} ${kind}`;
+  }
   function getPartyMultiplier() {
     const p = state.party || {};
     let mult = 0, rooms = 0;
@@ -398,6 +412,11 @@
     else if (p.couple) { mult += 1.0; rooms += 1; }
     if (p.children) { mult += 0.45; rooms += 1; }
     if (p.parents) { mult += 0.75; rooms += 1; }
+    if (p.friends) {
+      const fc = Math.max(1, Number(p.friendsCount || 2));
+      mult += fc * 0.42;
+      rooms += Math.ceil(fc / 2);
+    }
     if (mult === 0) { mult = 1.0; rooms = 1; }
     return { mult, rooms };
   }
@@ -408,7 +427,8 @@
     else if (p.couple) parts.push(t('pCouple'));
     if (p.children) parts.push(t('pChildren'));
     if (p.parents) parts.push(t('pParents'));
-    if (p.pets) parts.push(t('pPets'));
+    if (p.friends) parts.push(`${num(p.friendsCount || 2)} ${t('pFriends')}`);
+    if (p.pets) parts.push(getPetSummary());
     return parts.length ? parts.join(' + ') : t('pCouple');
   }
   function getEpisode(id) {
@@ -502,10 +522,11 @@
     return Math.round(base3n * ((state.nightsPerTrip || 3) / 3) * mult);
   }
   function getPetAdvice(ep) {
+    const petLabel = getPetSummary();
     const roadTrips = ['ep-02-siwa', 'ep-03-historic-cairo', 'ep-04-fayoum', 'ep-06-red-sea', 'ep-07-north-coast', 'ep-08-alexandria', 'ep-10-giza-saqqara'];
-    if (ep.id === 'ep-11-white-desert') return { ok: false, label: state.lang === 'ar' ? 'يُفضّل جليس قطط' : 'Cat sitter advised', note: 'Overnight desert camping is not ideal for 3 cats—arrange a trusted cat sitter for this 2-night safari.' };
-    if (roadTrips.includes(ep.id)) return { ok: true, label: state.lang === 'ar' ? 'مناسب لـ ٣ قطط بالسيارة' : 'Road-trip friendly (3 cats)', note: 'Drive with ventilated carriers and book a private villa, chalet, or pet-friendly apartment.' };
-    return { ok: true, label: state.lang === 'ar' ? 'تأكيد إقامة للحيوانات' : 'Verify pet-friendly stay', note: 'Domestic flights cap in-cabin pets—consider a pet-friendly villa or private van.' };
+    if (ep.id === 'ep-11-white-desert') return { ok: false, label: state.lang === 'ar' ? `يُفضّل جليس لـ ${petLabel}` : `Pet sitter advised (${petLabel})`, note: `Overnight desert camping is not ideal for ${petLabel}—arrange a trusted pet sitter for this 2-night safari.` };
+    if (roadTrips.includes(ep.id)) return { ok: true, label: state.lang === 'ar' ? `مناسب لـ ${petLabel} بالسيارة` : `Road-trip friendly (${petLabel})`, note: `Drive with ventilated carriers/harnesses for ${petLabel} and book a private pet-friendly villa, chalet, or apartment.` };
+    return { ok: true, label: state.lang === 'ar' ? `تأكيد إقامة لـ ${petLabel}` : `Verify pet-friendly stay (${petLabel})`, note: `Domestic flights cap in-cabin pets—verify airline pet rules for ${petLabel} or book a private van + pet-friendly villa.` };
   }
   function getAccessibilityNote(ep) {
     if (ep.id === 'ep-11-white-desert' || ep.id === 'ep-02-siwa') return 'Long desert drives and soft sand—use a comfortable private SUV with rest stops and ground-floor oasis suites.';
@@ -617,9 +638,18 @@
           <img src="${theme.heroPhoto}" alt="${theme.nameEn}" class="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-stone-950/25"></div>
 
-          <!-- Top Floating Country Theme Switcher -->
+          <!-- Top Floating Country Theme Switcher (Dropdown on Mobile · Single-line Pills on Desktop) -->
           <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pt-6 flex items-center justify-between gap-3">
-            <div class="pill-rail gap-1.5 p-1.5 rounded-full bg-stone-950/45 backdrop-blur-md border border-white/15 max-w-full">
+            <!-- Mobile Clean Country Dropdown -->
+            <div class="sm:hidden">
+              <select onchange="Roamd.setCountry(this.value)" aria-label="Select country" class="px-4 py-2 rounded-full bg-stone-950/60 backdrop-blur-md border border-white/25 text-white text-sm font-semibold outline-none cursor-pointer">
+                ${Object.values(THEMES)
+                  .map((c) => `<option value="${c.id}" ${state.country === c.id ? 'selected' : ''} class="text-stone-900">${c.flag} ${isAr ? c.nameAr : c.nameEn}</option>`)
+                  .join('')}
+              </select>
+            </div>
+            <!-- Tablet / Desktop Single-Line Country Pills -->
+            <div class="hidden sm:flex pill-rail gap-1.5 p-1.5 rounded-full bg-stone-950/45 backdrop-blur-md border border-white/15 max-w-full">
               ${Object.values(THEMES)
                 .map(
                   (c) => `
@@ -631,7 +661,7 @@
                 )
                 .join('')}
             </div>
-            <span class="px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold tracking-wider uppercase">
+            <span class="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] sm:text-xs font-semibold tracking-wider uppercase truncate max-w-[52%] sm:max-w-none">
               ${isAr ? theme.seasonTagAr : theme.seasonTagEn}
             </span>
           </div>
@@ -789,45 +819,127 @@
             </div>
           </div>
 
-          <!-- Trip Duration Selector (Full Year vs 2 Months / 1 Month / 2 Weeks / 1 Week) -->
-          <div class="space-y-2.5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('tfLabel')}</div>
-            <div class="pill-rail gap-2 pb-1">
-              ${[['year', t('tfYear')], ['2m', t('tf2m')], ['1m', t('tf1m')], ['2w', t('tf2w')], ['1w', t('tf1w')]]
-                .map(([k, lbl]) => `<button onclick="Roamd.setTimeframe('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${state.timeframe === k ? 'bg-theme-accent text-white border-theme-accent' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${lbl}</button>`)
-                .join('')}
-            </div>
-          </div>
+          <!-- Sleek Color-Coded Editorial Dropdown Filters (Zero Clipped Pills on Mobile & Desktop) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- 1. Trip Duration (Terracotta) -->
+            <label class="block space-y-1.5">
+              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B8502D]">
+                <span class="w-2 h-2 rounded-full bg-[#B8502D]"></span>${t('tfLabel')}
+              </span>
+              <select onchange="Roamd.setTimeframe(this.value)" class="w-full px-4 py-3 rounded-2xl border border-orange-200/90 bg-orange-50/70 hover:bg-orange-50 focus:bg-white focus:border-[#B8502D] text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+                ${[['year', t('tfYear')], ['2m', t('tf2m')], ['1m', t('tf1m')], ['2w', t('tf2w')], ['1w', t('tf1w')]]
+                  .map(([k, lbl]) => `<option value="${k}" ${state.timeframe === k ? 'selected' : ''}>${lbl}</option>`)
+                  .join('')}
+              </select>
+            </label>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="space-y-2.5 min-w-0">
-              <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('budgetTier')}</div>
-              <div class="pill-rail gap-2 pb-1">
+            <!-- 2. Budget Tier (Warm Gold) -->
+            <label class="block space-y-1.5">
+              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                <span class="w-2 h-2 rounded-full bg-amber-600"></span>${t('budgetTier')}
+              </span>
+              <select onchange="Roamd.setBudgetTier(this.value)" class="w-full px-4 py-3 rounded-2xl border border-amber-200/90 bg-amber-50/70 hover:bg-amber-50 focus:bg-white focus:border-amber-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
                 ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
-                  .map(([k, lbl]) => `<button onclick="Roamd.setBudgetTier('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${state.budgetTier === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${lbl}</button>`)
+                  .map(([k, lbl]) => `<option value="${k}" ${state.budgetTier === k ? 'selected' : ''}>${lbl}</option>`)
                   .join('')}
-              </div>
+              </select>
+            </label>
+
+            <!-- 3. Companions Multi-Select Dropdown (Nile Teal) -->
+            <div class="relative space-y-1.5">
+              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                <span class="w-2 h-2 rounded-full bg-teal-600"></span>${t('whosGoing')}
+              </span>
+              <button type="button" onclick="Roamd.toggleCompanionsMenu()" class="w-full px-4 py-3 rounded-2xl border border-teal-200/90 bg-teal-50/70 hover:bg-teal-50 text-sm font-semibold text-stone-900 flex items-center justify-between gap-2 cursor-pointer transition-colors text-start">
+                <span class="truncate">${esc(getPartySummary())}</span>
+                <svg class="w-4 h-4 text-teal-700 shrink-0 transition-transform ${state.companionsMenuOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              ${
+                state.companionsMenuOpen
+                  ? `<div class="absolute z-30 mt-2 inset-x-0 bg-white rounded-2xl border border-teal-200 shadow-2xl p-4 space-y-3 fade-soft">
+                      <div class="space-y-2">
+                        ${[['solo', t('pSolo')], ['couple', t('pCouple')], ['children', t('pChildren')], ['parents', t('pParents')], ['friends', t('pFriends')], ['pets', t('pPets')]]
+                          .map(
+                            ([k, lbl]) => `
+                          <label class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-xl hover:bg-teal-50/60 cursor-pointer">
+                            <span class="text-sm font-medium text-stone-800">${lbl}</span>
+                            <input type="checkbox" ${p[k] ? 'checked' : ''} onchange="Roamd.toggleParty('${k}')" class="w-4 h-4 rounded accent-teal-700 cursor-pointer" />
+                          </label>`
+                          )
+                          .join('')}
+                      </div>
+                      ${
+                        p.friends
+                          ? `<div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2 px-2">
+                              <span class="text-xs font-semibold text-teal-800">${t('friendsCountLbl')}</span>
+                              <select onchange="Roamd.setPartyDetail('friendsCount', Number(this.value))" class="px-3 py-1 rounded-xl border border-teal-200 bg-teal-50 text-xs font-bold text-teal-900 outline-none cursor-pointer">
+                                ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${Number(p.friendsCount || 2) === n ? 'selected' : ''}>${num(n)}</option>`).join('')}
+                              </select>
+                            </div>`
+                          : ''
+                      }
+                      ${
+                        p.pets
+                          ? `<div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2 px-2">
+                              <span class="text-xs font-semibold text-teal-800">${t('petCountLbl')}</span>
+                              <div class="flex items-center gap-1.5">
+                                <select onchange="Roamd.setPartyDetail('petCount', Number(this.value))" class="px-2.5 py-1 rounded-xl border border-teal-200 bg-teal-50 text-xs font-bold text-teal-900 outline-none cursor-pointer">
+                                  ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${Number(p.petCount || 3) === n ? 'selected' : ''}>${num(n)}</option>`).join('')}
+                                </select>
+                                <select onchange="Roamd.setPartyDetail('petType', this.value)" class="px-2.5 py-1 rounded-xl border border-teal-200 bg-teal-50 text-xs font-bold text-teal-900 outline-none cursor-pointer">
+                                  ${['Cats', 'Dogs', 'Cats & Dogs', 'Birds', 'Other'].map((pt) => `<option value="${pt}" ${(p.petType || 'Cats') === pt ? 'selected' : ''}>${locPetType(pt)}</option>`).join('')}
+                                </select>
+                              </div>
+                            </div>`
+                          : ''
+                      }
+                      <button type="button" onclick="Roamd.toggleCompanionsMenu()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">${isAr ? 'تم' : 'Done'}</button>
+                    </div>`
+                  : ''
+              }
             </div>
 
-            <div class="space-y-2.5 lg:col-span-2 min-w-0">
-              <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('whosGoing')} <span class="normal-case font-normal text-stone-400">${t('selectMulti')}</span></div>
-              <div class="pill-rail gap-2 pb-1">
-                ${[['solo', t('pSolo')], ['couple', t('pCouple')], ['children', t('pChildren')], ['parents', t('pParents')], ['pets', t('pPets')]]
-                  .map(([k, lbl]) => `<button onclick="Roamd.toggleParty('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${p[k] ? 'bg-theme-accent text-white border-theme-accent' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${p[k] ? '✓ ' : ''}${lbl}</button>`)
-                  .join('')}
-              </div>
-            </div>
+            <!-- 4. Travel Style (Mediterranean Indigo) -->
+            <label class="block space-y-1.5">
+              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>${isAr ? 'أسلوب السفر' : 'Travel Style'}
+              </span>
+              <select onchange="Roamd.setTravelMode(this.value)" class="w-full px-4 py-3 rounded-2xl border border-indigo-200/90 bg-indigo-50/70 hover:bg-indigo-50 focus:bg-white focus:border-indigo-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+                <option value="bleisure" ${state.travelMode === 'bleisure' ? 'selected' : ''}>${t('mBleisure')}</option>
+                <option value="leisure" ${state.travelMode === 'leisure' ? 'selected' : ''}>${t('mLeisure')}</option>
+              </select>
+            </label>
 
-            <div class="space-y-2.5 min-w-0">
-              <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('styleScope')}</div>
-              <div class="pill-rail gap-2 pb-1">
-                <button onclick="Roamd.setTravelMode(state.travelMode === 'bleisure' ? 'leisure' : 'bleisure')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.travelMode === 'bleisure' ? 'bg-theme-secondary text-white border-transparent' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.travelMode === 'bleisure' ? t('mBleisure') : t('mLeisure')}</button>
-                <button onclick="Roamd.setScopeMode(state.scopeMode === 'global' ? 'egypt' : 'global')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.scopeMode === 'global' ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200'}">${state.scopeMode === 'global' ? t('sGlobal') : t('sEgypt')}</button>
-                <button onclick="Roamd.setResidency(state.residency === 'eg' ? 'intl' : 'eg')" class="px-3.5 py-2 rounded-full text-sm font-medium border cursor-pointer ${state.residency === 'eg' ? 'bg-theme-soft text-theme-accent border-theme-accent/30' : 'bg-stone-900 text-white border-stone-900'}">${state.residency === 'eg' ? t('resEg') : t('resIntl')}</button>
-                <select onchange="Roamd.setNights(Number(this.value))" aria-label="Nights" class="px-3 py-2 rounded-full text-sm font-medium border border-stone-200 bg-stone-50 text-stone-700 outline-none cursor-pointer">
+            <!-- 5. Scope & Global Rate Checks (Oasis Emerald) -->
+            <label class="block space-y-1.5">
+              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>${isAr ? 'نطاق المقارنة' : 'Destination Scope'}
+              </span>
+              <select onchange="Roamd.setScopeMode(this.value)" class="w-full px-4 py-3 rounded-2xl border border-emerald-200/90 bg-emerald-50/70 hover:bg-emerald-50 focus:bg-white focus:border-emerald-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+                <option value="global" ${state.scopeMode === 'global' ? 'selected' : ''}>${t('sGlobal')}</option>
+                <option value="egypt" ${state.scopeMode === 'egypt' ? 'selected' : ''}>${t('sEgypt')}</option>
+              </select>
+            </label>
+
+            <!-- 6. Residency Pricing & Monthly Pace (Desert Rose & Sky) -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="block space-y-1.5">
+                <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-700 truncate">
+                  <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>${t('residencyLabel')}
+                </span>
+                <select onchange="Roamd.setResidency(this.value)" class="w-full px-3 py-3 rounded-2xl border border-rose-200/90 bg-rose-50/70 hover:bg-rose-50 focus:bg-white focus:border-rose-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
+                  <option value="eg" ${state.residency === 'eg' ? 'selected' : ''}>${t('resEg')}</option>
+                  <option value="intl" ${state.residency === 'intl' ? 'selected' : ''}>${t('resIntl')}</option>
+                </select>
+              </label>
+              <label class="block space-y-1.5">
+                <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-700 truncate">
+                  <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>${isAr ? 'المدة / شهر' : 'Pace'}
+                </span>
+                <select onchange="Roamd.setNights(Number(this.value))" class="w-full px-3 py-3 rounded-2xl border border-sky-200/90 bg-sky-50/70 hover:bg-sky-50 focus:bg-white focus:border-sky-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
                   ${[2, 3, 5, 7].map((n) => `<option value="${n}" ${state.nightsPerTrip === n ? 'selected' : ''}>${num(n)} ${t('nightsMo')}</option>`).join('')}
                 </select>
-              </div>
+              </label>
             </div>
           </div>
         </section>
@@ -1195,7 +1307,7 @@
 
             <div class="text-sm text-stone-600 space-y-1.5">
               <div><span class="font-semibold text-stone-900">Remote Work (${ep.remoteWork.score}/10):</span> ${esc(ep.remoteWork.wifi)} · ${esc(ep.remoteWork.coworking)}</div>
-              ${p.pets ? `<div><span class="font-semibold text-theme-accent">3 Cats (${pet.label}):</span> ${esc(pet.note)}</div>` : ''}
+              ${p.pets ? `<div><span class="font-semibold text-theme-accent">${esc(getPetSummary())} (${esc(pet.label)}):</span> ${esc(pet.note)}</div>` : ''}
               ${p.parents ? `<div><span class="font-semibold text-theme-secondary">Elderly Parents:</span> ${esc(getAccessibilityNote(ep))}</div>` : ''}
               <div><span class="font-semibold text-stone-900">Family Note:</span> ${esc(ep.familyTip)}</div>
             </div>
@@ -1668,6 +1780,15 @@
       if (key === 'solo' && state.party.solo) state.party.couple = false;
       if (key === 'couple' && state.party.couple) state.party.solo = false;
       saveState();
+      render();
+    },
+    setPartyDetail(key, val) {
+      state.party[key] = val;
+      saveState();
+      render();
+    },
+    toggleCompanionsMenu() {
+      state.companionsMenuOpen = !state.companionsMenuOpen;
       render();
     },
     toggleIntlSwap(epId) { state.swappedEpisodes[epId] = !state.swappedEpisodes[epId]; saveState(); showToast(state.swappedEpisodes[epId] ? 'Swapped to global alternative' : 'Restored Egypt'); render(); },
