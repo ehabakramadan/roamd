@@ -114,9 +114,10 @@
       lang: 'en',
       currency: 'EGP',
       budgetTier: 'all',
+      timeframe: 'year', // 'year' | '2m' | '1m' | '2w' | '1w'
       nightsPerTrip: 3,
       travelMode: 'bleisure',
-      party: { couple: true, children: false, parents: false, pets: false },
+      party: { solo: false, couple: true, children: false, parents: false, pets: false },
       scopeMode: 'global',
       swappedEpisodes: {},
       userEmail: '',
@@ -174,7 +175,7 @@
       estYear: 'Estimated year', nightsMo: 'nights/mo',
       budgetTier: 'Budget', bAll: 'All', bLow: 'Budget', bMid: 'Mid', bHigh: 'Luxury',
       whosGoing: 'Companions', selectMulti: '(select multiple)',
-      pCouple: 'Couple', pChildren: 'Children', pParents: 'Elderly Parents', pPets: '3 Cats',
+      pSolo: 'Solo', pCouple: 'Couple', pChildren: 'Children', pParents: 'Elderly Parents', pPets: '3 Cats',
       styleScope: 'Style & Scope', mBleisure: 'Remote + Leisure', mLeisure: 'Pure Leisure',
       sGlobal: '+ Global Swaps', sEgypt: 'Local Only',
       routeTitle: '12-Month Route Atlas', routeSub: 'Tap any numbered stop to inspect climate, transit, and live costs.',
@@ -203,6 +204,17 @@
       emailPh: 'Email',
       passwordPh: 'Password',
       signOut: 'Sign out',
+      tfLabel: 'Trip Duration',
+      tfYear: 'Full Year (12 Months)',
+      tf2m: '2 Months (60 Days)',
+      tf1m: '1 Month (30 Days)',
+      tf2w: '2 Weeks (14 Days)',
+      tf1w: '1 Week (7 Days)',
+      tfPlanTitle: 'Custom Timeframe Itinerary',
+      tfPlanSub: 'Optimized route order, nights per stop, transit, and live budget for your exact travel window.',
+      tfDay: 'Days',
+      tfNights: 'nights',
+      tfTotalEst: 'Estimated trip total',
     },
     ar: {
       navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
@@ -212,7 +224,7 @@
       estYear: 'التكلفة التقديرية للسنة', nightsMo: 'ليالي/شهر',
       budgetTier: 'الميزانية', bAll: 'الكل', bLow: 'اقتصادية', bMid: 'متوسطة', bHigh: 'فاخرة',
       whosGoing: 'مين مسافر معاك؟', selectMulti: '(اختار أكتر من واحد)',
-      pCouple: 'أنا وزوجتي', pChildren: 'الأولاد', pParents: 'الوالد والوالدة', pPets: '٣ قطط',
+      pSolo: 'مسافر لوحدي', pCouple: 'أنا وزوجتي', pChildren: 'الأولاد', pParents: 'الوالد والوالدة', pPets: '٣ قطط',
       styleScope: 'الأسلوب والنطاق', mBleisure: 'شغل أونلاين + فسحة', mLeisure: 'فسحة بس',
       sGlobal: '+ بدائل عالمية', sEgypt: 'محلي بس',
       routeTitle: 'أطلس رحلات الـ ١٢ شهر', routeSub: 'اضغط على أي مدينة على الخريطة عشان تشوف الجو والمواصلات والأسعار.',
@@ -241,6 +253,17 @@
       emailPh: 'البريد الإلكتروني',
       passwordPh: 'كلمة المرور',
       signOut: 'تسجيل خروج',
+      tfLabel: 'مدة الرحلة',
+      tfYear: 'السنة كاملة (١٢ شهر)',
+      tf2m: 'شهرين (٦٠ يوم)',
+      tf1m: 'شهر واحد (٣٠ يوم)',
+      tf2w: 'أسبوعين (١٤ يوم)',
+      tf1w: 'أسبوع واحد (٧ أيام)',
+      tfPlanTitle: 'خطة رحلتك حسب المدة',
+      tfPlanSub: 'أفضل ترتيب للمدن وعدد الليالي والمواصلات والتكلفة التقديرية بالظبط على قد وقتك.',
+      tfDay: 'الأيام',
+      tfNights: 'ليالي',
+      tfTotalEst: 'التكلفة التقديرية للرحلة',
     }
   };
   function t(k) { return (COPY[state.lang] || COPY.en)[k] || COPY.en[k] || k; }
@@ -300,7 +323,8 @@
   function getPartyMultiplier() {
     const p = state.party || {};
     let mult = 0, rooms = 0;
-    if (p.couple) { mult += 1.0; rooms += 1; }
+    if (p.solo) { mult += 0.68; rooms += 1; }
+    else if (p.couple) { mult += 1.0; rooms += 1; }
     if (p.children) { mult += 0.45; rooms += 1; }
     if (p.parents) { mult += 0.75; rooms += 1; }
     if (mult === 0) { mult = 1.0; rooms = 1; }
@@ -309,7 +333,8 @@
   function getPartySummary() {
     const p = state.party || {};
     const parts = [];
-    if (p.couple) parts.push(t('pCouple'));
+    if (p.solo) parts.push(t('pSolo'));
+    else if (p.couple) parts.push(t('pCouple'));
     if (p.children) parts.push(t('pChildren'));
     if (p.parents) parts.push(t('pParents'));
     if (p.pets) parts.push(t('pPets'));
@@ -335,11 +360,70 @@
   function getEpisodePhotos(epId) { return photos.filter((p) => p.episodeId === epId); }
   function getStatus(epId) { return state.episodeStatus[epId] || 'Planned'; }
   function activeTierKey() { return state.budgetTier === 'all' ? 'mid' : state.budgetTier; }
-  function calcDomesticForTier(ep, tierKey) {
+  function calcDomesticForTier(ep, tierKey, customNights) {
     const tier = ep.pricing.tiers[tierKey] || ep.pricing.tiers.mid;
     const { mult } = getPartyMultiplier();
-    const n = state.nightsPerTrip || 3;
+    const n = customNights || state.nightsPerTrip || 3;
     return Math.round((tier.nightlyEgp * n + tier.transportEgp + tier.dailyFoodActEgp * n) * mult);
+  }
+  const TIMEFRAME_ROUTES = {
+    '1m': [
+      { id: 'ep-10-giza-saqqara', nights: 3, transit: 'Start · Cairo Intl' },
+      { id: 'ep-03-historic-cairo', nights: 2, transit: '35 min car' },
+      { id: 'ep-08-alexandria', nights: 2, transit: '2.5h train / car' },
+      { id: 'ep-02-siwa', nights: 3, transit: 'Private SUV via Marsa Matrouh' },
+      { id: 'ep-04-fayoum', nights: 2, transit: 'Highway car transfer' },
+      { id: 'ep-11-white-desert', nights: 2, transit: '4×4 desert transfer' },
+      { id: 'ep-01-luxor-aswan', nights: 4, transit: '1h flight / sleeper train' },
+      { id: 'ep-12-nubia-abu-simbel', nights: 3, transit: '3h Nile train / cruise' },
+      { id: 'ep-09-marsa-alam', nights: 3, transit: '4.5h scenic coastal drive' },
+      { id: 'ep-06-red-sea', nights: 3, transit: '3h Red Sea highway' },
+      { id: 'ep-05-south-sinai', nights: 3, transit: '45m flight / Hurghada–Sharm ferry' },
+    ],
+    '2m': [
+      { id: 'ep-10-giza-saqqara', nights: 5, transit: 'Start · Cairo Intl' },
+      { id: 'ep-03-historic-cairo', nights: 5, transit: '35 min car' },
+      { id: 'ep-08-alexandria', nights: 5, transit: '2.5h train / car' },
+      { id: 'ep-07-north-coast', nights: 5, transit: '2h coastal drive' },
+      { id: 'ep-02-siwa', nights: 5, transit: '4h desert highway' },
+      { id: 'ep-04-fayoum', nights: 4, transit: 'Private SUV transfer' },
+      { id: 'ep-11-white-desert', nights: 3, transit: '4×4 safari transfer' },
+      { id: 'ep-01-luxor-aswan', nights: 6, transit: '1h flight / train' },
+      { id: 'ep-12-nubia-abu-simbel', nights: 5, transit: '3h Nile cruise / train' },
+      { id: 'ep-09-marsa-alam', nights: 5, transit: '4.5h desert-to-sea drive' },
+      { id: 'ep-06-red-sea', nights: 6, transit: '3h Red Sea highway' },
+      { id: 'ep-05-south-sinai', nights: 6, transit: '45m flight / ferry' },
+    ],
+    '2w': [
+      { id: 'ep-10-giza-saqqara', nights: 3, transit: 'Start · Cairo Intl' },
+      { id: 'ep-08-alexandria', nights: 2, transit: '2.5h train / car' },
+      { id: 'ep-01-luxor-aswan', nights: 3, transit: '1h domestic flight' },
+      { id: 'ep-12-nubia-abu-simbel', nights: 3, transit: '3h Nile train / dahabiya' },
+      { id: 'ep-06-red-sea', nights: 3, transit: '4h scenic drive / flight' },
+    ],
+    '1w': [
+      { id: 'ep-10-giza-saqqara', nights: 3, transit: 'Start · Cairo Intl' },
+      { id: 'ep-01-luxor-aswan', nights: 2, transit: '1h domestic flight' },
+      { id: 'ep-12-nubia-abu-simbel', nights: 2, transit: '3h Nile train' },
+    ],
+  };
+  function buildTimeframePlan(tf) {
+    const stopsDef = TIMEFRAME_ROUTES[tf];
+    if (!stopsDef) return null;
+    const tk = activeTierKey();
+    let day = 1, totalLow = 0, totalHigh = 0, totalActive = 0;
+    const stops = stopsDef.map((s) => {
+      const ep = getEpisode(s.id);
+      const startDay = day;
+      const endDay = day + s.nights - 1;
+      day += s.nights;
+      const costLow = calcDomesticForTier(ep, 'low', s.nights);
+      const costHigh = calcDomesticForTier(ep, 'high', s.nights);
+      const costActive = calcDomesticForTier(ep, tk, s.nights);
+      totalLow += costLow; totalHigh += costHigh; totalActive += costActive;
+      return { ep, nights: s.nights, startDay, endDay, transit: s.transit, costLow, costHigh, costActive };
+    });
+    return { totalDays: day - 1, stops, totalLow, totalHigh, totalActive };
   }
   function calcIntlForTier(ep, tierKey) {
     const base3n = ep.pricing.intlAlt?.total3NightEgp?.[tierKey] || 0;
@@ -532,28 +616,56 @@
   }
 
   function renderCountryPackPreview(theme, isAr) {
+    const tf = state.timeframe === 'year' ? '2w' : state.timeframe;
+    const targetDays = tf === '2m' ? 60 : tf === '1m' ? 30 : tf === '1w' ? 7 : 14;
+    const highlights = theme.highlights || [];
+    const perStop = Math.max(2, Math.floor(targetDays / Math.max(1, highlights.length)));
+    let curDay = 1;
+    let totalEst = 0;
+    const timed = highlights.map((h, i) => {
+      const n = i === highlights.length - 1 ? Math.max(2, targetDays - curDay + 1) : perStop;
+      const start = curDay;
+      const end = curDay + n - 1;
+      curDay += n;
+      const cost = Math.round((h.est3nEgp / 3) * n * getPartyMultiplier().mult);
+      totalEst += cost;
+      return { ...h, nights: n, start, end, cost };
+    });
+
     return `
       <div id="planSection" class="max-w-6xl mx-auto px-5 sm:px-8 py-12 space-y-10">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div class="text-xs font-semibold uppercase tracking-[0.2em] text-theme-accent">${isAr ? theme.seasonTagAr : theme.seasonTagEn}</div>
-            <h2 class="font-editorial text-4xl font-semibold text-stone-900 mt-1">${isAr ? `أحلى مواسم السفر في ${theme.nameAr}` : `Best Seasons in ${theme.nameEn}`}</h2>
+            <h2 class="font-editorial text-4xl font-semibold text-stone-900 mt-1">${isAr ? `خطط رحلتك في ${theme.nameAr}` : `Curated Route in ${theme.nameEn}`}</h2>
           </div>
-          <button onclick="Roamd.setCountry('egypt')" class="px-5 py-2.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">
-            ${t('backToEgypt')}
-          </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select onchange="Roamd.setTimeframe(this.value)" aria-label="${t('tfLabel')}" class="px-4 py-2.5 rounded-full border border-stone-300 bg-white text-sm font-semibold text-stone-800 cursor-pointer">
+              <option value="1w" ${tf === '1w' ? 'selected' : ''}>${t('tf1w')}</option>
+              <option value="2w" ${tf === '2w' ? 'selected' : ''}>${t('tf2w')}</option>
+              <option value="1m" ${tf === '1m' ? 'selected' : ''}>${t('tf1m')}</option>
+            </select>
+            <button onclick="Roamd.setCountry('egypt')" class="px-5 py-2.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">
+              ${t('backToEgypt')}
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-stone-200/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="text-sm text-stone-600">${isAr ? `مسار مقترح لمدة ${targetDays} يوم (${esc(getPartySummary())})` : `Optimized ${targetDays}-day itinerary (${esc(getPartySummary())})`}</div>
+          <div class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('tfTotalEst')}: ${fmtMoney(totalEst)}</div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
-          ${(theme.highlights || [])
+          ${timed
             .map(
               (h) => `
             <div class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all">
               <div class="relative h-56">
                 <img src="${h.photo}" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
-                <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-white/92 text-stone-900 text-xs font-semibold">${esc(h.month)}</span>
-                <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-stone-950/60 text-white text-xs font-medium">${esc(h.avgC)}</span>
+                <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-white/92 text-stone-900 text-xs font-semibold">${t('tfDay')} ${h.start}–${h.end} · ${h.nights} ${t('tfNights')}</span>
+                <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-stone-950/60 text-white text-xs font-medium">${esc(h.month)} · ${esc(h.avgC)}</span>
                 <div class="absolute bottom-4 left-5 right-5 text-white">
                   <h3 class="font-editorial text-3xl font-semibold">${esc(h.city)}</h3>
                 </div>
@@ -564,8 +676,8 @@
                   <div class="text-xs text-stone-400 font-medium">Remote Work Wi-Fi: ${esc(h.wifi)}</div>
                 </div>
                 <div class="text-right shrink-0">
-                  <div class="text-xs text-stone-400">Est. 3 nights</div>
-                  <div class="text-lg font-bold text-stone-900">${fmtMoney(h.est3nEgp)}</div>
+                  <div class="text-xs text-stone-400">${h.nights} ${t('tfNights')}</div>
+                  <div class="text-lg font-bold text-stone-900">${fmtMoney(h.cost)}</div>
                 </div>
               </div>
             </div>`
@@ -579,10 +691,11 @@
   function renderEgyptFullYear(metrics, p, isAr) {
     const regions = ['All', ...Array.from(new Set(EPISODES.map((e) => e.region)))];
     const filtered = state.regionFilter === 'All' ? EPISODES : EPISODES.filter((e) => e.region === state.regionFilter);
+    const tfPlan = state.timeframe !== 'year' ? buildTimeframePlan(state.timeframe) : null;
 
     return `
       <div id="planSection" class="max-w-6xl mx-auto px-5 sm:px-8 py-12 space-y-12">
-        <!-- Tailor Your Year -->
+        <!-- Tailor Your Year or Custom Timeframe -->
         <section class="bg-white/95 rounded-3xl border border-stone-200/85 p-6 sm:p-8 shadow-xs space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-100 pb-5">
             <div>
@@ -590,10 +703,28 @@
               <p class="text-base text-stone-500 mt-1">${t('tailorSub')}</p>
             </div>
             <div class="sm:text-right">
-              <div class="text-xs font-medium text-stone-500">${t('estYear')} (${state.nightsPerTrip} ${t('nightsMo')} · ${esc(getPartySummary())})</div>
+              <div class="text-xs font-medium text-stone-500">${tfPlan ? `${t('tfTotalEst')} (${tfPlan.totalDays} ${isAr ? 'يوم' : 'days'} · ${esc(getPartySummary())})` : `${t('estYear')} (${state.nightsPerTrip} ${t('nightsMo')} · ${esc(getPartySummary())})`}</div>
               <div class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900 mt-0.5">
-                ${state.budgetTier === 'all' ? `${fmtMoney(metrics.annualLow)} – ${fmtMoney(metrics.annualHigh)}` : fmtMoney(metrics.annualActive)}
+                ${
+                  tfPlan
+                    ? state.budgetTier === 'all'
+                      ? `${fmtMoney(tfPlan.totalLow)} – ${fmtMoney(tfPlan.totalHigh)}`
+                      : fmtMoney(tfPlan.totalActive)
+                    : state.budgetTier === 'all'
+                      ? `${fmtMoney(metrics.annualLow)} – ${fmtMoney(metrics.annualHigh)}`
+                      : fmtMoney(metrics.annualActive)
+                }
               </div>
+            </div>
+          </div>
+
+          <!-- Trip Duration Selector (Full Year vs 2 Months / 1 Month / 2 Weeks / 1 Week) -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('tfLabel')}</div>
+            <div class="flex flex-wrap gap-2">
+              ${[['year', t('tfYear')], ['2m', t('tf2m')], ['1m', t('tf1m')], ['2w', t('tf2w')], ['1w', t('tf1w')]]
+                .map(([k, lbl]) => `<button onclick="Roamd.setTimeframe('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${state.timeframe === k ? 'bg-theme-accent text-white border-theme-accent' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${lbl}</button>`)
+                .join('')}
             </div>
           </div>
 
@@ -610,7 +741,7 @@
             <div class="space-y-2.5 lg:col-span-2">
               <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t('whosGoing')} <span class="normal-case font-normal text-stone-400">${t('selectMulti')}</span></div>
               <div class="flex flex-wrap gap-2">
-                ${[['couple', t('pCouple')], ['children', t('pChildren')], ['parents', t('pParents')], ['pets', t('pPets')]]
+                ${[['solo', t('pSolo')], ['couple', t('pCouple')], ['children', t('pChildren')], ['parents', t('pParents')], ['pets', t('pPets')]]
                   .map(([k, lbl]) => `<button onclick="Roamd.toggleParty('${k}')" class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer ${p[k] ? 'bg-theme-accent text-white border-theme-accent' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${p[k] ? '✓ ' : ''}${lbl}</button>`)
                   .join('')}
               </div>
@@ -628,6 +759,41 @@
             </div>
           </div>
         </section>
+
+        ${
+          tfPlan
+            ? `<section class="bg-white/95 rounded-3xl border border-theme-accent/30 p-6 sm:p-8 shadow-xs space-y-6 fade-soft">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div>
+                    <div class="text-xs font-semibold uppercase tracking-[0.2em] text-theme-accent">${tfPlan.totalDays} ${isAr ? 'يوم عبر مصر' : 'Days Across Egypt'} · ${tfPlan.stops.length} ${isAr ? 'محطات' : 'Stops'}</div>
+                    <h3 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900 mt-1">${t('tfPlanTitle')}</h3>
+                    <p class="text-sm text-stone-500 mt-1">${t('tfPlanSub')}</p>
+                  </div>
+                  <button onclick="Roamd.setTimeframe('year')" class="text-sm font-semibold text-theme-accent hover:underline cursor-pointer">${isAr ? 'العودة لخطة السنة الكاملة' : 'Switch back to Full Year'}</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${tfPlan.stops
+                    .map((st, idx) => {
+                      const lbl = epLabel(st.ep);
+                      return `
+                        <div onclick="Roamd.openEpisode('${st.ep.id}')" class="group flex items-center gap-4 p-4 rounded-2xl bg-stone-50/90 hover:bg-white border border-stone-200/80 hover:border-theme-accent/50 hover:shadow-md transition-all cursor-pointer">
+                          <img src="${getEpisodePhoto(st.ep)}" class="w-20 h-20 rounded-2xl object-cover shrink-0" />
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-xs font-semibold text-theme-accent">${t('tfDay')} ${st.startDay}–${st.endDay} · ${st.nights} ${t('tfNights')}</span>
+                              <span class="text-xs font-semibold text-stone-900">${state.budgetTier === 'all' ? `${fmtMoney(st.costLow)}–${fmtMoney(st.costHigh)}` : fmtMoney(st.costActive)}</span>
+                            </div>
+                            <h4 class="font-editorial text-2xl font-semibold text-stone-900 truncate mt-0.5">${idx + 1}. ${esc(lbl.gov)}</h4>
+                            <div class="text-xs text-stone-500 truncate mt-0.5">${esc(st.transit)} · Wi-Fi ${st.ep.remoteWork.score}/10</div>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </section>`
+            : ''
+        }
 
         <!-- Interactive Map -->
         <section class="bg-white/95 rounded-3xl border border-stone-200/85 overflow-hidden shadow-xs">
@@ -1304,11 +1470,18 @@
     toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); render(); },
     setCurrency(c) { state.currency = c; saveState(); render(); },
     setBudgetTier(t) { state.budgetTier = t; saveState(); render(); },
+    setTimeframe(tf) { state.timeframe = tf; saveState(); render(); },
     setNights(n) { state.nightsPerTrip = n; saveState(); render(); },
     setTravelMode(m) { state.travelMode = m; saveState(); render(); },
     setScopeMode(s) { state.scopeMode = s; saveState(); render(); },
     toggleMap() { state.showMap = !state.showMap; saveState(); render(); },
-    toggleParty(key) { state.party[key] = !state.party[key]; saveState(); render(); },
+    toggleParty(key) {
+      state.party[key] = !state.party[key];
+      if (key === 'solo' && state.party.solo) state.party.couple = false;
+      if (key === 'couple' && state.party.couple) state.party.solo = false;
+      saveState();
+      render();
+    },
     toggleIntlSwap(epId) { state.swappedEpisodes[epId] = !state.swappedEpisodes[epId]; saveState(); showToast(state.swappedEpisodes[epId] ? 'Swapped to global alternative' : 'Restored Egypt'); render(); },
     setRegionFilter(r) { state.regionFilter = r; render(); },
     setTripTab(t) { state.tripTab = t; saveState(); render(); },
