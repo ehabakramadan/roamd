@@ -9,8 +9,8 @@ window.ROAMD_COUNTRY_THEMES = {
     seasonTagEn: 'Season 01 · Full 12-Month Pilot',
     seasonTagAr: 'الموسم الأول · خطة ١٢ شهر كاملة',
     heroPhoto: '/images/ep01-luxor.jpg',
-    heroHeadlineEn: 'Live the world, in season.',
-    heroHeadlineAr: 'عيش العالم في أجمل مواسمه.',
+    heroHeadlineEn: 'Roam the world, in season.',
+    heroHeadlineAr: 'لف العالم في أجمل مواسمه.',
     heroSubEn: 'One calm, intelligent home to plan your entire year around weather, holidays, work, family, and rates—and keep every place, meal, and memory alive.',
     heroSubAr: 'مكان واحد ذكي وهادي تخطط فيه لسنة كاملة من السفر حسب الجو والأعياد وشغلك وعيلتك وأفضل الأسعار — وتحتفظ فيه بكل مكان وأكلة وذكرى.',
     vars: {

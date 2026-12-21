@@ -319,7 +319,7 @@
 
       ctx.fillStyle = '#FDBA74';
       ctx.font = `500 24px ${fontBody}`;
-      ctx.fillText(isAr ? 'عيش العالم في أجمل مواسمه.' : 'Live the world, in season.', w / 2, h / 2 + 34);
+      ctx.fillText(isAr ? 'لف العالم في أجمل مواسمه.' : 'Roam the world, in season.', w / 2, h / 2 + 34);
 
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
       ctx.font = `500 18px ${fontBody}`;

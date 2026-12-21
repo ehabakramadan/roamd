@@ -1,4 +1,4 @@
-// ROAMD — "Live the world, in season."
+// roamd — "Roam the world, in season."
 // Complete Makeover: Bespoke Bilingual Logo (ROAMD / رومد), Dynamic Country & City Cultural Themes,
 // 12-Month Interactive Season Ribbon, Multi-Select Party & All-Tier Budget Engine,
 // Interactive Map, Multi-Image Galleries, Live Shows, Per-Attraction Media/Ticket Upload,
@@ -1442,9 +1442,9 @@
     const ep = getEpisode(state.selectedEpisodeId);
     const lbl = epLabel(ep);
     const dom = calcDomesticForTier(ep, activeTierKey());
-    const waMsg = `🌍 *${ep.month}: ${ep.governorate}* — _${ep.title}_\n\n☀️ ${ep.climate.avgC} (${ep.climate.badge})\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Food pick: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlanned on *ROAMD* — Live the world, in season.\nhttps://roamd.web.app`;
-    const igPost = `Chapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n\nLive the world, in season — planned on ROAMD around ${ep.climate.avgC} weather, ${ep.remoteWork.score}/10 remote-work Wi-Fi, and family comfort.\n\nMust-see: ${ep.attractions[0]?.name}\nMust-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\nJoin in January 2027 for 1 Full Year of ROAMD Pro Free → roamd.web.app\n@roamd.app #ROAMD #LiveInSeason`;
-    const liPost = `Building ROAMD — Live the world, in season.\n\nChapter ${String(ep.episode).padStart(2, '0')}: ${ep.title} (${ep.governorate}).\n• Dynamic country & city cultural themes\n• Domestic vs. global cost benchmarks\n• Multi-select party planning (couple, children, elderly parents, 3 cats)\n• Personal photo & ticket vault.\n\nExplore the pilot at roamd.web.app.`;
+    const waMsg = `🌍 *${ep.month}: ${ep.governorate}* — _${ep.title}_\n\n☀️ ${ep.climate.avgC} (${ep.climate.badge})\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Food pick: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlanned on *roamd* — Roam the world, in season.\nhttps://roamd.web.app`;
+    const igPost = `Chapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n\nRoam the world, in season — planned on roamd around ${ep.climate.avgC} weather, ${ep.remoteWork.score}/10 remote-work Wi-Fi, and family comfort.\n\nMust-see: ${ep.attractions[0]?.name}\nMust-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\nJoin in January 2027 for 1 Full Year of roamd Pro Free → roamd.web.app\n@roamd.app #roamd #RoamInSeason`;
+    const liPost = `Building roamd — Roam the world, in season.\n\nChapter ${String(ep.episode).padStart(2, '0')}: ${ep.title} (${ep.governorate}).\n• Dynamic country & city cultural themes\n• Domestic vs. global cost benchmarks\n• Multi-select party planning (solo, couple, children, elderly parents, 3 cats)\n• Personal photo & ticket vault + instant MP4 story export.\n\nExplore the pilot at roamd.web.app.`;
 
     return `
       <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8 fade-soft">
@@ -1590,7 +1590,7 @@
       <footer class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-28 md:pb-10 mt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-500">
         <div class="flex items-center gap-3">
           ${renderLogo(false)}
-          <span>· ${state.lang === 'ar' ? 'عيش العالم في أجمل مواسمه.' : 'Live the world, in season.'}</span>
+          <span>· ${state.lang === 'ar' ? 'لف العالم في أجمل مواسمه.' : 'Roam the world, in season.'}</span>
         </div>
         <div class="flex items-center gap-5">
           <button onclick="Roamd.go('studio')" class="hover:text-stone-900 font-medium cursor-pointer">${state.lang === 'ar' ? 'استوديو السوشيال والواتساب' : 'Social & WhatsApp Studio'}</button>
