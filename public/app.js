@@ -544,9 +544,7 @@
       { id: 'ep-06-red-sea', nights: 3, transit: '4h scenic drive / flight' },
     ],
     '1w': [
-      { id: 'ep-10-giza-saqqara', nights: 3, transit: 'Start · Cairo Intl' },
-      { id: 'ep-01-luxor-aswan', nights: 2, transit: '1h domestic flight' },
-      { id: 'ep-12-nubia-abu-simbel', nights: 2, transit: '3h Nile train' },
+      { id: 'ep-01-luxor-aswan', nights: 7, transit: 'Single-base relaxed week · Direct flight / train' },
     ],
   };
   function buildTimeframePlan(tf) {
@@ -555,16 +553,39 @@
     if (tf === 'custom') {
       const d1 = new Date((state.customFrom || '2027-01-10') + 'T00:00:00');
       const d2 = new Date((state.customTo || '2027-01-24') + 'T00:00:00');
-      const totalDays = Math.max(1, Math.min(365, Math.round((d2 - d1) / 86400000) || 14));
+      const totalDays = Math.max(1, Math.min(365, Math.round((d2 - d1) / 86400000) || 3));
       customStartDate = isNaN(d1.getTime()) ? null : d1;
-      const base = totalDays <= 9 ? TIMEFRAME_ROUTES['1w'] : totalDays <= 18 ? TIMEFRAME_ROUTES['2w'] : totalDays <= 40 ? TIMEFRAME_ROUTES['1m'] : TIMEFRAME_ROUTES['2m'];
-      const baseTotal = base.reduce((acc, s) => acc + s.nights, 0);
-      let rem = totalDays;
-      stopsDef = base.map((s, idx) => {
-        const n = idx === base.length - 1 ? Math.max(1, rem) : Math.max(1, Math.round((s.nights / baseTotal) * totalDays));
-        rem = Math.max(1, rem - n);
-        return { ...s, nights: n };
-      });
+      const startMonthIdx = customStartDate ? customStartDate.getMonth() : 0;
+      const seasonalEp = EPISODES[startMonthIdx] || EPISODES[0];
+
+      if (totalDays <= 5) {
+        // Short 1–5 day getaway: stay in ONE best-in-season destination (no exhausting city-hopping)
+        stopsDef = [
+          {
+            id: seasonalEp.id,
+            nights: totalDays,
+            transit: state.lang === 'ar' ? 'وجهة واحدة مثالية لهذا الشهر بدون إرهاق تنقل' : 'Single best-in-season destination · Zero city-hopping',
+          },
+        ];
+      } else if (totalDays <= 9) {
+        // 6–9 day trip (~1 week): stay deep in 1 seasonal destination (or 1 region)
+        stopsDef = [
+          {
+            id: seasonalEp.id,
+            nights: totalDays,
+            transit: state.lang === 'ar' ? 'أسبوع هادي في أفضل وجهة لهذا الموسم' : 'Relaxed full week in this month’s peak-season destination',
+          },
+        ];
+      } else {
+        const base = totalDays <= 18 ? TIMEFRAME_ROUTES['2w'] : totalDays <= 40 ? TIMEFRAME_ROUTES['1m'] : TIMEFRAME_ROUTES['2m'];
+        const baseTotal = base.reduce((acc, s) => acc + s.nights, 0);
+        let rem = totalDays;
+        stopsDef = base.map((s, idx) => {
+          const n = idx === base.length - 1 ? Math.max(1, rem) : Math.max(1, Math.round((s.nights / baseTotal) * totalDays));
+          rem = Math.max(1, rem - n);
+          return { ...s, nights: n };
+        });
+      }
     }
     if (!stopsDef) return null;
     const tk = activeTierKey();
@@ -1061,21 +1082,33 @@
                   </div>
                   <button onclick="Roamd.setTimeframe('year')" class="text-sm font-semibold text-theme-accent hover:underline cursor-pointer">${isAr ? 'العودة لخطة السنة الكاملة' : 'Switch back to Full Year'}</button>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 ${tfPlan.stops.length === 1 ? '' : 'md:grid-cols-2'} gap-4">
                   ${tfPlan.stops
                     .map((st, idx) => {
                       const lbl = epLabel(st.ep);
+                      const topPlaces = tfPlan.stops.length === 1
+                        ? getEpisodePlaces(st.ep).slice(0, 4).map((rp) => locPlace(st.ep.id, rp).name)
+                        : [];
                       return `
-                        <div onclick="Roamd.openEpisode('${st.ep.id}')" class="group flex items-center gap-4 p-4 rounded-2xl bg-stone-50/90 hover:bg-white border border-stone-200/80 hover:border-theme-accent/50 hover:shadow-md transition-all cursor-pointer">
-                          <img src="${getEpisodePhoto(st.ep)}" class="w-20 h-20 rounded-2xl object-cover shrink-0" />
-                          <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                              <span class="text-xs font-semibold text-theme-accent">${st.dateRange ? esc(st.dateRange) : `${t('tfDay')} ${num(st.startDay)}–${num(st.endDay)}`} · ${num(st.nights)} ${t('tfNights')}</span>
-                              <span class="text-xs font-semibold text-stone-900">${state.budgetTier === 'all' ? `${fmtMoney(st.costLow)}–${fmtMoney(st.costHigh)}` : fmtMoney(st.costActive)}</span>
+                        <div onclick="Roamd.openEpisode('${st.ep.id}')" class="group flex flex-col gap-3 p-4 rounded-2xl bg-stone-50/90 hover:bg-white border border-stone-200/80 hover:border-theme-accent/50 hover:shadow-md transition-all cursor-pointer">
+                          <div class="flex items-center gap-4">
+                            <img src="${getEpisodePhoto(st.ep)}" class="w-20 h-20 rounded-2xl object-cover shrink-0" />
+                            <div class="flex-1 min-w-0">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-theme-accent">${st.dateRange ? esc(st.dateRange) : `${t('tfDay')} ${num(st.startDay)}–${num(st.endDay)}`} · ${num(st.nights)} ${t('tfNights')}</span>
+                                <span class="text-xs font-semibold text-stone-900">${state.budgetTier === 'all' ? `${fmtMoney(st.costLow)}–${fmtMoney(st.costHigh)}` : fmtMoney(st.costActive)}</span>
+                              </div>
+                              <h4 class="font-editorial text-2xl font-semibold text-stone-900 truncate mt-0.5">${tfPlan.stops.length === 1 ? '' : `${num(idx + 1)}. `}${esc(lbl.gov)}</h4>
+                              <div class="text-xs text-stone-500 truncate mt-0.5">${esc(st.transit)} · Wi-Fi ${num(st.ep.remoteWork.score)}/${num(10)}</div>
                             </div>
-                            <h4 class="font-editorial text-2xl font-semibold text-stone-900 truncate mt-0.5">${idx + 1}. ${esc(lbl.gov)}</h4>
-                            <div class="text-xs text-stone-500 truncate mt-0.5">${esc(st.transit)} · Wi-Fi ${st.ep.remoteWork.score}/10</div>
                           </div>
+                          ${
+                            topPlaces.length
+                              ? `<div class="pt-2.5 border-t border-stone-200/70 flex flex-wrap gap-1.5">
+                                  ${topPlaces.map((name) => `<span class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-xs font-medium text-stone-700">${esc(name)}</span>`).join('')}
+                                </div>`
+                              : ''
+                          }
                         </div>
                       `;
                     })
