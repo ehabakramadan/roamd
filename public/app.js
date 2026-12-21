@@ -283,6 +283,12 @@
       gmapsOpen: 'Open in Google Maps ↗',
       gmapsDir: 'Directions from Cairo ↗',
       gmapsPin: 'Map ↗',
+      srcGallery: 'Phone Gallery / Apple Photos',
+      srcCamera: 'Take Photo',
+      srcDrive: 'Google Drive',
+      drivePh: 'Paste Google Drive photo links (one per line)...',
+      driveImport: 'Import from Drive',
+      openDrive: 'Open Google Drive ↗',
     },
     ar: {
       navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
@@ -363,6 +369,12 @@
       gmapsOpen: 'افتح في خرائط جوجل ↗',
       gmapsDir: 'الاتجاهات من القاهرة ↗',
       gmapsPin: 'خريطة ↗',
+      srcGallery: 'معرض الموبايل / Apple Photos',
+      srcCamera: 'تصوير بالكاميرا',
+      srcDrive: 'جوجل درايف',
+      drivePh: 'الصق روابط صور Google Drive (رابط في كل سطر)...',
+      driveImport: 'استيراد من Drive',
+      openDrive: 'افتح Google Drive ↗',
     }
   };
   function t(k) { return (COPY[state.lang] || COPY.en)[k] || COPY.en[k] || k; }
@@ -1648,45 +1660,113 @@
     `;
   }
 
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
   function renderBookingsTab(ep, bookings) {
+    const isAr = state.lang === 'ar';
     const total = bookings.reduce((s, b) => s + Number(b.costEgp || 0), 0);
     return `
       <div class="space-y-5">
         <div class="flex items-center justify-between bg-white rounded-2xl border border-stone-200 px-5 py-4">
-          <span class="text-sm font-medium text-stone-600">Saved reservations &amp; tickets</span>
-          <span class="text-base font-bold text-stone-900">Total: ${fmtMoney(total)}</span>
+          <span class="text-sm font-medium text-stone-600">${isAr ? 'التذاكر والحجوزات المحفوظة' : 'Saved reservations & tickets'}</span>
+          <span class="text-base font-bold text-stone-900">${isAr ? 'الإجمالي:' : 'Total:'} ${fmtMoney(total)}</span>
         </div>
-        ${bookings.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${bookings.map((b) => `<div class="bg-white rounded-2xl border border-stone-200 p-5 flex items-start justify-between gap-3"><div class="space-y-1"><div class="text-xs font-semibold uppercase text-theme-secondary">${esc(b.type)} ${b.date ? '· ' + esc(b.date) : ''}</div><h4 class="text-base font-semibold text-stone-900">${esc(b.title)}</h4><div class="text-sm text-stone-600">${b.ref ? `Ref: ${esc(b.ref)} · ` : ''}${b.costEgp ? fmtMoney(b.costEgp) : ''}</div></div><button onclick="Roamd.deleteBooking('${ep.id}', '${b.id}')" class="text-stone-400 hover:text-rose-600 text-sm cursor-pointer">Remove</button></div>`).join('')}</div>` : `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">No bookings saved for this chapter yet.</div>`}
-        <form onsubmit="Roamd.addBooking(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">Type</label><select name="type" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white"><option>Hotel</option><option>Flight</option><option>Train / Car</option><option>Restaurant</option><option>Ticket</option></select></div>
-          <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Booking</label><input name="title" required placeholder="Hotel or airline" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">Reference</label><input name="ref" placeholder="Confirmation #" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">Date</label><input name="date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-1"><label class="block text-xs font-medium text-stone-500 mb-1">EGP</label><input name="costEgp" type="number" min="0" placeholder="0" class="w-full px-2.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold cursor-pointer">Save</button></div>
+        ${bookings.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${bookings.map((b) => `<div class="bg-white rounded-2xl border border-stone-200 p-5 flex flex-col justify-between gap-3"><div class="flex items-start justify-between gap-3"><div class="space-y-1"><div class="text-xs font-semibold uppercase text-theme-secondary">${esc(b.type)} ${b.date ? '· ' + num(esc(b.date)) : ''}</div><h4 class="text-base font-semibold text-stone-900">${esc(b.title)}</h4><div class="text-sm text-stone-600">${b.ref ? `Ref: ${esc(b.ref)} · ` : ''}${b.costEgp ? fmtMoney(b.costEgp) : ''}</div></div><button onclick="Roamd.deleteBooking('${ep.id}', '${b.id}')" class="text-stone-400 hover:text-rose-600 text-xs font-semibold cursor-pointer">${isAr ? 'حذف' : 'Remove'}</button></div>${b.fileId || b.cloudUrl ? `<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">${b.fileId ? `<button type="button" onclick="Roamd.openTicketFile('${b.fileId}')" class="px-3.5 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-semibold cursor-pointer">📎 ${esc(b.fileName || (isAr ? 'فتح التذكرة' : 'Open Ticket File'))}</button>` : ''}${b.cloudUrl ? `<a href="${esc(b.cloudUrl)}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-semibold">☁️ ${isAr ? 'فتح من السحابة ↗' : 'Open Cloud Ticket ↗'}</a>` : ''}</div>` : ''}</div>`).join('')}</div>` : `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">${isAr ? 'لا توجد حجوزات أو تذاكر محفوظة لهذه الرحلة بعد.' : 'No bookings or tickets saved for this chapter yet.'}</div>`}
+        <form onsubmit="Roamd.addBooking(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 space-y-4">
+          <div class="text-sm font-semibold text-stone-900">${isAr ? 'أضف حجز أو ارفع تذكرة (PDF / صورة / رابط سحابي)' : 'Add booking or attach ticket (Device Storage, PDF, Image, or Cloud Drive)'}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">${isAr ? 'النوع' : 'Type'}</label><select name="type" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white"><option>Hotel</option><option>Flight</option><option>Train / Car</option><option>Restaurant</option><option>Ticket</option></select></div>
+            <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">${isAr ? 'اسم الحجز / التذكرة' : 'Booking / Ticket'}</label><input name="title" required placeholder="${isAr ? 'فندق، طيران، أو تذكرة معبد' : 'Hotel, airline, or museum ticket'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">${isAr ? 'رقم الحجز' : 'Reference'}</label><input name="ref" placeholder="Confirmation #" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+            <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">${isAr ? 'التاريخ' : 'Date'}</label><input name="date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-medium text-stone-500 mb-1">EGP</label><input name="costEgp" type="number" min="0" placeholder="0" class="w-full px-2.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-1.5 cursor-pointer">
+              <span class="block text-xs font-bold text-teal-900">📎 ${isAr ? 'ملف من الموبايل / التابلت / الكمبيوتر (PDF أو صورة)' : 'Attach from Phone, Tablet or Desktop (PDF, Image, Pass)'}</span>
+              <input name="ticketFile" type="file" accept=".pdf,image/*,.pkpass,.doc,.docx" class="w-full text-xs text-stone-700" />
+            </label>
+            <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+              <span class="block text-xs font-bold text-sky-900">☁️ ${isAr ? 'أو رابط تذكرة من Google Drive / iCloud / Dropbox' : 'Or paste Cloud Drive link (Google Drive, iCloud, Dropbox)'}</span>
+              <input name="cloudUrl" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs outline-none focus:border-sky-500" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${isAr ? 'حفظ التذكرة والحجز' : 'Save Booking & Ticket'}</button>
+          </div>
         </form>
       </div>
     `;
   }
 
+  function parseDriveImageUrls(rawText) {
+    const lines = String(rawText || '')
+      .split(/[\n,\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const urls = [];
+    for (const line of lines) {
+      const m1 = line.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+      const m2 = line.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#\s]*id=([a-zA-Z0-9_-]{10,})/);
+      const id = m1?.[1] || m2?.[1];
+      if (id) {
+        urls.push(`https://drive.google.com/thumbnail?id=${id}&sz=w1400`);
+      } else if (/^https?:\/\/.+\.(jpe?g|png|webp|gif|heic)(\?.*)?$/i.test(line) || line.includes('googleusercontent.com')) {
+        urls.push(line);
+      }
+    }
+    return urls;
+  }
+
   function renderMemoriesTab(ep, epPhotos) {
+    const isAr = state.lang === 'ar';
     return `
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 space-y-3">
-          <h3 class="font-editorial text-2xl font-semibold text-stone-900">Chapter Journal</h3>
-          <textarea rows="6" onchange="Roamd.saveEpisodeNote('${ep.id}', this.value)" placeholder="Write your story, highlights, or reflections for this chapter..." class="w-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed outline-none focus:bg-white focus:border-theme-accent">${esc(state.episodeNotes[ep.id] || '')}</textarea>
+          <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'مذكرات الرحلة' : 'Chapter Journal'}</h3>
+          <textarea rows="6" onchange="Roamd.saveEpisodeNote('${ep.id}', this.value)" placeholder="${isAr ? 'اكتب ذكرياتك وملاحظاتك عن الرحلة دي...' : 'Write your story, highlights, or reflections for this chapter...'}" class="w-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed outline-none focus:bg-white focus:border-theme-accent">${esc(state.episodeNotes[ep.id] || '')}</textarea>
         </div>
         <div class="lg:col-span-7 space-y-5">
-          <form onsubmit="Roamd.uploadPhoto(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 space-y-3">
-            <div class="text-sm font-semibold text-stone-900">Upload photos or tickets</div>
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <div class="sm:col-span-5"><input name="file" type="file" accept="image/*" multiple required class="w-full text-sm" /></div>
-              <div class="sm:col-span-3"><select name="category" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white"><option>Attraction</option><option>Food</option><option>Culture</option><option>Religious</option><option>Family</option><option>Ticket</option></select></div>
-              <div class="sm:col-span-4"><input name="caption" placeholder="Caption..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" /></div>
+          <div class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-semibold text-stone-900">${isAr ? 'إضافة صور أو تذاكر من:' : 'Add photos or tickets from:'}</div>
+              <select id="curUploadCat" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold bg-stone-50">
+                <option>Attraction</option><option>Food</option><option>Culture</option><option>Religious</option><option>Family</option><option>Ticket</option>
+              </select>
             </div>
-            <button type="submit" class="px-5 py-2.5 rounded-full bg-theme-secondary text-white text-sm font-semibold cursor-pointer">Save to Vault</button>
-          </form>
-          ${epPhotos.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-4">${epPhotos.map((p) => `<div class="group relative bg-white rounded-2xl border border-stone-200 overflow-hidden"><img onclick="Roamd.openLightbox('${p.id}')" src="${p.dataUrl}" class="w-full h-40 object-cover cursor-pointer" /><button onclick="Roamd.deletePhoto('${p.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-stone-950/60 text-white text-xs opacity-0 group-hover:opacity-100 cursor-pointer">✕</button><div class="p-3"><div class="text-xs text-stone-400">${esc(p.category)}</div><div class="text-sm font-medium text-stone-800 truncate">${esc(p.caption)}</div></div></div>`).join('')}</div>` : `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">No photos or tickets saved here yet.</div>`}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-semibold cursor-pointer transition-colors text-center">
+                <span>📱 ${t('srcGallery')}</span>
+                <input type="file" accept="image/*,.heic,.heif" multiple class="hidden" onchange="Roamd.quickUploadFiles(event, '${ep.id}')" />
+              </label>
+              <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#B8502D] text-xs font-semibold cursor-pointer transition-colors text-center">
+                <span>📷 ${t('srcCamera')}</span>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="Roamd.quickUploadFiles(event, '${ep.id}')" />
+              </label>
+              <button type="button" onclick="document.getElementById('driveBoxCurrent')?.classList.toggle('hidden')" class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-semibold cursor-pointer transition-colors">
+                <span>☁️ ${t('srcDrive')}</span>
+              </button>
+            </div>
+            <form id="driveBoxCurrent" onsubmit="Roamd.importDrivePhotos(event, '${ep.id}')" class="hidden pt-2 border-t border-stone-100 space-y-2.5 fade-soft">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-sky-800">${t('srcDrive')}</span>
+                <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" class="text-xs font-semibold text-sky-700 hover:underline">${t('openDrive')}</a>
+              </div>
+              <textarea name="driveLinks" rows="2" required placeholder="${t('drivePh')}" class="w-full p-3 rounded-xl border border-sky-200 bg-sky-50/40 text-xs outline-none focus:bg-white focus:border-sky-500"></textarea>
+              <div class="flex items-center gap-2">
+                <input name="caption" placeholder="${isAr ? 'وصف اختياري...' : 'Optional caption...'}" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+                <button type="submit" class="px-4 py-2 rounded-full bg-sky-700 text-white text-xs font-semibold cursor-pointer">${t('driveImport')}</button>
+              </div>
+            </form>
+          </div>
+          ${epPhotos.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-4">${epPhotos.map((p) => `<div class="group relative bg-white rounded-2xl border border-stone-200 overflow-hidden"><img onclick="Roamd.openLightbox('${p.id}')" src="${p.dataUrl}" class="w-full h-40 object-cover cursor-pointer" /><button onclick="Roamd.deletePhoto('${p.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-stone-950/60 text-white text-xs opacity-100 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer">✕</button><div class="p-3"><div class="text-xs text-stone-400">${esc(p.category)}</div><div class="text-sm font-medium text-stone-800 truncate">${esc(p.caption)}</div></div></div>`).join('')}</div>` : `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">${isAr ? 'لسه مفيش صور أو تذاكر محفوظة هنا.' : 'No photos or tickets saved here yet.'}</div>`}
         </div>
       </div>
     `;
@@ -1732,17 +1812,26 @@
                     <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'اسم الرحلة' : 'Trip Name'}</label>
                     <input name="title" required placeholder="${state.lang === 'ar' ? 'مثال: صيف اليونان أو إجازة أسوان' : 'e.g. Summer in Athens or Aswan 2025'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
                   </div>
-                  <div class="sm:col-span-3">
+                  <div class="sm:col-span-4">
                     <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'المدينة / البلد' : 'City / Country'}</label>
                     <input name="location" required placeholder="${state.lang === 'ar' ? 'مثال: روما، إيطاليا' : 'e.g. Rome, Italy'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
                   </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'التاريخ (اختياري)' : 'Date (auto from photo)'}</label>
-                    <input name="date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'التاريخ (تلقائي من الصورة)' : 'Date (auto from photo)'}</label>
+                    <input name="date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
                   </div>
-                  <div class="sm:col-span-3">
-                    <label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'الصور أو التذاكر' : 'Photos or Tickets'}</label>
-                    <input name="files" type="file" accept="image/*" multiple required class="w-full text-sm py-1.5" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <label class="block p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-1.5 cursor-pointer">
+                    <span class="block text-xs font-bold text-teal-900">📱 ${t('srcGallery')}</span>
+                    <input name="files" type="file" accept="image/*,.heic,.heif" multiple class="w-full text-xs text-stone-700" />
+                  </label>
+                  <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-sky-900">☁️ ${t('srcDrive')}</span>
+                      <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" class="text-[11px] font-semibold text-sky-700 hover:underline">${t('openDrive')}</a>
+                    </div>
+                    <textarea name="driveLinks" rows="2" placeholder="${t('drivePh')}" class="w-full p-2 rounded-xl border border-sky-200 bg-white text-xs outline-none focus:border-sky-500"></textarea>
                   </div>
                 </div>
                 <div class="flex justify-end">
@@ -2086,7 +2175,42 @@
     saveFoodNote(id, note) { const curr = state.triedFood[id] || { tried: true, note: '' }; state.triedFood[id] = { ...curr, tried: true, note }; saveState(); showToast('Saved'); },
     addCustomPlace(ev, epId) { ev.preventDefault(); const f = ev.target; const list = state.customPlaces[epId] || []; list.push({ id: 'cp-' + Date.now(), name: f.name.value.trim(), cat: f.cat.value, tip: f.tip.value.trim() || 'Added stop.' }); state.customPlaces[epId] = list; saveState(); showToast('Added'); render(); },
     addCustomFood(ev, epId) { ev.preventDefault(); const f = ev.target; const list = state.customFood[epId] || []; const id = 'cf-' + Date.now(); list.push({ id, name: f.name.value.trim(), dish: f.dish.value.trim(), partner: false, note: f.note.value.trim() || 'Logged.' }); state.customFood[epId] = list; state.triedFood[id] = { tried: true, note: '' }; saveState(); showToast('Logged'); render(); },
-    addBooking(ev, epId) { ev.preventDefault(); const f = ev.target; const list = state.bookings[epId] || []; list.push({ id: 'bk-' + Date.now(), type: f.type.value, title: f.title.value.trim(), ref: f.ref.value.trim(), date: f.date.value, costEgp: Number(f.costEgp.value || 0) }); state.bookings[epId] = list; saveState(); showToast('Booking saved'); render(); },
+    async addBooking(ev, epId) {
+      ev.preventDefault();
+      const f = ev.target;
+      const list = state.bookings[epId] || [];
+      const file = f.ticketFile?.files?.[0];
+      let fileId = '';
+      let fileName = '';
+      if (file) {
+        const dataUrl = file.type.startsWith('image/') ? await compressImageFile(file) : await readFileAsDataUrl(file);
+        fileId = 'tk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        fileName = file.name;
+        const item = { id: fileId, episodeId: epId, category: 'Ticket', caption: `${f.title.value.trim()} (${file.name})`, date: f.date.value || new Date().toISOString().slice(0, 10), dataUrl, mime: file.type || 'application/octet-stream', isTicketDoc: !file.type.startsWith('image/') };
+        await idbPutPhoto(item);
+        photos.unshift(item);
+      }
+      const cloudUrl = (f.cloudUrl?.value || '').trim();
+      list.push({ id: 'bk-' + Date.now(), type: f.type.value, title: f.title.value.trim(), ref: f.ref.value.trim(), date: f.date.value, costEgp: Number(f.costEgp.value || 0), fileId, fileName, cloudUrl });
+      state.bookings[epId] = list;
+      saveState();
+      showToast(state.lang === 'ar' ? 'تم حفظ التذكرة والحجز' : 'Booking & ticket saved');
+      render();
+    },
+    openTicketFile(fileId) {
+      const p = photos.find((x) => x.id === fileId);
+      if (!p) { showToast('Ticket file not found'); return; }
+      if (!p.isTicketDoc && String(p.dataUrl || '').startsWith('data:image/')) {
+        this.openLightbox(fileId);
+        return;
+      }
+      const w = window.open();
+      if (w) {
+        w.document.write(`<iframe src="${p.dataUrl}" style="border:0;width:100vw;height:100vh;margin:0;"></iframe>`);
+      } else {
+        const a = document.createElement('a'); a.href = p.dataUrl; a.download = p.caption || 'ticket.pdf'; a.click();
+      }
+    },
     deleteBooking(epId, bkId) { state.bookings[epId] = (state.bookings[epId] || []).filter((b) => b.id !== bkId); saveState(); render(); },
     saveEpisodeNote(epId, val) { state.episodeNotes[epId] = val; saveState(); showToast('Journal saved'); },
     async uploadPhoto(ev, epId) {
@@ -2104,15 +2228,53 @@
     setVaultEpisode(v) { state.vaultEpisodeFilter = v; render(); },
     setVaultCat(v) { state.vaultCatFilter = v; render(); },
     togglePastTripForm() { state.showPastTripForm = !state.showPastTripForm; render(); },
+    async quickUploadFiles(ev, epId) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      const cat = document.getElementById('curUploadCat')?.value || 'Attraction';
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file);
+        const fileDate = file.lastModified ? new Date(file.lastModified).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+        const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: epId, category: cat, caption: file.name.replace(/\.[^.]+$/, ''), date: fileDate, dataUrl };
+        await idbPutPhoto(item);
+        photos.unshift(item);
+      }
+      ev.target.value = '';
+      showToast(state.lang === 'ar' ? `تم حفظ ${num(files.length)} صورة` : `Saved ${files.length} photo${files.length > 1 ? 's' : ''}`);
+      render();
+    },
+    async importDrivePhotos(ev, epId) {
+      ev.preventDefault();
+      const f = ev.target;
+      const urls = parseDriveImageUrls(f.driveLinks?.value || '');
+      if (!urls.length) {
+        showToast(state.lang === 'ar' ? 'الصق رابط صورة صالح من Google Drive' : 'Paste a valid Google Drive photo link');
+        return;
+      }
+      const cat = document.getElementById('curUploadCat')?.value || 'Attraction';
+      const cap = (f.caption?.value || '').trim();
+      for (let i = 0; i < urls.length; i++) {
+        const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: epId, category: cat, caption: cap || `Google Drive #${i + 1}`, date: new Date().toISOString().slice(0, 10), dataUrl: urls[i] };
+        await idbPutPhoto(item);
+        photos.unshift(item);
+      }
+      f.reset();
+      showToast(state.lang === 'ar' ? `تم استيراد ${num(urls.length)} صورة من Drive` : `Imported ${urls.length} photo${urls.length > 1 ? 's' : ''} from Google Drive`);
+      render();
+    },
     async addPastTrip(ev) {
       ev.preventDefault();
       const f = ev.target;
-      const files = Array.from(f.files.files || []);
-      if (!files.length) return;
+      const files = Array.from(f.files?.files || []);
+      const driveUrls = parseDriveImageUrls(f.driveLinks?.value || '');
+      if (!files.length && !driveUrls.length) {
+        showToast(state.lang === 'ar' ? 'اختر صور من الموبايل أو الصق روابط Google Drive' : 'Pick photos from your gallery or paste Google Drive links');
+        return;
+      }
       const title = f.title.value.trim();
       const location = f.location.value.trim();
       const manualDate = f.date.value;
-      const firstDate = manualDate || (files[0].lastModified ? new Date(files[0].lastModified).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10));
+      const firstDate = manualDate || (files[0]?.lastModified ? new Date(files[0].lastModified).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10));
       const tripId = 'past-' + Date.now();
       state.pastTrips = [{ id: tripId, title, location, date: firstDate }, ...(state.pastTrips || [])];
       for (const file of files) {
@@ -2122,9 +2284,15 @@
         await idbPutPhoto(item);
         photos.unshift(item);
       }
+      for (let i = 0; i < driveUrls.length; i++) {
+        const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: tripId, category: 'Past Trip', location, caption: `${title} · Drive #${i + 1}`, date: firstDate, dataUrl: driveUrls[i] };
+        await idbPutPhoto(item);
+        photos.unshift(item);
+      }
+      const total = files.length + driveUrls.length;
       state.showPastTripForm = false;
       saveState();
-      showToast(state.lang === 'ar' ? `تم حفظ رحلة "${title}" (${files.length} صورة)` : `Archived "${title}" (${files.length} item${files.length > 1 ? 's' : ''})`);
+      showToast(state.lang === 'ar' ? `تم حفظ رحلة "${title}" (${num(total)} صورة)` : `Archived "${title}" (${total} item${total > 1 ? 's' : ''})`);
       render();
     },
     selectStudioEpisode(epId) { state.selectedEpisodeId = epId; saveState(); render(); },
