@@ -15,6 +15,7 @@
   const AR_DATA = window.ROAMD_AR_CONTENT || { regions: {}, categories: {}, episodes: {} };
   const OFFICIAL = window.ROAMD_OFFICIAL_RATES || { sources: [], carRentalDailyEgp: { economy: 1250, suv: 2800, van: 4800 }, byEpisode: {} };
   const LOCAL_FINDS = window.ROAMD_LOCAL_FINDS || {};
+  const MEDIA = window.ROAMD_MEDIA_CATALOG || { galleries: {}, places: {}, food: {} };
   const FX = window.ROAMD_FX || {
     EGP: { symbol: 'EGP', rate: 1 },
     USD: { symbol: '$', rate: 1 / 50.5 },
@@ -39,18 +40,18 @@
   };
 
   const EPISODE_EXTRAS = {
-    'ep-01-luxor-aswan': { show: { id: 'lx-s1', name: 'Karnak Sound & Light Show + Sunrise Balloon', cat: 'Live Show', tip: 'Dramatic night illumination walking through the ancient temple columns.' }, gallery: ['/images/ep01-luxor.jpg', '/images/ep12-nubia.jpg', '/images/ep10-giza.jpg', '/images/ep03-cairo.jpg'] },
-    'ep-02-siwa': { show: { id: 'sw-s1', name: 'Siwan Amazigh Flute & Campfire Music Night', cat: 'Live Show', tip: 'Acoustic traditional desert music under the stars at Fatnas Island.' }, gallery: ['/images/ep02-siwa.jpg', '/images/ep11-whitedesert.jpg', '/images/ep04-fayoum.jpg', '/images/ep01-luxor.jpg'] },
-    'ep-03-historic-cairo': { show: { id: 'cr-s1', name: 'Al-Tannoura Sufi Whirling Show (Wekalet El Ghouri)', cat: 'Live Show', tip: 'Mesmerizing traditional Egyptian Sufi dance & live percussion in a 1504 courtyard.' }, gallery: ['/images/ep03-cairo.jpg', '/images/ep10-giza.jpg', '/images/ep08-alexandria.jpg', '/images/ep01-luxor.jpg'] },
-    'ep-04-fayoum': { show: { id: 'fy-s1', name: 'Tunis Village Pottery Festival & Sunset Dune Ride', cat: 'Live Show', tip: 'Live artisan demonstrations, folk music, and sandboarding at Magic Lake.' }, gallery: ['/images/ep04-fayoum.jpg', '/images/ep02-siwa.jpg', '/images/ep11-whitedesert.jpg', '/images/ep10-giza.jpg'] },
-    'ep-05-south-sinai': { show: { id: 'sn-s1', name: 'Bedouin Stargazing & Oud Night (Wadi Gnai)', cat: 'Live Show', tip: 'Live Bedouin oud music, mountain tea, and telescope night sky show.' }, gallery: ['/images/ep05-sinai.jpg', '/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg', '/images/ep11-whitedesert.jpg'] },
-    'ep-06-red-sea': { show: { id: 'rs-s1', name: 'Abu Tig Marina Live Music & Sunset Yacht Cruise', cat: 'Live Show', tip: 'Open-air waterfront acoustic evenings and cinema under the stars in El Gouna.' }, gallery: ['/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg', '/images/ep05-sinai.jpg', '/images/ep07-sahel.jpg'] },
-    'ep-07-north-coast': { show: { id: 'nc-s1', name: 'New Alamein Summer Festival & Beach Concerts', cat: 'Live Show', tip: 'Major Arabic & international live concerts right on the Mediterranean.' }, gallery: ['/images/ep07-sahel.jpg', '/images/ep08-alexandria.jpg', '/images/ep06-redsea.jpg', '/images/ep09-marsa.jpg'] },
-    'ep-08-alexandria': { show: { id: 'ax-s1', name: 'Alexandria Opera House (Sayed Darwish Theatre)', cat: 'Live Show', tip: 'Classical Arabic & orchestral evenings in a 1921 Belle Époque theatre.' }, gallery: ['/images/ep08-alexandria.jpg', '/images/ep07-sahel.jpg', '/images/ep03-cairo.jpg', '/images/ep06-redsea.jpg'] },
-    'ep-09-marsa-alam': { show: { id: 'ma-s1', name: 'Port Ghalib Marina Nubian & Ababda Night', cat: 'Live Show', tip: 'Waterfront live folk performances & sunset dolphin-reef excursion.' }, gallery: ['/images/ep09-marsa.jpg', '/images/ep06-redsea.jpg', '/images/ep05-sinai.jpg', '/images/ep12-nubia.jpg'] },
-    'ep-10-giza-saqqara': { show: { id: 'gz-s1', name: 'Pyramids Sound & Light + Cairo Opera House', cat: 'Live Show', tip: 'Classic illuminated Sphinx show or evening concert at the Cairo Opera.' }, gallery: ['/images/ep10-giza.jpg', '/images/ep03-cairo.jpg', '/images/ep04-fayoum.jpg', '/images/ep01-luxor.jpg'] },
-    'ep-11-white-desert': { show: { id: 'wd-s1', name: 'Milky Way Desert Astronomy & Campfire Storytelling', cat: 'Live Show', tip: 'Nature’s greatest live show—zero light pollution under a billion stars.' }, gallery: ['/images/ep11-whitedesert.jpg', '/images/ep02-siwa.jpg', '/images/ep04-fayoum.jpg', '/images/ep05-sinai.jpg'] },
-    'ep-12-nubia-abu-simbel': { show: { id: 'nb-s1', name: 'Abu Simbel Sound & Light + Nubian Folk Drumming', cat: 'Live Show', tip: 'Projected history on Ramses II’s facade plus joyful Nubian music on Elephantine.' }, gallery: ['/images/ep12-nubia.jpg', '/images/ep01-luxor.jpg', '/images/ep09-marsa.jpg', '/images/ep05-sinai.jpg'] }
+    'ep-01-luxor-aswan': { show: { id: 'lx-s1', name: 'Karnak Sound & Light Show + Sunrise Balloon', cat: 'Live Show', tip: 'Dramatic night illumination walking through the ancient temple columns.' }, gallery: ['/images/ep01-luxor.jpg', '/images/ep12-nubia.jpg'] },
+    'ep-02-siwa': { show: { id: 'sw-s1', name: 'Siwan Amazigh Flute & Campfire Music Night', cat: 'Live Show', tip: 'Acoustic traditional desert music under the stars at Fatnas Island.' }, gallery: ['/images/ep02-siwa.jpg'] },
+    'ep-03-historic-cairo': { show: { id: 'cr-s1', name: 'Al-Tannoura Sufi Whirling Show (Wekalet El Ghouri)', cat: 'Live Show', tip: 'Mesmerizing traditional Egyptian Sufi dance & live percussion in a 1504 courtyard.' }, gallery: ['/images/ep03-cairo.jpg'] },
+    'ep-04-fayoum': { show: { id: 'fy-s1', name: 'Tunis Village Pottery Festival & Sunset Dune Ride', cat: 'Live Show', tip: 'Live artisan demonstrations, folk music, and sandboarding at Magic Lake.' }, gallery: ['/images/ep04-fayoum.jpg'] },
+    'ep-05-south-sinai': { show: { id: 'sn-s1', name: 'Bedouin Stargazing & Oud Night (Wadi Gnai)', cat: 'Live Show', tip: 'Live Bedouin oud music, mountain tea, and telescope night sky show.' }, gallery: ['/images/ep05-sinai.jpg'] },
+    'ep-06-red-sea': { show: { id: 'rs-s1', name: 'Abu Tig Marina Live Music & Sunset Yacht Cruise', cat: 'Live Show', tip: 'Open-air waterfront acoustic evenings and cinema under the stars in El Gouna.' }, gallery: ['/images/ep06-redsea.jpg'] },
+    'ep-07-north-coast': { show: { id: 'nc-s1', name: 'New Alamein Summer Festival & Beach Concerts', cat: 'Live Show', tip: 'Major Arabic & international live concerts right on the Mediterranean.' }, gallery: ['/images/ep07-sahel.jpg'] },
+    'ep-08-alexandria': { show: { id: 'ax-s1', name: 'Alexandria Opera House (Sayed Darwish Theatre)', cat: 'Live Show', tip: 'Classical Arabic & orchestral evenings in a 1921 Belle Époque theatre.' }, gallery: ['/images/ep08-alexandria.jpg'] },
+    'ep-09-marsa-alam': { show: { id: 'ma-s1', name: 'Port Ghalib Marina Nubian & Ababda Night', cat: 'Live Show', tip: 'Waterfront live folk performances & sunset dolphin-reef excursion.' }, gallery: ['/images/ep09-marsa.jpg'] },
+    'ep-10-giza-saqqara': { show: { id: 'gz-s1', name: 'Pyramids Sound & Light + Cairo Opera House', cat: 'Live Show', tip: 'Classic illuminated Sphinx show or evening concert at the Cairo Opera.' }, gallery: ['/images/ep10-giza.jpg'] },
+    'ep-11-white-desert': { show: { id: 'wd-s1', name: 'Milky Way Desert Astronomy & Campfire Storytelling', cat: 'Live Show', tip: 'Nature’s greatest live show—zero light pollution under a billion stars.' }, gallery: ['/images/ep11-whitedesert.jpg'] },
+    'ep-12-nubia-abu-simbel': { show: { id: 'nb-s1', name: 'Abu Simbel Sound & Light + Nubian Folk Drumming', cat: 'Live Show', tip: 'Projected history on Ramses II’s facade plus joyful Nubian music on Elephantine.' }, gallery: ['/images/ep12-nubia.jpg'] }
   };
 
   // Firebase Auth
@@ -475,6 +476,22 @@
   function getEpisodePhoto(ep) {
     const u = photos.find((p) => p.episodeId === ep.id);
     return u ? u.dataUrl : (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
+  }
+  function getGalleryUrls(ep) {
+    const local = EPISODE_EXTRAS[ep.id]?.gallery || [getEpisodePhoto(ep)];
+    const wiki = (MEDIA.galleries || {})[ep.id] || [];
+    const seen = new Set();
+    const out = [];
+    for (const u of [...local, ...wiki]) {
+      if (u && !seen.has(u)) { seen.add(u); out.push(u); }
+    }
+    return out;
+  }
+  function getPlacePhoto(ep, placeId) {
+    return (MEDIA.places || {})[placeId] || (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
+  }
+  function getFoodPhoto(ep, foodId) {
+    return (MEDIA.food || {})[foodId] || (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
   }
   function getEpisodePlaces(ep) {
     const extraShow = EPISODE_EXTRAS[ep.id]?.show;
@@ -1233,8 +1250,9 @@
               </div>
             </div>
             ${(() => {
+              const fallback = (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
               const galleryItems = [
-                ...(EPISODE_EXTRAS[ep.id]?.gallery || [photo]).map((src, idx) => ({ src, caption: `${lbl.gov} · ${idx + 1}` })),
+                ...getGalleryUrls(ep).map((src, idx) => ({ src, caption: `${lbl.gov} · ${num(idx + 1)}` })),
                 ...epPhotos.map((ph) => ({ src: ph.dataUrl, caption: ph.caption || lbl.gov })),
               ];
               return `
@@ -1243,8 +1261,8 @@
                     .map(
                       (item, idx) => `
                     <button onclick="Roamd.openGalleryLightbox('${ep.id}', ${idx})" class="group relative shrink-0 w-[82%] sm:w-[46%] md:w-[32%] h-52 sm:h-56 rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80 snap-start">
-                      <img src="${item.src}" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${idx + 1} / ${galleryItems.length}</span>
+                      <img src="${item.src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${num(idx + 1)} / ${num(galleryItems.length)}</span>
                     </button>`
                     )
                     .join('')}
@@ -1253,12 +1271,9 @@
             })()}
           </section>
 
-          <!-- Embedded Google Maps for this Destination -->
+          <!-- Keyless Interactive Destination Map + Direct Google Maps Links -->
           ${(() => {
             const q = encodeURIComponent(`${ep.governorate}, Egypt`);
-            const coordsQ = meta?.coords ? `${meta.coords[0]},${meta.coords[1]}` : q;
-            const hl = state.lang === 'ar' ? 'ar' : 'en';
-            const embedUrl = `https://maps.google.com/maps?q=${coordsQ}&z=11&hl=${hl}&output=embed`;
             const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
             const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=Cairo,Egypt&destination=${q}`;
             return `
@@ -1272,13 +1287,7 @@
                     <a href="${dirUrl}" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full border border-stone-300 bg-white text-stone-800 text-xs font-semibold hover:border-stone-900">${t('gmapsDir')}</a>
                   </div>
                 </div>
-                <iframe
-                  title="${esc(lbl.gov)} Google Map"
-                  src="${embedUrl}"
-                  loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
-                  class="w-full h-64 sm:h-72 border-0"
-                ></iframe>
+                <div id="roamdTripMap" class="w-full h-64 sm:h-72 z-10"></div>
               </section>
             `;
           })()}
@@ -1433,34 +1442,39 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           ${filteredPlaces.map((rawP) => {
             const p = locPlace(ep.id, rawP);
             const visited = Boolean(state.visitedPlaces[p.id]);
             const attached = photos.filter((ph) => ph.placeId === p.id);
+            const pPhoto = attached[0]?.dataUrl || getPlacePhoto(ep, p.id);
+            const fallback = (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
             return `
-              <div class="bg-white rounded-2xl border p-5 space-y-3 ${visited ? 'border-teal-300 bg-teal-50/20' : 'border-stone-200/80'}">
-                <div class="flex items-start gap-4">
-                  <button onclick="Roamd.togglePlace('${p.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${visited ? 'bg-theme-secondary border-transparent text-white' : 'bg-white border-stone-300'}">${visited ? '✓' : ''}</button>
-                  <div class="flex-1 space-y-1">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="bg-white rounded-2xl border overflow-hidden flex flex-col ${visited ? 'border-teal-300 bg-teal-50/20' : 'border-stone-200/80'}">
+                <button type="button" onclick="Roamd.openStaticPhoto('${pPhoto}', '${esc(p.name)}')" class="relative h-40 w-full overflow-hidden cursor-pointer group">
+                  <img src="${pPhoto}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-white/92 backdrop-blur-sm text-stone-800">${esc(locCat(p.cat))}</span>
+                </button>
+                <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                  <div class="flex items-start gap-3.5">
+                    <button onclick="Roamd.togglePlace('${p.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${visited ? 'bg-theme-secondary border-transparent text-white' : 'bg-white border-stone-300'}">${visited ? '✓' : ''}</button>
+                    <div class="flex-1 space-y-1">
                       <h4 class="text-base font-semibold ${visited ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(p.name)}</h4>
-                      <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">${esc(locCat(p.cat))}</span>
+                      <p class="text-sm text-stone-600 leading-relaxed">${esc(p.tip)}</p>
                     </div>
-                    <p class="text-sm text-stone-600 leading-relaxed">${esc(p.tip)}</p>
                   </div>
-                </div>
-                <div class="ps-10 flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <div class="flex items-center gap-1.5">
-                    ${attached.slice(0, 3).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-10 h-10 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}
-                    ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${num(attached.length)} ${state.lang === 'ar' ? 'محفوظ' : 'saved'}</span>` : ''}
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawP.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700 transition-colors">${t('gmapsPin')}</a>
-                    <label class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
-                      ${t('addPhotoTicket')}
-                      <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${p.id}', '${esc(p.name)}', '${esc(p.cat)}')" />
-                    </label>
+                  <div class="ps-9 flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-1.5">
+                      ${attached.slice(0, 3).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-9 h-9 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}
+                      ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${num(attached.length)} ${state.lang === 'ar' ? 'محفوظ' : 'saved'}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawP.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700 transition-colors">${t('gmapsPin')}</a>
+                      <label class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
+                        ${t('addPhotoTicket')}
+                        <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${p.id}', '${esc(p.name)}', '${esc(p.cat)}')" />
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>`;
@@ -1480,35 +1494,40 @@
   function renderFoodTab(ep, foods) {
     return `
       <div class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           ${foods.map((rawF) => {
             const f = locFood(ep.id, rawF);
             const entry = state.triedFood[f.id] || { tried: false, note: '' };
             const attached = photos.filter((ph) => ph.placeId === f.id);
+            const fPhoto = attached[0]?.dataUrl || getFoodPhoto(ep, f.id);
+            const fallback = (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
             return `
-              <div class="bg-white rounded-2xl border p-5 space-y-3 ${entry.tried ? 'border-orange-300 bg-orange-50/20' : 'border-stone-200/80'}">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-start gap-3">
-                    <button onclick="Roamd.toggleFood('${f.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${entry.tried ? 'bg-theme-accent border-transparent text-white' : 'bg-white border-stone-300'}">${entry.tried ? '✓' : ''}</button>
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
+              <div class="bg-white rounded-2xl border overflow-hidden flex flex-col ${entry.tried ? 'border-orange-300 bg-orange-50/20' : 'border-stone-200/80'}">
+                <button type="button" onclick="Roamd.openStaticPhoto('${fPhoto}', '${esc(f.name + ' — ' + f.dish)}')" class="relative h-36 w-full overflow-hidden cursor-pointer group">
+                  <img src="${fPhoto}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(f.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  ${f.partner ? `<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/92 text-theme-secondary text-xs font-semibold">${t('partnerBadge')}</span>` : ''}
+                </button>
+                <div class="p-5 space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                      <button onclick="Roamd.toggleFood('${f.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${entry.tried ? 'bg-theme-accent border-transparent text-white' : 'bg-white border-stone-300'}">${entry.tried ? '✓' : ''}</button>
+                      <div>
                         <h4 class="text-base font-semibold text-stone-900">${esc(f.name)}</h4>
-                        ${f.partner ? `<span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-theme-secondary text-xs font-semibold">${t('partnerBadge')}</span>` : ''}
+                        <div class="text-sm font-medium text-theme-accent mt-0.5">${esc(f.dish)}</div>
                       </div>
-                      <div class="text-sm font-medium text-theme-accent mt-0.5">${esc(f.dish)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawF.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700">${t('gmapsPin')}</a>
+                      <label class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer">
+                        ${t('addPhotoTicket')}
+                        <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${f.id}', '${esc(f.name + ' — ' + f.dish)}', 'Food')" />
+                      </label>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawF.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700">${t('gmapsPin')}</a>
-                    <label class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer">
-                      ${t('addPhotoTicket')}
-                      <input type="file" accept="image/*" multiple class="hidden" onchange="Roamd.uploadForPlace(event, '${ep.id}', '${f.id}', '${esc(f.name + ' — ' + f.dish)}', 'Food')" />
-                    </label>
-                  </div>
+                  <p class="text-sm text-stone-600 ps-9">${esc(f.note)}</p>
+                  ${attached.length ? `<div class="ps-9 flex gap-1.5">${attached.slice(0, 4).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-11 h-11 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}</div>` : ''}
+                  <div class="ps-9"><input type="text" value="${esc(entry.note || '')}" onchange="Roamd.saveFoodNote('${f.id}', this.value)" placeholder="${state.lang === 'ar' ? 'اكتب رأي العيلة في الأكلة دي...' : "Write your family's review of this meal..."}" class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-theme-accent" /></div>
                 </div>
-                <p class="text-sm text-stone-600 ps-9">${esc(f.note)}</p>
-                ${attached.length ? `<div class="ps-9 flex gap-1.5">${attached.slice(0, 4).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-11 h-11 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}</div>` : ''}
-                <div class="ps-9"><input type="text" value="${esc(entry.note || '')}" onchange="Roamd.saveFoodNote('${f.id}', this.value)" placeholder="${state.lang === 'ar' ? 'اكتب رأي العيلة في الأكلة دي...' : "Write your family's review of this meal..."}" class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-theme-accent" /></div>
               </div>`;
           }).join('')}
         </div>
@@ -1858,8 +1877,37 @@
   }
   function scheduleMovieTick() { clearTimeout(movieTimer); if (!moviePlaying) return; movieTimer = setTimeout(() => { movieIdx = (movieIdx + 1) % movieSlides.length; renderMovieSlide(); scheduleMovieTick(); }, movieSpeedMs); }
 
-  // ---------- Interactive Map ----------
+  // ---------- Interactive Maps (100% Keyless) ----------
   let activeMap = null;
+  let activeTripMap = null;
+  function initTripMap() {
+    const el = document.getElementById('roamdTripMap');
+    if (!el || !window.L) return;
+    if (activeTripMap) { try { activeTripMap.remove(); } catch {} activeTripMap = null; }
+    const ep = getEpisode(state.selectedEpisodeId);
+    const meta = (window.ROAMD_MAP_META || {})[ep.id];
+    const coords = meta?.coords || [30.0444, 31.2357];
+    const lbl = epLabel(ep);
+    const pinColor = CITY_ACCENTS[ep.id]?.accent || '#B8502D';
+    const map = L.map(el, { scrollWheelZoom: false }).setView(coords, 11);
+    const street = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 }).addTo(map);
+    const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 18 });
+    L.control.layers({ [state.lang === 'ar' ? 'خريطة' : 'Map']: street, [state.lang === 'ar' ? 'قمر صناعي' : 'Satellite']: satellite }).addTo(map);
+    const icon = L.divIcon({
+      className: 'roamd-pin',
+      html: `<div style="width:32px;height:32px;border-radius:999px;background:${pinColor};color:#fff;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:DM Sans,sans-serif;">${ep.episode}</div>`,
+      iconSize: [32, 32], iconAnchor: [16, 16],
+    });
+    const openUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ep.governorate}, Egypt`)}`;
+    L.marker(coords, { icon }).addTo(map).bindPopup(`
+      <div style="font-family:DM Sans,sans-serif;min-width:170px;">
+        <div style="font-size:11px;font-weight:600;color:${pinColor};">${esc(lbl.month)}</div>
+        <div style="font-size:15px;font-weight:700;color:#1B1917;margin:2px 0;">${esc(lbl.gov)}</div>
+        <a href="${openUrl}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;background:#1B1917;color:#fff;font-size:12px;font-weight:600;text-decoration:none;">${t('gmapsOpen')}</a>
+      </div>
+    `).openPopup();
+    activeTripMap = map;
+  }
   function initYearMap() {
     const el = document.getElementById('roamdYearMap');
     if (!el || !window.L) return;
@@ -1924,6 +1972,7 @@
       ${renderMobileBottomNav()}
     `;
     if (state.view === 'year' && state.country === 'egypt' && state.showMap) initYearMap();
+    if (state.view === 'trip') initTripMap();
   }
 
   // ---------- Public Actions ----------
@@ -2064,10 +2113,9 @@
     openGalleryLightbox(epId, idx) {
       const ep = getEpisode(epId);
       const lbl = epLabel(ep);
-      const photo = getEpisodePhoto(ep);
       const epPhotos = getEpisodePhotos(ep.id);
       this._galleryItems = [
-        ...(EPISODE_EXTRAS[ep.id]?.gallery || [photo]).map((src, i) => ({ src, caption: `${lbl.gov} · ${i + 1}` })),
+        ...getGalleryUrls(ep).map((src, i) => ({ src, caption: `${lbl.gov} · ${num(i + 1)}` })),
         ...epPhotos.map((ph) => ({ src: ph.dataUrl, caption: ph.caption || lbl.gov })),
       ];
       this._galleryIdx = Math.max(0, Math.min(idx || 0, this._galleryItems.length - 1));
