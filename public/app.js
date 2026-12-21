@@ -79,7 +79,7 @@
   };
 
   const EPISODE_EXTRAS = {
-    'ep-01-luxor-aswan': { show: { id: 'lx-s1', name: 'Karnak Sound & Light Show + Sunrise Balloon', cat: 'Live Show', tip: 'Dramatic night illumination walking through the ancient temple columns.' }, gallery: ['/images/ep01-luxor.jpg', '/images/ep12-nubia.jpg'] },
+    'ep-01-luxor-aswan': { show: { id: 'lx-s1', name: 'Karnak Sound & Light Show + Sunrise Balloon', cat: 'Live Show', tip: 'Dramatic night illumination walking through the ancient temple columns.' }, gallery: ['/images/ep01-luxor.jpg', '/images/ep01-luxor-karnak.jpg', '/images/ep01-luxor-balloons.jpg', '/images/ep01-aswan-philae.jpg', '/images/ep12-nubia.jpg'] },
     'ep-02-siwa': { show: { id: 'sw-s1', name: 'Siwan Amazigh Flute & Campfire Music Night', cat: 'Live Show', tip: 'Acoustic traditional desert music under the stars at Fatnas Island.' }, gallery: ['/images/ep02-siwa.jpg'] },
     'ep-03-historic-cairo': { show: { id: 'cr-s1', name: 'Al-Tannoura Sufi Whirling Show (Wekalet El Ghouri)', cat: 'Live Show', tip: 'Mesmerizing traditional Egyptian Sufi dance & live percussion in a 1504 courtyard.' }, gallery: ['/images/ep03-cairo.jpg'] },
     'ep-04-fayoum': { show: { id: 'fy-s1', name: 'Tunis Village Pottery Festival & Sunset Dune Ride', cat: 'Live Show', tip: 'Live artisan demonstrations, folk music, and sandboarding at Magic Lake.' }, gallery: ['/images/ep04-fayoum.jpg'] },
@@ -90,7 +90,7 @@
     'ep-09-marsa-alam': { show: { id: 'ma-s1', name: 'Port Ghalib Marina Nubian & Ababda Night', cat: 'Live Show', tip: 'Waterfront live folk performances & sunset dolphin-reef excursion.' }, gallery: ['/images/ep09-marsa.jpg'] },
     'ep-10-giza-saqqara': { show: { id: 'gz-s1', name: 'Pyramids Sound & Light + Cairo Opera House', cat: 'Live Show', tip: 'Classic illuminated Sphinx show or evening concert at the Cairo Opera.' }, gallery: ['/images/ep10-giza.jpg'] },
     'ep-11-white-desert': { show: { id: 'wd-s1', name: 'Milky Way Desert Astronomy & Campfire Storytelling', cat: 'Live Show', tip: 'Nature’s greatest live show—zero light pollution under a billion stars.' }, gallery: ['/images/ep11-whitedesert.jpg'] },
-    'ep-12-nubia-abu-simbel': { show: { id: 'nb-s1', name: 'Abu Simbel Sound & Light + Nubian Folk Drumming', cat: 'Live Show', tip: 'Projected history on Ramses II’s facade plus joyful Nubian music on Elephantine.' }, gallery: ['/images/ep12-nubia.jpg'] }
+    'ep-12-nubia-abu-simbel': { show: { id: 'nb-s1', name: 'Abu Simbel Sound & Light + Nubian Folk Drumming', cat: 'Live Show', tip: 'Projected history on Ramses II’s facade plus joyful Nubian music on Elephantine.' }, gallery: ['/images/ep12-nubia.jpg', '/images/ep12-abu-simbel.jpg', '/images/ep01-aswan-philae.jpg'] }
   };
 
   // Firebase Auth
@@ -2489,8 +2489,8 @@
       if (!m || !item) return;
       m.innerHTML = `
         <div id="roamdLightboxCard" class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl select-none" style="touch-action: pan-y;">
-          <div class="relative bg-black flex items-center justify-center min-h-[45vh] max-h-[76vh]">
-            <img src="${item.src}" draggable="false" class="max-h-[76vh] w-auto object-contain pointer-events-none" />
+          <div class="relative bg-black w-full aspect-[16/10] max-h-[72vh] overflow-hidden">
+            <img src="${item.src}" draggable="false" class="w-full h-full object-cover object-center pointer-events-none" />
             <button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/65 text-white cursor-pointer">✕</button>
             ${
               this._galleryItems.length > 1
