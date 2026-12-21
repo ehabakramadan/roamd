@@ -16,6 +16,45 @@
   const OFFICIAL = window.ROAMD_OFFICIAL_RATES || { sources: [], carRentalDailyEgp: { economy: 1250, suv: 2800, van: 4800 }, byEpisode: {} };
   const LOCAL_FINDS = window.ROAMD_LOCAL_FINDS || {};
   const MEDIA = window.ROAMD_MEDIA_CATALOG || { galleries: {}, places: {}, food: {} };
+
+  // Official Online Booking / Reservation Links for Attractions, Shows & Restaurants
+  const BOOKING_LINKS = {
+    // Attractions & Museums
+    'gz-1': { url: 'https://tickets.gem.eg', en: 'Book GEM Ticket ↗', ar: 'احجز تذكرة المتحف ↗' },
+    'gz-2': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'gz-3': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'gz-4': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'lx-1': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'lx-2': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'lx-3': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'lx-5': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'nb-1': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'nb-4': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'cr-1': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'cr-2': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'cr-3': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'cr-5': { url: 'https://nmec.gov.eg', en: 'Book NMEC Ticket ↗', ar: 'احجز تذكرة الحضارة ↗' },
+    'ax-1': { url: 'https://www.bibalex.org', en: 'Official Website ↗', ar: 'الموقع الرسمي ↗' },
+    'ax-2': { url: 'https://egymonuments.com', en: 'Official E-Ticket ↗', ar: 'احجز تذكرة أونلاين ↗' },
+    'rs-5': { url: 'https://hurghadaaquarium.com', en: 'Book Tickets ↗', ar: 'احجز تذكرتك ↗' },
+    // Live Shows & Concerts
+    'lx-s1': { url: 'https://www.soundandlight.com.eg', en: 'Book Show ↗', ar: 'احجز العرض ↗' },
+    'gz-s1': { url: 'https://www.soundandlight.com.eg', en: 'Book Show ↗', ar: 'احجز العرض ↗' },
+    'nb-s1': { url: 'https://www.soundandlight.com.eg', en: 'Book Show ↗', ar: 'احجز العرض ↗' },
+    'ax-s1': { url: 'https://www.cairoopera.org', en: 'Book Opera ↗', ar: 'احجز الأوبرا ↗' },
+    'nc-s1': { url: 'https://tazkarti.com', en: 'Tazkarti Tickets ↗', ar: 'تذاكر تذكرتي ↗' },
+    // Reservation-Recommended Restaurants
+    'gz-f1': { url: 'https://www.pier88group.com/khufus', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'nc-f1': { url: 'https://www.sachirestaurant.com', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'nc-f3': { url: 'https://www.pier88group.com', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'lx-f1': { url: 'https://www.sofra.com.eg', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'lx-f2': { url: 'https://all.accor.com', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'nb-f2': { url: 'https://all.accor.com', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'cr-f2': { url: 'https://www.abouelsid.com', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'sw-f2': { url: 'https://www.adrereamellal.com', en: 'Reserve ↗', ar: 'احجز ↗' },
+    'fy-f2': { url: 'https://www.lazibinn.com', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+    'rs-f3': { url: 'https://casacook.com/casa-cook-el-gouna', en: 'Reserve Table ↗', ar: 'احجز طاولة ↗' },
+  };
   const FX = window.ROAMD_FX || {
     EGP: { symbol: 'EGP', rate: 1 },
     USD: { symbol: '$', rate: 1 / 50.5 },
@@ -205,7 +244,7 @@
   // Copy Dictionary (EN + natural Egyptian Arabic)
   const COPY = {
     en: {
-      navExplore: 'Explore', navPlan: 'Planner', navVault: 'Vault', navStory: 'Story',
+      navExplore: 'Explore', navPlan: 'Planner', navVault: 'Memories', navStory: 'Story',
       signIn: 'Sign in', founder: 'Founder',
       ctaExplore: 'Plan Your Year', ctaStory: 'Preview Year Story',
       tailorTitle: 'Shape your year', tailorSub: 'Choose your budget, companions, work style, and global rate checks.',
@@ -227,16 +266,16 @@
       addFindPlaceholder: 'Add your own experience or souvenir...',
       addTryBtn: '+ Add Experience', addSouvenirBtn: '+ Add Souvenir',
       addPhotoTicket: '+ Photo / Ticket',
-      vaultTitle: 'Memory Vault', vaultSub: 'Every photo and ticket you save—instantly searchable by city, attraction, or dish.',
+      vaultTitle: 'Memories', vaultSub: 'Every photo and ticket you save—instantly searchable by city, attraction, or dish.',
       storyTitle: 'Twelve Chapters of 2027', storySub: 'Relive your year as a quiet, widescreen travel anthology.',
       playStory: 'Play Full Year Story',
       backToEgypt: 'Open Full 12-Month Egypt Pilot →',
       foundingBanner: 'Founding Member Offer · Register in January 2027 for 1 Full Year of ROAMD Pro Free',
       addPastTrip: '+ Add Past Trip',
       pastTripTitle: 'Archive a Past Trip',
-      pastTripSub: 'Upload photos or tickets from earlier trips—we automatically read each photo’s date to organize it in your vault.',
+      pastTripSub: 'Upload photos or tickets from earlier trips—we automatically read each photo’s date to organize it in your memories.',
       savePastTrip: 'Save Past Trip',
-      vaultEmptyTitle: 'Your vault is ready',
+      vaultEmptyTitle: 'Your memories start here',
       vaultEmptySub: 'Attach photos or tickets on any attraction or restaurant, or archive a past trip above.',
       vaultSearchPh: 'Search by city, dish, attraction, or ticket...',
       allChapters: 'All Chapters & Past Trips',
@@ -318,7 +357,7 @@
       addFindPlaceholder: 'أضف تجربة أو هدية تذكارية بنفسك...',
       addTryBtn: '+ أضف تجربة', addSouvenirBtn: '+ أضف تذكار',
       addPhotoTicket: '+ صورة / تذكرة',
-      vaultTitle: 'خزنة الذكريات', vaultSub: 'كل صورك وتذاكرك متصنفة بالمدينة والمكان والأكلة — تلاقي أي ذكرى في ثواني.',
+      vaultTitle: 'الذكريات', vaultSub: 'كل صورك وتذاكرك متصنفة بالمدينة والمكان والأكلة — تلاقي أي ذكرى في ثواني.',
       storyTitle: '١٢ فصل من حكاية ٢٠٢٧', storySub: 'اتفرج على رحلات سنتك كلها كفيلم تسجيلي هادي وممتع.',
       playStory: 'شغّل حكاية السنة',
       backToEgypt: 'افتح خطة الـ ١٢ شهر الكاملة لمصر ←',
@@ -327,7 +366,7 @@
       pastTripTitle: 'أضف رحلة سابقة للأرشيف',
       pastTripSub: 'ارفع صور أو تذاكر أي رحلة قديمة — هنقرا تاريخ كل صورة تلقائي ونرتبها في خزنتك.',
       savePastTrip: 'حفظ الرحلة السابقة',
-      vaultEmptyTitle: 'خزنتك جاهزة لذكرياتك',
+      vaultEmptyTitle: 'ذكرياتك تبدأ من هنا',
       vaultEmptySub: 'ارفع صور أو تذاكر من أي معلم أو مطعم، أو أضف رحلة سابقة من الزرار فوق.',
       vaultSearchPh: 'ابحث بالمدينة، الأكلة، المكان، أو التذكرة...',
       allChapters: 'كل الشهور والرحلات السابقة',
@@ -1542,7 +1581,8 @@
                       ${attached.slice(0, 3).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-9 h-9 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}
                       ${attached.length ? `<span class="text-xs text-stone-500 font-medium">${num(attached.length)} ${state.lang === 'ar' ? 'محفوظ' : 'saved'}</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${BOOKING_LINKS[p.id] ? `<a href="${BOOKING_LINKS[p.id].url}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-theme-accent hover:opacity-90 text-white text-xs font-semibold transition-opacity">${state.lang === 'ar' ? BOOKING_LINKS[p.id].ar : BOOKING_LINKS[p.id].en}</a>` : ''}
                       <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawP.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700 transition-colors">${t('gmapsPin')}</a>
                       <label class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer transition-colors">
                         ${t('addPhotoTicket')}
@@ -1590,7 +1630,8 @@
                         <div class="text-sm font-medium text-theme-accent mt-0.5">${esc(f.dish)}</div>
                       </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      ${BOOKING_LINKS[f.id] ? `<a href="${BOOKING_LINKS[f.id].url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full bg-theme-accent hover:opacity-90 text-white text-xs font-semibold">${state.lang === 'ar' ? BOOKING_LINKS[f.id].ar : BOOKING_LINKS[f.id].en}</a>` : ''}
                       <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${rawF.name}, ${ep.governorate}, Egypt`)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full border border-stone-200 bg-white hover:border-stone-900 text-xs font-semibold text-stone-700">${t('gmapsPin')}</a>
                       <label class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold text-stone-700 cursor-pointer">
                         ${t('addPhotoTicket')}
