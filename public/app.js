@@ -2123,8 +2123,69 @@
       ${renderMobileBottomNav()}
     `;
     if (state.view === 'year' && state.country === 'egypt' && state.showMap) initYearMap();
-    if (state.view === 'trip') initTripMap();
+    if (state.view === 'trip') {
+      initTripMap();
+      enableDragScroll(document.getElementById('roamdGalleryTrack'));
+    }
   }
+
+  // ---------- Touch & Mouse Swipe Gestures (Galleries, Lightbox, Story Player) ----------
+  function bindSwipeSurface(el, onNext, onPrev) {
+    if (!el || el.dataset.swipeBound) return;
+    el.dataset.swipeBound = '1';
+    let startX = 0, startY = 0, dragging = false;
+    const onStart = (x, y) => { startX = x; startY = y; dragging = true; };
+    const onEnd = (x, y) => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = x - startX;
+      const dy = y - startY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        const isRtl = document.documentElement.dir === 'rtl';
+        const forward = isRtl ? dx > 0 : dx < 0;
+        if (forward) onNext(); else onPrev();
+      }
+    };
+    el.addEventListener('touchstart', (e) => { if (e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    el.addEventListener('touchend', (e) => { if (e.changedTouches[0]) onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: true });
+    el.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+    el.addEventListener('mouseup', (e) => onEnd(e.clientX, e.clientY));
+  }
+
+  function enableDragScroll(track) {
+    if (!track || track.dataset.dragBound) return;
+    track.dataset.dragBound = '1';
+    let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+    track.style.cursor = 'grab';
+    track.addEventListener('mousedown', (e) => {
+      isDown = true; moved = false; startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft;
+      track.style.cursor = 'grabbing';
+    });
+    track.addEventListener('mouseleave', () => { isDown = false; track.style.cursor = 'grab'; });
+    track.addEventListener('mouseup', () => { isDown = false; track.style.cursor = 'grab'; });
+    track.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      const x = e.pageX - track.offsetLeft;
+      const walk = x - startX;
+      if (Math.abs(walk) > 6) moved = true;
+      track.scrollLeft = scrollLeft - walk;
+    });
+    track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const lb = document.getElementById('lightboxModal');
+    const mv = document.getElementById('movieModal');
+    if (lb && !lb.classList.contains('hidden')) {
+      if (e.key === 'ArrowRight') window.Roamd?.stepGalleryLightbox(1);
+      else if (e.key === 'ArrowLeft') window.Roamd?.stepGalleryLightbox(-1);
+      else if (e.key === 'Escape') window.Roamd?.closeLightbox();
+    } else if (mv && !mv.classList.contains('hidden')) {
+      if (e.key === 'ArrowRight') window.Roamd?.movieNext();
+      else if (e.key === 'ArrowLeft') window.Roamd?.moviePrev();
+      else if (e.key === 'Escape') window.Roamd?.closeMovie();
+    }
+  });
 
   // ---------- Public Actions ----------
   window.Roamd = {
@@ -2361,9 +2422,9 @@
       const item = this._galleryItems[this._galleryIdx];
       if (!m || !item) return;
       m.innerHTML = `
-        <div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl">
+        <div id="roamdLightboxCard" class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl select-none" style="touch-action: pan-y;">
           <div class="relative bg-black flex items-center justify-center min-h-[45vh] max-h-[76vh]">
-            <img src="${item.src}" class="max-h-[76vh] w-auto object-contain" />
+            <img src="${item.src}" draggable="false" class="max-h-[76vh] w-auto object-contain pointer-events-none" />
             <button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/65 text-white cursor-pointer">✕</button>
             ${
               this._galleryItems.length > 1
@@ -2374,12 +2435,14 @@
           </div>
           <div class="p-4 flex items-center justify-between text-white text-sm">
             <span class="font-semibold">${esc(item.caption)}</span>
-            <span class="text-stone-400 text-xs">${this._galleryIdx + 1} / ${this._galleryItems.length}</span>
+            <span class="text-stone-400 text-xs">${num(this._galleryIdx + 1)} / ${num(this._galleryItems.length)} · ${state.lang === 'ar' ? 'اسحب للتنقل' : 'Swipe to browse'}</span>
           </div>
         </div>
       `;
       m.classList.remove('hidden');
       m.classList.add('flex');
+      const card = document.getElementById('roamdLightboxCard');
+      if (card) bindSwipeSurface(card, () => this.stepGalleryLightbox(1), () => this.stepGalleryLightbox(-1));
     },
     openLightbox(photoId) {
       const p = photos.find((x) => x.id === photoId); const m = document.getElementById('lightboxModal'); if (!p || !m) return;
@@ -2408,7 +2471,12 @@
     async signOut() { try { if (fbAuth) await fbAuth.signOut(); } catch {} state.userEmail = ''; saveState(); this.closeLightbox(); showToast('Signed out'); render(); },
     async changePassword(ev) { ev.preventDefault(); const msg = document.getElementById('pwdMsg'); try { if (!fbAuth?.currentUser) throw new Error('Sign in again to update password.'); await fbAuth.currentUser.updatePassword(ev.target.newPassword.value); ev.target.reset(); if (msg) { msg.textContent = 'Password updated.'; msg.className = 'text-xs font-medium text-teal-700'; } } catch (e) { if (msg) { msg.textContent = e?.message || 'Error'; msg.className = 'text-xs font-medium text-rose-600'; } } },
     async sendResetEmail() { const msg = document.getElementById('pwdMsg'); try { if (!fbAuth || !state.userEmail) throw new Error('No email.'); await fbAuth.sendPasswordResetEmail(state.userEmail); if (msg) { msg.textContent = `Reset link sent to ${state.userEmail}`; msg.className = 'text-xs font-medium text-teal-700'; } } catch (e) { if (msg) { msg.textContent = e?.message || 'Error'; msg.className = 'text-xs font-medium text-rose-600'; } } },
-    openMovie(singleEpId) { movieSlides = buildMovieSlides(singleEpId); movieIdx = 0; moviePlaying = true; const m = document.getElementById('movieModal'); m.classList.remove('hidden'); m.classList.add('flex'); renderMovieSlide(); scheduleMovieTick(); },
+    openMovie(singleEpId) {
+      movieSlides = buildMovieSlides(singleEpId); movieIdx = 0; moviePlaying = true;
+      const m = document.getElementById('movieModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      renderMovieSlide(); scheduleMovieTick();
+      bindSwipeSurface(m, () => this.movieNext(), () => this.moviePrev());
+    },
     closeMovie() { clearTimeout(movieTimer); const m = document.getElementById('movieModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } },
     movieToggle() { moviePlaying = !moviePlaying; renderMovieSlide(); scheduleMovieTick(); },
     movieNext() { movieIdx = (movieIdx + 1) % movieSlides.length; renderMovieSlide(); scheduleMovieTick(); },
