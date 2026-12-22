@@ -2836,6 +2836,8 @@
     const ep = getEpisode(state.selectedEpisodeId);
     const lbl = epLabel(ep);
     const campaignId = mode === 'founder' ? (state.studioCampaign || 'destination') : 'destination';
+    const slogan = isAr ? 'لف العالم في أجمل مواسمه.' : 'Roam the world, in season.';
+    const ctaBadge = isAr ? 'ابدأ التخطيط · roamd.web.app' : 'Start planning · roamd.web.app';
     const cal = window.ROAMD_MARKETING_2027;
     const calPost = mode === 'founder' && cal && state.studioCalendarPostId
       ? cal.ALL_POSTS.find((p) => p.id === state.studioCalendarPostId)
@@ -2858,8 +2860,6 @@
       };
     }
     const plat = STUDIO_PLATFORM_TEMPLATES.find((p) => p.id === campaignId);
-    const slogan = isAr ? 'لف العالم في أجمل مواسمه.' : 'Roam the world, in season.';
-    const ctaBadge = isAr ? 'ابدأ التخطيط · roamd.web.app' : 'Start planning · roamd.web.app';
     if (plat) {
       return {
         mode, isFounder, isAr, ep, lbl, campaignId,
