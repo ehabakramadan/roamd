@@ -293,7 +293,7 @@
       signOut: 'Sign out',
       signUp: 'Create Account',
       continueGoogle: 'Continue with Google',
-      continueApple: 'Continue with Apple / iCloud',
+      continuePhone: 'Continue with Phone (SMS)',
       orEmail: 'or with email',
       tfLabel: 'Trip Duration',
       tfYear: 'Full Year (12 Months)',
@@ -388,7 +388,7 @@
       signOut: 'تسجيل خروج',
       signUp: 'إنشاء حساب جديد',
       continueGoogle: 'المتابعة بحساب جوجل',
-      continueApple: 'المتابعة بحساب Apple / iCloud',
+      continuePhone: 'المتابعة برقم الموبايل (SMS)',
       orEmail: 'أو بالبريد الإلكتروني',
       tfLabel: 'مدة الرحلة',
       tfYear: 'السنة كاملة (١٢ شهر)',
@@ -3050,45 +3050,107 @@
                       <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
                       <span>${t('continueGoogle')}</span>
                     </button>
-                    <button type="button" onclick="Roamd.signInWithProvider('apple')" class="w-full py-2.5 px-4 rounded-full bg-black hover:bg-stone-900 text-white text-sm font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors">
-                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-                      <span>${t('continueApple')}</span>
+                    <button type="button" onclick="Roamd.openSignIn('${authTab === 'phone' ? 'signin' : 'phone'}')" class="w-full py-2.5 px-4 rounded-full border border-teal-300 bg-teal-50/70 hover:bg-teal-50 text-teal-900 text-sm font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+                      <span>${t('continuePhone')}</span>
                     </button>
                   </div>
-                  <div class="flex items-center gap-3 text-xs text-stone-400">
-                    <span class="flex-1 h-px bg-stone-200"></span>
-                    <span>${t('orEmail')}</span>
-                    <span class="flex-1 h-px bg-stone-200"></span>
-                  </div>
-                  <div class="grid grid-cols-2 p-1 rounded-full bg-stone-100 text-xs font-semibold">
-                    <button type="button" onclick="Roamd.openSignIn('signin')" class="py-1.5 rounded-full cursor-pointer ${!isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signIn')}</button>
-                    <button type="button" onclick="Roamd.openSignIn('signup')" class="py-1.5 rounded-full cursor-pointer ${isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signUp')}</button>
-                  </div>
-                  <form onsubmit="Roamd.submitSignIn(event, ${isSignUp})" class="space-y-3">
-                    <input name="email" type="email" required placeholder="${t('emailPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
-                    <input name="password" type="password" minlength="6" required placeholder="${t('passwordPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
-                    <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
-                    <button type="submit" class="w-full py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer">${isSignUp ? t('signUp') : t('signIn')}</button>
-                  </form>
+                  ${
+                    authTab === 'phone'
+                      ? `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+                          <form onsubmit="Roamd.sendPhoneCode(event)" class="space-y-2.5">
+                            <label class="block text-xs font-semibold text-stone-600">${state.lang === 'ar' ? 'رقم الموبايل (مع كود الدولة مثل +20)' : 'Mobile Number (with country code, e.g. +20)'}</label>
+                            <div class="flex gap-2">
+                              <input name="phone" type="tel" required placeholder="+20 100 000 0000" dir="ltr" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-sm outline-none focus:border-teal-600" />
+                              <button type="submit" id="sendSmsBtn" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer shrink-0">${state.lang === 'ar' ? 'إرسال الكود' : 'Send Code'}</button>
+                            </div>
+                          </form>
+                          <form id="phoneVerifyForm" onsubmit="Roamd.verifyPhoneCode(event)" class="hidden space-y-2.5 pt-2 border-t border-stone-200">
+                            <label class="block text-xs font-semibold text-stone-600">${state.lang === 'ar' ? 'كود التحقق (٦ أرقام)' : '6-Digit Verification Code'}</label>
+                            <div class="flex gap-2">
+                              <input name="code" type="text" inputmode="numeric" maxlength="6" required placeholder="123456" dir="ltr" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-sm tracking-widest font-bold outline-none focus:border-teal-600" />
+                              <button type="submit" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold cursor-pointer shrink-0">${state.lang === 'ar' ? 'تأكيد' : 'Verify'}</button>
+                            </div>
+                          </form>
+                          <div id="phoneRecaptcha"></div>
+                          <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
+                        </div>`
+                      : `<div class="flex items-center gap-3 text-xs text-stone-400">
+                          <span class="flex-1 h-px bg-stone-200"></span>
+                          <span>${t('orEmail')}</span>
+                          <span class="flex-1 h-px bg-stone-200"></span>
+                        </div>
+                        <div class="grid grid-cols-2 p-1 rounded-full bg-stone-100 text-xs font-semibold">
+                          <button type="button" onclick="Roamd.openSignIn('signin')" class="py-1.5 rounded-full cursor-pointer ${!isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signIn')}</button>
+                          <button type="button" onclick="Roamd.openSignIn('signup')" class="py-1.5 rounded-full cursor-pointer ${isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signUp')}</button>
+                        </div>
+                        <form onsubmit="Roamd.submitSignIn(event, ${isSignUp})" class="space-y-3">
+                          <input name="email" type="email" required placeholder="${t('emailPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                          <input name="password" type="password" minlength="6" required placeholder="${t('passwordPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                          <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
+                          <button type="submit" class="w-full py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer">${isSignUp ? t('signUp') : t('signIn')}</button>
+                        </form>`
+                  }
                 </div>`
           }
         </div>
       `;
       m.classList.remove('hidden'); m.classList.add('flex');
     },
+    _phoneConfirmResult: null,
+    _recaptchaVerifier: null,
+    async sendPhoneCode(ev) {
+      ev.preventDefault();
+      const errEl = document.getElementById('signInErr');
+      const btn = document.getElementById('sendSmsBtn');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      let raw = (ev.target.phone?.value || '').replace(/[\s\-()]/g, '');
+      if (/^01[0125]\d{8}$/.test(raw)) raw = '+2' + raw;
+      if (!raw.startsWith('+')) raw = '+' + raw;
+      try {
+        if (!fbAuth || !window.firebase?.auth) throw new Error('Auth service unavailable.');
+        if (btn) { btn.disabled = true; btn.textContent = state.lang === 'ar' ? 'جاري الإرسال...' : 'Sending...'; }
+        if (this._recaptchaVerifier) { try { this._recaptchaVerifier.clear(); } catch {} this._recaptchaVerifier = null; }
+        this._recaptchaVerifier = new window.firebase.auth.RecaptchaVerifier('phoneRecaptcha', { size: 'invisible' });
+        this._phoneConfirmResult = await fbAuth.signInWithPhoneNumber(raw, this._recaptchaVerifier);
+        document.getElementById('phoneVerifyForm')?.classList.remove('hidden');
+        showToast(state.lang === 'ar' ? 'تم إرسال كود التحقق برسالة SMS' : 'SMS verification code sent');
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = e?.message || 'Could not send SMS code.';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = state.lang === 'ar' ? 'إرسال الكود' : 'Send Code'; }
+      }
+    },
+    async verifyPhoneCode(ev) {
+      ev.preventDefault();
+      const errEl = document.getElementById('signInErr');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      const code = (ev.target.code?.value || '').trim();
+      try {
+        if (!this._phoneConfirmResult) throw new Error(state.lang === 'ar' ? 'أرسل الكود أولاً' : 'Please request an SMS code first.');
+        const res = await this._phoneConfirmResult.confirm(code);
+        const id = res?.user?.phoneNumber || res?.user?.email || 'Phone Traveler';
+        state.userEmail = id;
+        saveState();
+        this.closeLightbox();
+        showToast(state.lang === 'ar' ? 'تم تسجيل الدخول برقم الموبايل' : 'Signed in with phone');
+        render();
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = e?.message || 'Invalid verification code.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    },
     async signInWithProvider(providerName) {
       const errEl = document.getElementById('signInErr');
       if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
       try {
         if (!fbAuth || !window.firebase?.auth) throw new Error('Auth service unavailable.');
-        let provider;
-        if (providerName === 'apple') {
-          provider = new window.firebase.auth.OAuthProvider('apple.com');
-          provider.addScope('email');
-          provider.addScope('name');
-        } else {
-          provider = new window.firebase.auth.GoogleAuthProvider();
-        }
+        const provider = new window.firebase.auth.GoogleAuthProvider();
         const res = await fbAuth.signInWithPopup(provider);
         const email = res?.user?.email || res?.user?.displayName || providerName;
         state.userEmail = email;
@@ -3099,11 +3161,10 @@
       } catch (e) {
         if (errEl) {
           const code = e?.code || '';
-          const pLabel = providerName === 'apple' ? (state.lang === 'ar' ? 'Apple / iCloud' : 'Apple / iCloud') : (state.lang === 'ar' ? 'جوجل' : 'Google');
           if (code === 'auth/operation-not-allowed') {
             errEl.textContent = state.lang === 'ar'
-              ? `يرجى تفعيل ${pLabel} من إعدادات Firebase Authentication.`
-              : `Enable ${pLabel} sign-in in Firebase Console → Authentication.`;
+              ? 'يرجى تفعيل جوجل من إعدادات Firebase Authentication.'
+              : 'Enable Google sign-in in Firebase Console → Authentication.';
           } else if (code === 'auth/unauthorized-domain') {
             errEl.textContent = state.lang === 'ar'
               ? 'يرجى إضافة roamd.web.app إلى النطاقات المصرح بها في Firebase Authentication.'
@@ -3248,7 +3309,7 @@
 
   (async function boot() {
     photos = await idbGetAllPhotos();
-    if (fbAuth) fbAuth.onAuthStateChanged((user) => { if (user?.email && state.userEmail !== user.email) { state.userEmail = user.email; saveState(); render(); } });
+    if (fbAuth) fbAuth.onAuthStateChanged((user) => { const uid = user?.email || user?.phoneNumber; if (uid && state.userEmail !== uid) { state.userEmail = uid; saveState(); render(); } });
     render();
   })();
 })();
