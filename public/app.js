@@ -272,10 +272,10 @@
       addTryBtn: '+ Add Experience', addSouvenirBtn: '+ Add Souvenir',
       addPhotoTicket: '+ Photo / Ticket',
       vaultTitle: 'Memories', vaultSub: 'Every photo and ticket you save—instantly searchable by city, attraction, or dish.',
-      storyTitle: 'Twelve Chapters of 2027', storySub: 'Relive your year as a quiet, widescreen travel anthology.',
+      storyTitle: 'Twelve Chapters of 2027', storySub: 'Relive your year through effortless visual storytelling—a quiet, widescreen travel anthology.',
       playStory: 'Play Full Year Story',
       backToEgypt: 'Open Full 12-Month Egypt Pilot →',
-      foundingBanner: 'Founding Member Offer · Register in January 2027 for 1 Full Year of ROAMD Pro Free',
+      foundingBanner: 'Founding Member Offer · Register in January 2027 for 1 Full Year of roamd Pro Free →',
       addPastTrip: '+ Add Past Trip',
       pastTripTitle: 'Archive a Past Trip',
       pastTripSub: 'Upload photos or tickets from earlier trips—we automatically read each photo’s date to organize it in your memories.',
@@ -937,11 +937,11 @@
     const p = state.party || {};
 
     return `
-      <main class="fade-soft">
-        <!-- Founding Member subtle top announcement -->
-        <div class="text-center py-2 px-4 text-xs sm:text-sm font-medium text-white" style="background-color: var(--accent);">
+      <main>
+        <!-- Founding Member clickable top announcement -->
+        <button type="button" onclick="${state.userEmail ? "Roamd.openProfile('overview')" : "Roamd.openSignIn('signup')"}" class="w-full block text-center py-2.5 px-4 text-xs sm:text-sm font-medium text-white hover:opacity-95 transition-opacity cursor-pointer" style="background-color: var(--accent);">
           ${t('foundingBanner')}
-        </div>
+        </button>
 
         <!-- Full-Bleed Architectural Travel Hero + Country Theme Switcher + 12-Month Season Ribbon -->
         <section class="relative min-h-[540px] sm:min-h-[600px] w-full overflow-hidden flex flex-col justify-between">
@@ -985,24 +985,31 @@
             </div>
           </div>
 
-          <!-- Interactive 12-Month Season Filmstrip (Docked along Hero Bottom for Egypt) -->
+          <!-- Authentic 35mm Cinema Filmstrip (12-Month Storytelling Reel) -->
           ${
             state.country === 'egypt'
-              ? `<div class="relative z-10 w-full border-t border-white/15 bg-stone-950/55 backdrop-blur-md">
-                  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-3.5 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-                    ${EPISODES.map((ep) => {
+              ? `<div class="relative z-10 w-full cinema-reel">
+                  <div class="cinema-sprockets"></div>
+                  <div id="roamdFilmstripTrack" class="max-w-6xl mx-auto px-4 sm:px-8 py-2.5 flex items-stretch gap-3 overflow-x-auto no-scrollbar select-none">
+                    ${EPISODES.map((ep, idx) => {
                       const lbl = epLabel(ep);
+                      const frameNo = String(idx + 1).padStart(2, '0');
                       return `
-                        <button onclick="Roamd.openEpisode('${ep.id}')" class="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-start transition-all cursor-pointer">
-                          <img src="${getEpisodePhoto(ep)}" class="w-9 h-9 rounded-xl object-cover shrink-0" />
-                          <div>
-                            <div class="text-[11px] font-semibold text-orange-200 leading-tight">${lbl.monthShort} · ${num(ep.climate.avgC)}</div>
-                            <div class="text-xs font-semibold text-white whitespace-nowrap">${esc(lbl.gov.split('(')[0].trim())}</div>
+                        <button onclick="Roamd.openEpisode('${ep.id}')" class="cinema-frame shrink-0 w-[148px] sm:w-[168px] rounded-lg p-1.5 text-start cursor-pointer group">
+                          <div class="flex items-center justify-between text-[9px] font-mono tracking-widest text-amber-400/90 px-0.5 pb-1">
+                            <span>${num(frameNo)} · ${esc(lbl.monthShort.toUpperCase())}</span>
+                            <span class="text-stone-400">${num(ep.climate.avgC)}</span>
+                          </div>
+                          <div class="relative w-full aspect-[16/10] rounded-[4px] overflow-hidden bg-black">
+                            <img src="${getEpisodePhoto(ep)}" draggable="false" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-1 inset-x-1.5 text-[11px] font-semibold text-white truncate">${esc(lbl.gov.split('(')[0].trim())}</div>
                           </div>
                         </button>
                       `;
                     }).join('')}
                   </div>
+                  <div class="cinema-sprockets"></div>
                 </div>`
               : `<div class="h-6"></div>`
           }
@@ -1097,12 +1104,12 @@
 
     return `
       <div id="planSection" class="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-10 sm:space-y-12">
-        <!-- Why roamd is Different: Not a booking site — Plan, Log Memories & Create Your Movie -->
+        <!-- Why roamd is Different: Plan In Season, Log Real Memories & Visual Travel Storytelling -->
         <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           <div class="bg-white/95 rounded-3xl border border-orange-200/80 p-5 sm:p-6 space-y-2 shadow-xs">
             <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#B8502D]">${isAr ? '٠١ · خطّط بذكاء' : '01 · Plan In Season'}</div>
-            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'رحلاتك في أحلى مواسمها' : 'Beyond TripAdvisor & Expedia'}</h3>
-            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'تخطيط ذكي حسب الجو وأسعار الفنادق والمواصلات وعيلتك وحيواناتك الأليفة وشغلك أونلاين.' : 'Smart seasonal planning tuned to weather, live rates, companions, pets, and remote work—not generic listings.'}</p>
+            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'رحلاتك في أحلى مواسمها' : 'Unlike Ordinary Travel Planners'}</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'تخطيط ذكي حسب الجو وأسعار الفنادق والمواصلات وعيلتك وحيواناتك الأليفة وشغلك أونلاين.' : 'Smart seasonal planning tuned to weather, real value, companions, pets, and remote work—not generic checklists.'}</p>
           </div>
           <div class="bg-white/95 rounded-3xl border border-teal-200/80 p-5 sm:p-6 space-y-2 shadow-xs">
             <div class="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">${isAr ? '٠٢ · وثّق لحظة بلحظة' : '02 · Log Your Real Memories'}</div>
@@ -1110,9 +1117,9 @@
             <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'ارفع صورك من الموبايل أو Apple Photos أو Google Drive واحفظ تذاكرك وملاحظاتك على كل معلم ومطعم زرته.' : 'Pin your photos, videos, tickets, dishes, and notes directly to the exact places you visit—plus archive past trips.'}</p>
           </div>
           <div onclick="Roamd.go('storyboard')" class="bg-white/95 rounded-3xl border border-amber-200/80 p-5 sm:p-6 space-y-2 shadow-xs hover:shadow-md transition-shadow cursor-pointer">
-            <div class="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">${isAr ? '٠٣ · حوّلها لفيلم وحكاية' : '03 · Turn Journeys Into a Movie'}</div>
-            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'حكايتك في فيديو MP4 فوري' : 'Instant Travel Movie Studio'}</h3>
-            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'بضغطة واحدة حوّل رحلاتك كلها أو أي رحلة لفيديو MP4 مجاني بالصوت والموسيقى تتفرج عليه مع العيلة.' : 'One click turns your year—or any single trip—into a downloadable MP4 travel movie with music to relive forever.'}</p>
+            <div class="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">${isAr ? '٠٣ · سرد قصصي سينمائي' : '03 · Travel Storytelling'}</div>
+            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'حكايتك في فيلم MP4 فوري' : 'Turn Journeys Into Cinema'}</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'بضغطة واحدة حوّل رحلاتك كلها أو أي رحلة لسرد قصصي مصور في فيديو MP4 مجاني بالموسيقى تتفرج عليه مع العيلة.' : 'One-click visual storytelling turns your year—or any single trip—into a downloadable MP4 travel movie with music.'}</p>
           </div>
         </section>
 
@@ -2030,11 +2037,27 @@
   function renderBookingsTab(ep, bookings) {
     const isAr = state.lang === 'ar';
     const total = bookings.reduce((s, b) => s + Number(b.costEgp || 0), 0);
+    const defaultSplit = Math.max(1, Number(state.splitCount || (state.party?.friends ? 1 + Number(state.party.friendsCount || 2) : state.party?.couple ? 2 : 1)));
+    const perPerson = Math.round(total / defaultSplit);
     return `
       <div class="space-y-5">
-        <div class="flex items-center justify-between bg-white rounded-2xl border border-stone-200 px-5 py-4">
-          <span class="text-sm font-medium text-stone-600">${isAr ? 'التذاكر والحجوزات المحفوظة' : 'Saved reservations & tickets'}</span>
-          <span class="text-base font-bold text-stone-900">${isAr ? 'الإجمالي:' : 'Total:'} ${fmtMoney(total)}</span>
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200 px-5 py-4">
+          <div class="space-y-0.5">
+            <span class="text-sm font-semibold text-stone-900">${isAr ? 'التذاكر والحجوزات ومقسّم المصاريف' : 'Saved Reservations & Smart Group Splitter'}</span>
+            <div class="text-xs text-stone-500">${isAr ? `الإجمالي: ${fmtMoney(total)}` : `Total: ${fmtMoney(total)}`}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 text-xs font-semibold text-stone-700">
+              <span>${isAr ? 'تقسيم على:' : 'Split:'}</span>
+              <button type="button" onclick="Roamd.setSplitCount(${Math.max(1, defaultSplit - 1)})" class="w-5 h-5 rounded-full bg-white text-stone-900 cursor-pointer">−</button>
+              <span class="px-1 font-bold text-stone-950">${num(defaultSplit)}</span>
+              <button type="button" onclick="Roamd.setSplitCount(${Math.min(20, defaultSplit + 1)})" class="w-5 h-5 rounded-full bg-white text-stone-900 cursor-pointer">+</button>
+            </div>
+            <div class="text-end">
+              <div class="text-[11px] font-medium text-stone-400">${isAr ? 'للفرد' : 'Per person'}</div>
+              <div class="text-base font-bold text-theme-accent">${fmtMoney(perPerson)}</div>
+            </div>
+          </div>
         </div>
         ${bookings.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${bookings.map((b) => `<div class="bg-white rounded-2xl border border-stone-200 p-5 flex flex-col justify-between gap-3"><div class="flex items-start justify-between gap-3"><div class="space-y-1"><div class="text-xs font-semibold uppercase text-theme-secondary">${esc(b.type)} ${b.date ? '· ' + num(esc(b.date)) : ''}</div><h4 class="text-base font-semibold text-stone-900">${esc(b.title)}</h4><div class="text-sm text-stone-600">${b.ref ? `Ref: ${esc(b.ref)} · ` : ''}${b.costEgp ? fmtMoney(b.costEgp) : ''}</div></div><button onclick="Roamd.deleteBooking('${ep.id}', '${b.id}')" class="text-stone-400 hover:text-rose-600 text-xs font-semibold cursor-pointer">${isAr ? 'حذف' : 'Remove'}</button></div>${b.fileId || b.cloudUrl ? `<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">${b.fileId ? `<button type="button" onclick="Roamd.openTicketFile('${b.fileId}')" class="px-3.5 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-semibold cursor-pointer">📎 ${esc(b.fileName || (isAr ? 'فتح التذكرة' : 'Open Ticket File'))}</button>` : ''}${b.cloudUrl ? `<a href="${esc(b.cloudUrl)}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-semibold">☁️ ${isAr ? 'فتح من السحابة ↗' : 'Open Cloud Ticket ↗'}</a>` : ''}</div>` : ''}</div>`).join('')}</div>` : `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">${isAr ? 'لا توجد حجوزات أو تذاكر محفوظة لهذه الرحلة بعد.' : 'No bookings or tickets saved for this chapter yet.'}</div>`}
         <form onsubmit="Roamd.addBooking(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 space-y-4">
@@ -2085,11 +2108,46 @@
 
   function renderMemoriesTab(ep, epPhotos) {
     const isAr = state.lang === 'ar';
+    const lbl = epLabel(ep);
+    const cityShort = lbl.gov.split('(')[0].trim();
+    const prompts = isAr
+      ? [
+          `أجمل لحظة وقت الغروب في ${cityShort} كانت...`,
+          `أكلة محلية أبهرتنا هناك كانت...`,
+          `موقف أو حوار مع أهل البلد مش هننساه...`,
+          `نصيحة ذهبية لو رجعنا ${cityShort} تاني...`,
+        ]
+      : [
+          `Our favorite golden-hour moment in ${cityShort} was...`,
+          `The local dish that surprised us most was...`,
+          `A local conversation or moment we'll never forget...`,
+          `One golden tip if we return to ${cityShort}...`,
+        ];
     return `
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 space-y-3">
-          <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'مذكرات الرحلة' : 'Chapter Journal'}</h3>
-          <textarea rows="6" onchange="Roamd.saveEpisodeNote('${ep.id}', this.value)" placeholder="${isAr ? 'اكتب ذكرياتك وملاحظاتك عن الرحلة دي...' : 'Write your story, highlights, or reflections for this chapter...'}" class="w-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed outline-none focus:bg-white focus:border-theme-accent">${esc(state.episodeNotes[ep.id] || '')}</textarea>
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'سرد حكاية الرحلة' : 'Chapter Storytelling'}</h3>
+            <button type="button" onclick="Roamd.draftChapterStory('${ep.id}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold cursor-pointer transition-colors">
+              ✨ ${isAr ? 'اكتب مسودة القصة' : 'Auto-Draft Story'}
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${prompts
+              .map(
+                (pr) => `<button type="button" onclick="Roamd.appendStoryPrompt('${ep.id}', '${esc(pr)}')" class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-theme-soft hover:text-theme-accent text-[11px] font-medium text-stone-600 cursor-pointer transition-colors text-start">+ ${esc(pr.slice(0, 34))}…</button>`
+              )
+              .join('')}
+          </div>
+          <textarea id="chapterStoryBox" rows="6" onchange="Roamd.saveEpisodeNote('${ep.id}', this.value)" placeholder="${isAr ? 'اكتب ذكرياتك وحكاية الرحلة دي عشان تظهر في فيلمك...' : 'Write your story, highlights, or reflections for this chapter...'}" class="w-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed outline-none focus:bg-white focus:border-theme-accent">${esc(state.episodeNotes[ep.id] || '')}</textarea>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="Roamd.shareTripLink('${ep.id}')" class="px-3.5 py-1.5 rounded-full border border-stone-200 hover:border-stone-900 text-xs font-semibold text-stone-700 cursor-pointer">
+              🔗 ${isAr ? 'مشاركة رابط الرحلة' : 'Share Trip Link'}
+            </button>
+            <button type="button" onclick="Roamd.openExportModal('${ep.id}')" class="px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold cursor-pointer">
+              🎬 ${t('exportMp4')}
+            </button>
+          </div>
         </div>
         <div class="lg:col-span-7 space-y-5">
           <div class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 space-y-4">
@@ -2449,7 +2507,7 @@
       <footer class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-28 md:pb-10 mt-8 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-500">
         <div class="flex items-center gap-3">
           ${renderLogo(false)}
-          <span>· ${state.lang === 'ar' ? 'لف العالم في أجمل مواسمه.' : 'Roam the world, in season.'}</span>
+          <span>· ${state.lang === 'ar' ? 'لف العالم في أجمل مواسمه · سرد قصصي لرحلاتك.' : 'Roam the world, in season · Visual travel storytelling.'}</span>
         </div>
         <div class="flex items-center gap-5">
           <button onclick="Roamd.go('studio')" class="hover:text-stone-900 font-medium cursor-pointer">${state.lang === 'ar' ? 'استوديو السوشيال والواتساب' : 'Social & WhatsApp Studio'}</button>
@@ -2458,7 +2516,10 @@
       </footer>
       ${renderMobileBottomNav()}
     `;
-    if (state.view === 'year' && state.country === 'egypt' && state.showMap) initYearMap();
+    if (state.view === 'year' && state.country === 'egypt') {
+      if (state.showMap) initYearMap();
+      enableDragScroll(document.getElementById('roamdFilmstripTrack'));
+    }
     if (state.view === 'trip') {
       initTripMap();
       enableDragScroll(document.getElementById('roamdGalleryTrack'));
@@ -2485,7 +2546,7 @@
     ];
 
     return `
-      <main class="max-w-5xl mx-auto px-5 sm:px-8 py-10 space-y-8 fade-soft">
+      <main class="max-w-5xl mx-auto px-5 sm:px-8 py-10 space-y-8">
         <section class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div class="flex items-center gap-5">
             <label class="relative group cursor-pointer shrink-0">
@@ -2867,7 +2928,48 @@
       showToast(state.lang === 'ar' ? 'تم النقل إلى سلة المحذوفات' : 'Moved to Trash');
       render();
     },
-    saveEpisodeNote(epId, val) { state.episodeNotes[epId] = val; saveState(); showToast('Journal saved'); },
+    saveEpisodeNote(epId, val) { state.episodeNotes[epId] = val; saveState(); showToast(state.lang === 'ar' ? 'تم حفظ القصة' : 'Story saved'); },
+    setSplitCount(n) { state.splitCount = Math.max(1, Math.min(20, Number(n || 1))); saveState(); render(); },
+    appendStoryPrompt(epId, promptText) {
+      const cur = (state.episodeNotes[epId] || '').trim();
+      state.episodeNotes[epId] = cur ? `${cur}\n\n${promptText} ` : `${promptText} `;
+      saveState();
+      render();
+      const box = document.getElementById('chapterStoryBox');
+      if (box) { box.focus(); box.selectionStart = box.selectionEnd = box.value.length; }
+    },
+    draftChapterStory(epId) {
+      const ep = getEpisode(epId);
+      const lbl = epLabel(ep);
+      const city = lbl.gov.split('(')[0].trim();
+      const visited = getEpisodePlaces(ep).filter((p) => state.visitedPlaces[p.id]).map((p) => locPlace(ep.id, p).name);
+      const dishes = getEpisodeFood(ep).filter((f) => state.triedFood[f.id]).map((f) => locFood(ep.id, f).dish);
+      const party = getPartySummary();
+      const draft = state.lang === 'ar'
+        ? `في ${lbl.month}، سافرنا إلى ${city} (${party}) في أجواء مثالية (${num(ep.climate.avgC)}). ${visited.length ? `استمتعنا بزيارة ${visited.slice(0, 3).join(' و')}. ` : ''}${dishes.length ? `وكان من أجمل اللحظات تذوق ${dishes.slice(0, 2).join(' و')}. ` : ''}فصل لا يُنسى من حكايتنا في ٢٠٢٧.`
+        : `In ${lbl.month}, we roamed ${city} (${party}) during its finest season (${ep.climate.avgC}). ${visited.length ? `Highlights included ${visited.slice(0, 3).join(', ')}. ` : ''}${dishes.length ? `We couldn't get enough of ${dishes.slice(0, 2).join(' and ')}. ` : ''}A chapter worth reliving for years to come.`;
+      state.episodeNotes[epId] = draft;
+      saveState();
+      showToast(state.lang === 'ar' ? 'تم إنشاء مسودة القصة' : 'Chapter story drafted');
+      render();
+    },
+    async shareTripLink(epId) {
+      const ep = getEpisode(epId);
+      const lbl = epLabel(ep);
+      const d = getTripDates(ep);
+      const url = `${window.location.origin}/?trip=${encodeURIComponent(ep.id)}&from=${encodeURIComponent(d.checkin)}&to=${encodeURIComponent(d.checkout)}`;
+      const title = `roamd · ${lbl.gov} (${lbl.month})`;
+      const text = state.lang === 'ar' ? `شوف خطة رحلتنا لـ ${lbl.gov} على roamd:` : `Check out our seasonal trip plan for ${lbl.gov} on roamd:`;
+      if (navigator.share) {
+        try { await navigator.share({ title, text, url }); return; } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast(state.lang === 'ar' ? 'تم نسخ رابط الرحلة للمشاركة' : 'Shareable trip link copied');
+      } catch {
+        showToast(url);
+      }
+    },
     async uploadPhoto(ev, epId) {
       ev.preventDefault(); const f = ev.target; const files = Array.from(f.file.files || []); if (!files.length) return;
       for (const file of files) { const dataUrl = await compressImageFile(file); const item = { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), episodeId: epId, category: f.category.value, caption: f.caption.value.trim() || file.name.replace(/\.[^.]+$/, ''), date: new Date().toISOString().slice(0, 10), dataUrl }; await idbPutPhoto(item); photos.unshift(item); }
@@ -3284,6 +3386,18 @@
 
   (async function boot() {
     photos = await idbGetAllPhotos();
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const sharedTrip = params.get('trip');
+      if (sharedTrip && EPISODES.some((e) => e.id === sharedTrip)) {
+        state.country = 'egypt';
+        state.selectedEpisodeId = sharedTrip;
+        state.view = 'trip';
+        if (params.get('from')) { state.timeframe = 'custom'; state.customFrom = params.get('from'); }
+        if (params.get('to')) { state.timeframe = 'custom'; state.customTo = params.get('to'); }
+        saveState();
+      }
+    } catch {}
     if (fbAuth) fbAuth.onAuthStateChanged((user) => { const uid = user?.email || user?.phoneNumber; if (uid && state.userEmail !== uid) { state.userEmail = uid; saveState(); render(); } });
     render();
   })();
