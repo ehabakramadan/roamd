@@ -3196,9 +3196,12 @@
                     </div>
 
                     <!-- Month Tabs -->
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                      <button type="button" onclick="Roamd.setStudioCalMonth(0)" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${selMonth === 0 ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">${isAr ? 'كل ٢٠٢٧' : 'All 2027'}</button>
-                      ${cal.MONTHS.map((mo) => `<button type="button" onclick="Roamd.setStudioCalMonth(${mo.m})" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${selMonth === mo.m ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">${esc(isAr ? mo.ar : mo.en.replace(' 2027', ''))}</button>`).join('')}
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        <button type="button" onclick="Roamd.setStudioCalMonth(0)" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${selMonth === 0 ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">${isAr ? 'كل ٢٠٢٧' : 'All 2027'}</button>
+                        ${cal.MONTHS.map((mo) => `<button type="button" onclick="Roamd.setStudioCalMonth(${mo.m})" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${selMonth === mo.m ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">${esc(isAr ? mo.ar : mo.en.replace(' 2027', ''))}</button>`).join('')}
+                      </div>
+                      <span class="text-xs font-semibold text-stone-500 whitespace-nowrap">${isAr ? `عرض ${num(filtered.length)} بوست` : `Showing ${filtered.length} post${filtered.length === 1 ? '' : 's'}`}</span>
                     </div>
 
                     <!-- Clickable Calendar Post Grid -->
@@ -3214,15 +3217,15 @@
                                 <span class="text-[11px] font-bold text-stone-500">${esc(p.dateLabel)}</span>
                                 <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeColor}">${esc(isAr ? p.groupAr : p.groupEn)}</span>
                               </div>
-                              <div class="flex items-center gap-3">
-                                <img src="${esc(p.photo)}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-stone-200" />
+                              <div onclick="Roamd.selectCalendarPost('${p.id}')" class="flex items-center gap-3 cursor-pointer group">
+                                <img src="${esc(p.photo)}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-stone-200 group-hover:scale-105 transition-transform" />
                                 <div class="min-w-0">
-                                  <div class="text-sm font-bold text-stone-900 leading-snug line-clamp-2">${esc(isAr ? p.headlineAr : p.headlineEn)}</div>
+                                  <div class="text-sm font-bold text-stone-900 group-hover:text-theme-accent leading-snug line-clamp-2">${esc(isAr ? p.headlineAr : p.headlineEn)}</div>
                                   <div class="text-[11px] text-stone-500 line-clamp-1 mt-0.5">${esc(isAr ? p.subAr : p.subEn)}</div>
                                 </div>
                               </div>
                               <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-200/70 mt-auto">
-                                <button type="button" onclick="Roamd.selectCalendarPost('${p.id}')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${active ? 'bg-amber-500 text-white' : 'bg-stone-900 text-white hover:bg-stone-700'}">${active ? (isAr ? 'معروض في المعاينة ↑' : 'Loaded in Preview ↑') : (isAr ? 'معاينة ونشر ↑' : 'Preview & Publish ↑')}</button>
+                                <button type="button" onclick="Roamd.selectCalendarPost('${p.id}')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${active ? 'bg-amber-500 text-white' : 'bg-stone-900 text-white hover:bg-stone-700'}">${isAr ? 'معاينة ونشر ↗' : 'Preview & Publish ↗'}</button>
                                 <button type="button" onclick="Roamd.toggleCalendarPosted('${p.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer border ${done ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-stone-600 border-stone-200 hover:border-emerald-500'}">${done ? (isAr ? 'تم النشر ✓' : 'Posted ✓') : (isAr ? 'تحديد كمنشور' : 'Mark Posted')}</button>
                               </div>
                             </div>
@@ -4228,8 +4231,75 @@
       state.studioCalendarPostId = postId;
       saveState();
       render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast(state.lang === 'ar' ? 'تم تحميل البوست في المعاينة المباشرة' : 'Loaded post into live Studio previews');
+      this.openCalendarPreviewModal(postId);
+    },
+    openCalendarPreviewModal(postId) {
+      const m = document.getElementById('lightboxModal');
+      if (!m) return;
+      state.studioCalendarPostId = postId;
+      const d = getStudioPostData();
+      const isAr = d.isAr;
+      const done = !!(state.studioPostedMap && state.studioPostedMap[postId]);
+      m.innerHTML = `
+        <div class="max-w-5xl w-full max-h-[92vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-stone-200 p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-stone-200">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-[0.18em] text-theme-accent">${esc(d.dateLabel || d.kicker)}</div>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 mt-0.5">${esc(d.headline)}</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex p-1 rounded-full bg-stone-100 border border-stone-200 text-[11px] font-semibold">
+                ${[
+                  ['editorial', isAr ? 'غلاف مجلة' : 'Editorial Cover'],
+                  ['cinema', isAr ? 'فيلم ٣٥مم' : '35mm Cinema'],
+                  ['glass', isAr ? 'بطاقة زجاجية' : 'Glass Card'],
+                ]
+                  .map(([k, lblStyle]) => `<button type="button" onclick="Roamd.setStudioLayout('${k}'); Roamd.openCalendarPreviewModal('${postId}')" class="px-2.5 py-1 rounded-full cursor-pointer ${(state.studioLayout || 'editorial') === k ? 'bg-amber-400 text-stone-950 font-bold' : 'text-stone-600'}">${lblStyle}</button>`)
+                  .join('')}
+              </div>
+              <button type="button" onclick="Roamd.toggleCalendarPosted('${postId}'); Roamd.openCalendarPreviewModal('${postId}')" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border ${done ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-stone-700 border-stone-300'}">${done ? (isAr ? 'تم النشر ✓' : 'Posted ✓') : (isAr ? 'تحديد كمنشور' : 'Mark Posted')}</button>
+              <button type="button" onclick="Roamd.closeLightbox()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-base cursor-pointer">✕</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-2xl border border-teal-200 p-4 flex flex-col gap-3 bg-teal-50/20">
+              <div class="flex items-center justify-between"><span class="text-xs font-bold text-stone-900">💬 ${isAr ? 'واتساب (9:16)' : 'WhatsApp (9:16)'}</span></div>
+              <div class="max-w-[190px] mx-auto w-full">${renderStudioPreviewCard(d, 'aspect-[9/16]', '2160×3840')}</div>
+              <textarea id="modalCalWa" rows="4" class="w-full p-2.5 rounded-xl bg-white border border-teal-200 text-[11px] leading-relaxed text-stone-800 outline-none">${esc(d.waMsg)}</textarea>
+              <div class="flex flex-wrap gap-1.5 mt-auto">
+                <button type="button" onclick="Roamd.copyText('modalCalWa')" class="px-2.5 py-1 rounded-full bg-stone-100 text-[11px] font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+                <a href="https://wa.me/?text=${encodeURIComponent(d.waMsg)}" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-theme-secondary text-white text-[11px] font-semibold">${isAr ? 'إرسال ↗' : 'Send ↗'}</a>
+                <button type="button" onclick="Roamd.downloadPromoGraphic('${d.ep.id}', 'vertical')" class="px-2.5 py-1 rounded-full border border-stone-300 text-[11px] font-semibold cursor-pointer">PNG ↓</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-stone-200 p-4 flex flex-col gap-3 bg-stone-50/40">
+              <div class="flex items-center justify-between"><span class="text-xs font-bold text-stone-900">📸 ${isAr ? 'إنستغرام (1:1)' : 'Instagram (1:1)'}</span></div>
+              ${renderStudioPreviewCard(d, 'aspect-square', '2160×2160')}
+              <textarea id="modalCalIg" rows="4" class="w-full p-2.5 rounded-xl bg-white border border-stone-200 text-[11px] leading-relaxed text-stone-800 outline-none">${esc(d.igPost)}</textarea>
+              <div class="flex flex-wrap gap-1.5 mt-auto">
+                <button type="button" onclick="Roamd.copyText('modalCalIg')" class="px-2.5 py-1 rounded-full bg-stone-100 text-[11px] font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+                <button type="button" onclick="Roamd.publishStudioPost('instagram', 'modalCalIg', 'square')" class="px-3 py-1 rounded-full bg-gradient-to-r from-pink-600 to-amber-500 text-white text-[11px] font-semibold cursor-pointer">${isAr ? 'نشر / مشاركة ↗' : 'Publish ↗'}</button>
+                <button type="button" onclick="Roamd.downloadPromoGraphic('${d.ep.id}', 'square')" class="px-2.5 py-1 rounded-full border border-stone-300 text-[11px] font-semibold cursor-pointer">PNG ↓</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-stone-200 p-4 flex flex-col gap-3 bg-stone-50/40">
+              <div class="flex items-center justify-between"><span class="text-xs font-bold text-stone-900">📘 ${isAr ? 'فيسبوك (1.91:1)' : 'Facebook (1.91:1)'}</span></div>
+              ${renderStudioPreviewCard(d, 'aspect-[191/100]', '2400×1260')}
+              <textarea id="modalCalFb" rows="6" class="w-full p-2.5 rounded-xl bg-white border border-stone-200 text-[11px] leading-relaxed text-stone-800 outline-none">${esc(d.fbPost)}</textarea>
+              <div class="flex flex-wrap gap-1.5 mt-auto">
+                <button type="button" onclick="Roamd.copyText('modalCalFb')" class="px-2.5 py-1 rounded-full bg-stone-100 text-[11px] font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+                <button type="button" onclick="Roamd.publishStudioPost('facebook', 'modalCalFb', 'landscape')" class="px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-semibold cursor-pointer">${isAr ? 'نشر ↗' : 'Publish ↗'}</button>
+                <button type="button" onclick="Roamd.downloadPromoGraphic('${d.ep.id}', 'landscape')" class="px-2.5 py-1 rounded-full border border-stone-300 text-[11px] font-semibold cursor-pointer">PNG ↓</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     },
     setStudioCalMonth(m) { state.studioCalMonth = m; saveState(); render(); },
     setStudioCalPillar(p) { state.studioCalPillar = p; saveState(); render(); },

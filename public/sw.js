@@ -1,16 +1,17 @@
-const CACHE_NAME = 'roamd-offline-v1';
+const CACHE_NAME = 'roamd-offline-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/app.js',
-  '/data.js',
+  '/egypt2027Data.js',
   '/countryThemes.js',
-  '/mapData.js',
+  '/mapMeta.js',
   '/mediaCatalog.js',
   '/arabicContent.js',
   '/officialRates.js',
   '/localFinds.js',
   '/travelAdvisory.js',
+  '/marketingCalendar.js',
   '/storyExporter.js',
 ];
 
