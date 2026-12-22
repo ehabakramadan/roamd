@@ -857,7 +857,7 @@
             </button>
 
             <select onchange="Roamd.setCurrency(this.value)" aria-label="Currency" class="bg-transparent text-sm font-semibold text-stone-700 hover:text-stone-950 outline-none cursor-pointer">
-              ${['EGP', 'USD', 'EUR', 'GBP'].map((c) => `<option value="${c}" ${state.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+              ${[['EGP', 'ج.م'], ['USD', 'دولار'], ['EUR', 'يورو'], ['GBP', 'إسترليني']].map(([c, cAr]) => `<option value="${c}" ${state.currency === c ? 'selected' : ''}>${state.lang === 'ar' ? cAr : c}</option>`).join('')}
             </select>
 
             <div class="relative" data-profile-box="1">
@@ -1265,7 +1265,7 @@
           <div class="bg-white/95 rounded-3xl border border-teal-200/80 p-5 sm:p-6 space-y-2 shadow-xs">
             <div class="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">${isAr ? '٠٢ · وثّق لحظة بلحظة' : '02 · Log Your Real Memories'}</div>
             <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'صورك وتذاكرك على كل مكان' : 'Your Living Travel Journal'}</h3>
-            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'ارفع صورك من الموبايل أو Apple Photos أو Google Drive واحفظ تذاكرك وملاحظاتك على كل معلم ومطعم زرته.' : 'Pin your photos, videos, tickets, dishes, and notes directly to the exact places you visit—plus archive past trips.'}</p>
+            <p class="text-sm text-stone-600 leading-relaxed">${isAr ? 'ثبّت صورك وفيديوهاتك وتذاكرك وأكلاتك وملاحظاتك مباشرة على الأماكن اللي زرتها — مع أرشيف لرحلاتك السابقة.' : 'Pin your photos, videos, tickets, dishes, and notes directly to the exact places you visit—plus archive past trips.'}</p>
           </div>
           <div onclick="Roamd.go('storyboard')" class="bg-white/95 rounded-3xl border border-amber-200/80 p-5 sm:p-6 space-y-2 shadow-xs hover:shadow-md transition-shadow cursor-pointer">
             <div class="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">${isAr ? '٠٣ · سرد قصصي سينمائي' : '03 · Travel Storytelling'}</div>
@@ -2683,19 +2683,39 @@
     const lbl = epLabel(ep);
     const dom = calcDomesticForTier(ep, activeTierKey());
     const userNote = (state.episodeNotes[ep.id] || '').trim();
-    const waMsg = mode === 'founder'
-      ? `🌍 *roamd — ${ep.month}: ${ep.governorate}*\n_${ep.title}_\n\n☀️ ${ep.climate.avgC} · Best in season\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Must-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlan your year in season, log real memories & turn trips into a movie:\n👉 https://roamd.web.app`
-      : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${ep.attractions[0]?.name}\n🍽️ ${ep.food[0]?.dish} — ${ep.food[0]?.name}\n\nPlanned & shared on roamd → https://roamd.web.app/?trip=${ep.id}`;
-    const igPost = mode === 'founder'
-      ? `Stop traveling off-season. ✈️✨\n\nChapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n• ${ep.climate.avgC} peak weather\n• ${ep.remoteWork.score}/10 remote-work Wi-Fi\n• Real Egyptian artisans, local dishes & Golden Hour clock\n\nPlan your year + turn your real photos into an instant MP4 travel movie on roamd.\n\n🎁 Founding Member Offer: Register in Jan 2027 for 1 Year Pro Free → roamd.web.app\n#roamd #RoamInSeason #TravelStorytelling`
-      : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `Exploring ${lbl.gov} in its finest season (${ep.climate.avgC}).`}\n\nHighlights: ${ep.attractions.slice(0, 2).map((a) => a.name).join(' · ')}\nFavorite bite: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\n#roamd #RoamInSeason`;
-    const fbPost = mode === 'founder'
-      ? `Why guess when to visit ${ep.governorate}?\n\n${ep.month} is ${ep.governorate}'s golden window (${ep.climate.avgC}). On roamd, you plan every trip around peak weather, family & pet comfort, real ticket rates, and local makers — then turn your photos & voice notes into a cinematic travel movie.\n\nTry the Egypt, Morocco, Greece & Turkey seasonal planner free:\n👉 https://roamd.web.app`
-      : `Our ${lbl.month} trip to ${lbl.gov} — ${userNote || lbl.sub}\n\nSee our full seasonal route & highlights: https://roamd.web.app/?trip=${ep.id}`;
-    const liPost = `Building roamd — Roam the world, in season.\n\nMost travel platforms stop at generic checklists. We built roamd around three pillars:\n1. Seasonal Intelligence (Egypt, Morocco, Greece & Turkey timed month-by-month)\n2. Real-Life Context (children's ages, elderly parents, pets, remote-work Wi-Fi, visa & embassy routing)\n3. Visual Storytelling (voice-to-text journaling + instant in-browser MP4 travel movies).\n\nExplore the live product at https://roamd.web.app`;
-    const ttScript = mode === 'founder'
-      ? `🎬 15-SEC TIKTOK / REELS HOOK SCRIPT (${ep.governorate})\n\n[0–3s HOOK · On-screen text]: "Everyone visits ${ep.governorate} in the wrong month…"\n[3–7s CLIP]: Show roamd 35mm cinema filmstrip scrolling to ${ep.month} (${ep.climate.avgC}) + Golden Hour clock.\n[7–11s CLIP]: Tap Memories → Voice Journal + Auto-Draft Story.\n[11–15s PAYOFF]: Play exported 9:16 roamd travel movie → Text: "Plan in season. Turn trips into cinema. Free at roamd.web.app"`
-      : `🎬 15-SEC TRIP REEL IDEA (${lbl.gov})\n\n[0–3s]: Sunrise / Golden Hour clip from ${lbl.gov}\n[3–8s]: Quick cuts of ${ep.attractions[0]?.name} & ${ep.food[0]?.dish}\n[8–15s]: Export your 9:16 MP4 reel right here in Studio!`;
+    const topPlace = ep.attractions[0] ? locPlace(ep.id, ep.attractions[0]).name : '';
+    const topFood = ep.food[0] ? locFood(ep.id, ep.food[0]) : null;
+    const waMsg = isAr
+      ? (mode === 'founder'
+          ? `🌍 *رومـد — ${lbl.month}: ${lbl.gov}*\n_${lbl.title}_\n\n☀️ ${num(ep.climate.avgC)} · أجمل موسم للسفر\n✨ لا تفوّت: ${topPlace}\n🍽️ أكلة مميزة: ${topFood?.dish || ''} في ${topFood?.name || ''}\n💰 التكلفة التقديرية (${num(state.nightsPerTrip)} ليالي): ${fmtMoney(dom)}\n\nخطط لسنتك في أجمل مواسمها وحوّل ذكرياتك لفيلم:\n👉 https://roamd.web.app`
+          : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${topPlace}\n🍽️ ${topFood?.dish || ''} — ${topFood?.name || ''}\n\nمخطط ومشارك عبر رومـد ← https://roamd.web.app/?trip=${ep.id}`)
+      : (mode === 'founder'
+          ? `🌍 *roamd — ${ep.month}: ${ep.governorate}*\n_${ep.title}_\n\n☀️ ${ep.climate.avgC} · Best in season\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Must-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlan your year in season, log real memories & turn trips into a movie:\n👉 https://roamd.web.app`
+          : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${ep.attractions[0]?.name}\n🍽️ ${ep.food[0]?.dish} — ${ep.food[0]?.name}\n\nPlanned & shared on roamd → https://roamd.web.app/?trip=${ep.id}`);
+    const igPost = isAr
+      ? (mode === 'founder'
+          ? `بطّل تسافر في التوقيت الغلط! ✈️✨\n\nالفصل ${num(String(ep.episode).padStart(2, '0'))} · ${lbl.gov} (${lbl.month})\n• جو مثالي ${num(ep.climate.avgC)}\n• واي فاي للعمل عن بُعد ${num(ep.remoteWork.score)}/${num(10)}\n• حرفيون محليون، أكلات أصيلة وساعة الضوء الذهبي للتصوير\n\nخطط لسنتك وحوّل صورك الحقيقية لفيلم MP4 فوري على رومـد.\n\n🎁 عرض الأعضاء المؤسسين: سجّل في يناير ٢٠٢٧ واحصل على سنة Pro مجاناً ← roamd.web.app\n#رومد #roamd #سفر_في_موسمه`
+          : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `استكشاف ${lbl.gov} في أجمل مواسمها (${num(ep.climate.avgC)}).`}\n\nأجمل المعالم: ${topPlace}\nأطيب أكلة: ${topFood?.dish || ''} في ${topFood?.name || ''}\n\n#رومد #roamd`)
+      : (mode === 'founder'
+          ? `Stop traveling off-season. ✈️✨\n\nChapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n• ${ep.climate.avgC} peak weather\n• ${ep.remoteWork.score}/10 remote-work Wi-Fi\n• Real Egyptian artisans, local dishes & Golden Hour clock\n\nPlan your year + turn your real photos into an instant MP4 travel movie on roamd.\n\n🎁 Founding Member Offer: Register in Jan 2027 for 1 Year Pro Free → roamd.web.app\n#roamd #RoamInSeason #TravelStorytelling`
+          : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `Exploring ${lbl.gov} in its finest season (${ep.climate.avgC}).`}\n\nHighlights: ${ep.attractions.slice(0, 2).map((a) => a.name).join(' · ')}\nFavorite bite: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\n#roamd #RoamInSeason`);
+    const fbPost = isAr
+      ? (mode === 'founder'
+          ? `ليه تخمّن وقت السفر لـ ${lbl.gov}؟\n\n${lbl.month} هو أجمل وقت لزيارة ${lbl.gov} (${num(ep.climate.avgC)}). على منصة رومـد تخطط رحلتك حسب الجو وراحة العيلة والأطفال والأسعار الحقيقية، وتحوّل صورك ومذكراتك الصوتية لفيلم سفر فوري.\n\nجرّب خطط مصر والمغرب واليونان وتركيا مجاناً:\n👉 https://roamd.web.app`
+          : `رحلتنا في ${lbl.month} إلى ${lbl.gov} — ${userNote || lbl.sub}\n\nشوف خطة رحلتنا الكاملة: https://roamd.web.app/?trip=${ep.id}`)
+      : (mode === 'founder'
+          ? `Why guess when to visit ${ep.governorate}?\n\n${ep.month} is ${ep.governorate}'s golden window (${ep.climate.avgC}). On roamd, you plan every trip around peak weather, family & pet comfort, real ticket rates, and local makers — then turn your photos & voice notes into a cinematic travel movie.\n\nTry the Egypt, Morocco, Greece & Turkey seasonal planner free:\n👉 https://roamd.web.app`
+          : `Our ${lbl.month} trip to ${lbl.gov} — ${userNote || lbl.sub}\n\nSee our full seasonal route & highlights: https://roamd.web.app/?trip=${ep.id}`);
+    const liPost = isAr
+      ? `نطوّر منصة رومـد (roamd) — لف العالم في أجمل مواسمه.\n\nمعظم منصات السفر تكتفي بقوائم عامة، لكننا بنينا رومـد على ٣ ركائز:\n١. التوقيت الموسمي الذكي (مصر، المغرب، اليونان، وتركيا شهراً بشهر)\n٢. تفاصيل الحياة الحقيقية (أعمار الأطفال، كبار السن، الحيوانات الأليفة، العمل عن بُعد، التأشيرات والسفارات)\n٣. السرد القصصي البصري (مذكرات صوتية وتحويل الرحلة لفيلم MP4 فوري).\n\nاستكشف المنصة مجاناً: https://roamd.web.app`
+      : `Building roamd — Roam the world, in season.\n\nMost travel platforms stop at generic checklists. We built roamd around three pillars:\n1. Seasonal Intelligence (Egypt, Morocco, Greece & Turkey timed month-by-month)\n2. Real-Life Context (children's ages, elderly parents, pets, remote-work Wi-Fi, visa & embassy routing)\n3. Visual Storytelling (voice-to-text journaling + instant in-browser MP4 travel movies).\n\nExplore the live product at https://roamd.web.app`;
+    const ttScript = isAr
+      ? (mode === 'founder'
+          ? `🎬 سكربت تيك توك / ريلز ١٥ ثانية (${lbl.gov})\n\n[٠–٣ ثواني · النص على الشاشة]: "الناس كلها بتسافر ${lbl.gov} في الشهر الغلط…"\n[٣–٧ ثواني]: اعرض شريط الفيلم السينمائي ٣٥مم في رومـد على شهر ${lbl.month} (${num(ep.climate.avgC)}) وساعة الضوء الذهبي.\n[٧–١١ ثانية]: اضغط ذكرياتي ← احكِ بصوتك + مسودة القصة.\n[١١–١٥ ثانية]: اعرض فيلم الـ MP4 النهائي ← "خطط في موسمها وحوّل رحلتك لفيلم مجاناً على roamd.web.app"`
+          : `🎬 فكرة ريلز ١٥ ثانية لرحلتك (${lbl.gov})\n\n[٠–٣ ثواني]: لقطة شروق أو غروب في ${lbl.gov}\n[٣–٨ ثواني]: لقطات سريعة من ${topPlace} وأكلة ${topFood?.dish || ''}\n[٨–١٥ ثانية]: صدّر فيديو 9:16 جاهز مباشرة من ستوديو رومـد!`)
+      : (mode === 'founder'
+          ? `🎬 15-SEC TIKTOK / REELS HOOK SCRIPT (${ep.governorate})\n\n[0–3s HOOK · On-screen text]: "Everyone visits ${ep.governorate} in the wrong month…"\n[3–7s CLIP]: Show roamd 35mm cinema filmstrip scrolling to ${ep.month} (${ep.climate.avgC}) + Golden Hour clock.\n[7–11s CLIP]: Tap Memories → Voice Journal + Auto-Draft Story.\n[11–15s PAYOFF]: Play exported 9:16 roamd travel movie → Text: "Plan in season. Turn trips into cinema. Free at roamd.web.app"`
+          : `🎬 15-SEC TRIP REEL IDEA (${lbl.gov})\n\n[0–3s]: Sunrise / Golden Hour clip from ${lbl.gov}\n[3–8s]: Quick cuts of ${ep.attractions[0]?.name} & ${ep.food[0]?.dish}\n[8–15s]: Export your 9:16 MP4 reel right here in Studio!`);
 
     return `
       <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8">
@@ -3740,29 +3760,37 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
+      const isAr = state.lang === 'ar';
       const pad = Math.round(w * 0.065);
-      // Top lowercase roamd wordmark + Earth-horizon arc
+      // Top wordmark + Earth-horizon arc
+      ctx.textAlign = isAr ? 'right' : 'left';
+      const anchorX = isAr ? w - pad : pad;
       ctx.fillStyle = '#FAF7F2';
-      ctx.font = `700 ${Math.round(w * 0.052)}px "DM Sans", sans-serif`;
-      ctx.fillText('roamd', pad, pad + Math.round(w * 0.045));
+      ctx.font = `700 ${Math.round(w * 0.052)}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"DM Sans", sans-serif'}`;
+      ctx.fillText(isAr ? 'رومـد' : 'roamd', anchorX, pad + Math.round(w * 0.045));
       ctx.strokeStyle = '#F59E0B';
       ctx.lineWidth = Math.max(4, Math.round(w * 0.005));
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(pad, pad + Math.round(w * 0.064));
-      ctx.quadraticCurveTo(pad + Math.round(w * 0.08), pad + Math.round(w * 0.052), pad + Math.round(w * 0.16), pad + Math.round(w * 0.064));
+      if (isAr) {
+        ctx.moveTo(w - pad - Math.round(w * 0.16), pad + Math.round(w * 0.064));
+        ctx.quadraticCurveTo(w - pad - Math.round(w * 0.08), pad + Math.round(w * 0.052), w - pad, pad + Math.round(w * 0.064));
+      } else {
+        ctx.moveTo(pad, pad + Math.round(w * 0.064));
+        ctx.quadraticCurveTo(pad + Math.round(w * 0.08), pad + Math.round(w * 0.052), pad + Math.round(w * 0.16), pad + Math.round(w * 0.064));
+      }
       ctx.stroke();
 
       // Bottom editorial promo copy
       ctx.fillStyle = '#FDBA74';
-      ctx.font = `700 ${Math.round(w * 0.024)}px "DM Sans", sans-serif`;
-      ctx.fillText(`${ep.month.toUpperCase()} · ${ep.climate.avgC} · IN SEASON`, pad, h - Math.round(h * 0.22));
+      ctx.font = `600 ${Math.round(w * 0.024)}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"DM Sans", sans-serif'}`;
+      ctx.fillText(isAr ? `${lbl.month} · ${num(ep.climate.avgC)} · في أجمل مواسمها` : `${ep.month.toUpperCase()} · ${ep.climate.avgC} · IN SEASON`, anchorX, h - Math.round(h * 0.22));
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = `600 ${Math.round(w * (sizeKey === 'landscape' ? 0.052 : 0.072))}px "Cormorant Garamond", Georgia, serif`;
-      ctx.fillText(ep.governorate, pad, h - Math.round(h * 0.145));
+      ctx.font = `600 ${Math.round(w * (sizeKey === 'landscape' ? 0.052 : 0.072))}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"Cormorant Garamond", Georgia, serif'}`;
+      ctx.fillText(isAr ? lbl.gov : ep.governorate, anchorX, h - Math.round(h * 0.145));
       ctx.fillStyle = 'rgba(250,247,242,0.9)';
-      ctx.font = `500 ${Math.round(w * 0.024)}px "DM Sans", sans-serif`;
-      ctx.fillText('Roam the world, in season · roamd.web.app', pad, h - Math.round(h * 0.075));
+      ctx.font = `500 ${Math.round(w * 0.024)}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"DM Sans", sans-serif'}`;
+      ctx.fillText(isAr ? 'لف العالم في أجمل مواسمه · roamd.web.app' : 'Roam the world, in season · roamd.web.app', anchorX, h - Math.round(h * 0.075));
 
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
