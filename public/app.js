@@ -622,11 +622,43 @@
   function getEpisodePhotos(epId) { return photos.filter((p) => p.episodeId === epId); }
   function getStatus(epId) { return state.episodeStatus[epId] || 'Planned'; }
   function activeTierKey() { return state.budgetTier === 'all' ? 'mid' : state.budgetTier; }
+  function getSeasonalRateFactor(ep, customCheckin) {
+    const { checkin } = customCheckin ? { checkin: customCheckin } : getTripDates(ep);
+    const d = new Date(checkin + 'T00:00:00Z');
+    if (isNaN(d.getTime())) return { factor: 1, tagEn: 'Est. Market Rate', tagAr: 'سعر سوقي تقديري' };
+    const month = d.getUTCMonth() + 1;
+    const day = d.getUTCDate();
+    const dow = d.getUTCDay(); // 0=Sun..6=Sat
+    const isMidweek = dow >= 0 && dow <= 3;
+
+    if (ep.id === 'ep-01-luxor-aswan' && month === 1 && day >= 16) {
+      return { factor: 0.80, tagEn: 'Est. Rate · −20% Post-Jan 15 Value', tagAr: 'تقديري · وفر ٢٠٪ بعد ١٥ يناير' };
+    }
+    if (ep.id === 'ep-05-south-sinai' && month === 5) {
+      if ((day >= 1 && day <= 4) || (day >= 15 && day <= 22)) {
+        return { factor: 1.25, tagEn: 'Est. Rate · +25% Holiday Peak', tagAr: 'تقديري · ذروة الأعياد +٢٥٪' };
+      }
+      if (day >= 6 && day <= 13) {
+        return { factor: 0.70, tagEn: 'Est. Rate · −30% Mid-May Value', tagAr: 'تقديري · وفر ٣٠٪ وسط مايو' };
+      }
+    }
+    if ((ep.id === 'ep-04-fayoum' || ep.id === 'ep-07-north-coast') && isMidweek) {
+      return { factor: 0.72, tagEn: 'Est. Rate · −28% Mid-Week Value', tagAr: 'تقديري · وفر ٢٨٪ وسط الأسبوع' };
+    }
+    if (ep.id === 'ep-12-nubia-abu-simbel' && month === 12 && day <= 18) {
+      return { factor: 0.65, tagEn: 'Est. Rate · −35% Pre-NYE Value', tagAr: 'تقديري · وفر ٣٥٪ قبل رأس السنة' };
+    }
+    if (state.timeframe === 'custom' && isMidweek) {
+      return { factor: 0.88, tagEn: 'Est. Rate · −12% Weekday Value', tagAr: 'تقديري · وفر ١٢٪ أيام الأسبوع' };
+    }
+    return { factor: 1.0, tagEn: 'Est. Market Rate', tagAr: 'سعر سوقي تقديري' };
+  }
   function calcDomesticForTier(ep, tierKey, customNights) {
     const tier = ep.pricing.tiers[tierKey] || ep.pricing.tiers.mid;
     const { mult } = getPartyMultiplier();
+    const { factor } = getSeasonalRateFactor(ep);
     const n = customNights || state.nightsPerTrip || 3;
-    return Math.round((tier.nightlyEgp * n + tier.transportEgp + tier.dailyFoodActEgp * n) * mult);
+    return Math.round((tier.nightlyEgp * factor * n + tier.transportEgp + tier.dailyFoodActEgp * n) * mult);
   }
   const TIMEFRAME_ROUTES = {
     '1m': [
@@ -1516,6 +1548,8 @@
                   const gHotelsUrl = buildGoogleHotelsUrl(stayQuery, ep);
                   const gMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stayQuery)}`;
                   const { checkin, checkout } = getTripDates(ep);
+                  const seasonal = getSeasonalRateFactor(ep);
+                  const adjNightly = Math.round(rawTier.nightlyEgp * seasonal.factor);
                   const accentStyle = k === 'low' ? 'border-emerald-200/90 bg-emerald-50/35' : k === 'mid' ? 'border-amber-200/90 bg-amber-50/35' : 'border-orange-200/90 bg-orange-50/35';
                   return `
                     <div class="p-5 rounded-2xl border ${accentStyle} flex flex-col justify-between gap-3.5">
@@ -1524,10 +1558,13 @@
                           <span class="text-xs font-bold uppercase tracking-wider text-theme-accent">${tl}</span>
                           <span class="text-lg font-bold text-stone-900">${fmtMoney(tot)}</span>
                         </div>
+                        <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${seasonal.factor < 1 ? 'bg-emerald-100 text-emerald-800' : seasonal.factor > 1 ? 'bg-rose-100 text-rose-800' : 'bg-stone-200/70 text-stone-700'}">
+                          ${state.lang === 'ar' ? seasonal.tagAr : seasonal.tagEn}
+                        </div>
                         <div class="text-base font-semibold text-stone-900 leading-snug">${esc(tier.stay)}</div>
                         <p class="text-xs text-stone-600 leading-relaxed">${esc(desc)}</p>
                         <div class="text-xs font-medium text-stone-700 pt-1">
-                          <div>${fmtMoney(tier.nightlyEgp)} / ${t('perNight')} · ${esc(tier.transport)}</div>
+                          <div>${fmtMoney(adjNightly)} / ${t('perNight')} · ${esc(tier.transport)}</div>
                           <div class="text-stone-500 mt-0.5">${state.lang === 'ar' ? 'جودة الإنترنت:' : 'Wi-Fi:'} ${num(ep.remoteWork.score)}/${num(10)} · ${num(checkin)} → ${num(checkout)}</div>
                         </div>
                       </div>
