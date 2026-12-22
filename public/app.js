@@ -4435,7 +4435,9 @@
     },
     async downloadPromoGraphic(epId, sizeKey) {
       const { canvas, w, h, slug } = await this._renderPromoCanvas(epId, sizeKey);
-      const filename = `roamd-${slug}-${sizeKey}-${w}x${h}.png`;
+      const layoutTag = (state.studioLayout || 'editorial') === 'cinema' ? '35mm-cinema' : (state.studioLayout || 'editorial') === 'glass' ? 'glass-card' : 'editorial-cover';
+      const langTag = state.lang === 'ar' ? '-ar' : '';
+      const filename = `roamd-${slug}-${layoutTag}${langTag}-${sizeKey}-${w}x${h}.png`;
       const blob = await new Promise((res) => canvas.toBlob(res, 'image/png', 1.0));
       if (blob && typeof window.showSaveFilePicker === 'function') {
         try {
