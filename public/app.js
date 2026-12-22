@@ -252,7 +252,7 @@
   // Copy Dictionary (EN + natural Egyptian Arabic)
   const COPY = {
     en: {
-      navExplore: 'Explore', navPlan: 'Planner', navVault: 'Memories', navStory: 'Story',
+      navExplore: 'Explore', navPlan: 'Planner', navVault: 'Memories', navStory: 'Story', navStudio: 'Studio',
       signIn: 'Sign in', founder: 'Founder',
       ctaExplore: 'Plan Your Year', ctaStory: 'Preview Year Story',
       tailorTitle: 'Shape your year', tailorSub: 'Choose your budget, companions, work style, and global rate checks.',
@@ -348,7 +348,7 @@
       stayTierHighDesc: 'Iconic 5★ luxury palace / eco-lodge · VIP comfort & private service',
     },
     ar: {
-      navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي',
+      navExplore: 'استكشف', navPlan: 'خطتي', navVault: 'ذكرياتي', navStory: 'حكايتي', navStudio: 'ستوديو',
       signIn: 'دخول', founder: 'المؤسس',
       ctaExplore: 'خطط لسنتك', ctaStory: 'عرض حكاية السنة',
       tailorTitle: 'ظبّط سنتك على مزاجك', tailorSub: 'اختار الميزانية ومين مسافر معاك وشغلك أونلاين والمقارنة العالمية.',
@@ -829,6 +829,7 @@
       { id: 'trip', label: t('navPlan') },
       { id: 'vault', label: t('navVault') },
       { id: 'storyboard', label: t('navStory') },
+      { id: 'studio', label: t('navStudio') },
     ];
     return `
       <header class="sticky top-0 z-30 backdrop-blur-xl border-b border-stone-200/70" style="background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);">
@@ -887,6 +888,14 @@
                               <span>${state.lang === 'ar' ? 'الفنادق والحجوزات' : 'Hotels & Bookings'}</span>
                               <span class="text-xs text-stone-400">${num(Object.values(state.bookings || {}).reduce((a, b) => a + (b?.length || 0), 0))}</span>
                             </button>
+                            ${
+                              isFounder
+                                ? `<button type="button" onclick="Roamd.go('studio')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 text-sm font-semibold text-amber-950 cursor-pointer">
+                                    <span>📣 ${state.lang === 'ar' ? 'استوديو التسويق (المؤسس)' : 'Founder Promo Studio'}</span>
+                                    <span class="text-[10px] font-bold uppercase text-amber-700">Admin</span>
+                                  </button>`
+                                : ''
+                            }
                             <button type="button" onclick="Roamd.go('vault')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
                               <span>${state.lang === 'ar' ? 'سجل الرحلات والذكريات' : 'History & Memories'}</span>
                               <span class="text-xs text-stone-400">${num(photos.length)}</span>
@@ -935,6 +944,7 @@
       { id: 'trip', label: t('navPlan'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>' },
       { id: 'vault', label: t('navVault'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/>' },
       { id: 'storyboard', label: t('navStory'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>' },
+      { id: 'studio', label: t('navStudio'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>' },
     ];
     return `
       <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-stone-200/80 backdrop-blur-xl px-2 py-2 flex items-center justify-around" style="background-color: color-mix(in srgb, var(--bg-canvas) 95%, transparent); padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
@@ -1008,7 +1018,7 @@
             </div>
           </div>
 
-          <!-- Authentic 35mm Cinema Filmstrip (12-Month Storytelling Reel) -->
+          <!-- Authentic 35mm Cinema Filmstrip (12-Month Storytelling Reel for ALL Countries) -->
           ${
             state.country === 'egypt'
               ? `<div class="relative z-10 w-full cinema-reel">
@@ -1034,7 +1044,28 @@
                   </div>
                   <div class="cinema-sprockets"></div>
                 </div>`
-              : `<div class="h-6"></div>`
+              : `<div class="relative z-10 w-full cinema-reel">
+                  <div class="cinema-sprockets"></div>
+                  <div id="roamdFilmstripTrack" class="max-w-6xl mx-auto px-4 sm:px-8 py-2.5 flex items-stretch gap-3 overflow-x-auto no-scrollbar select-none">
+                    ${(theme.highlights || []).map((h, idx) => {
+                      const frameNo = String(idx + 1).padStart(2, '0');
+                      return `
+                        <button onclick="document.getElementById('planSection')?.scrollIntoView({behavior:'smooth'})" class="cinema-frame shrink-0 w-[148px] sm:w-[168px] rounded-lg p-1.5 text-start cursor-pointer group">
+                          <div class="flex items-center justify-between text-[9px] font-mono tracking-widest text-amber-400/90 px-0.5 pb-1">
+                            <span>${num(frameNo)} · ${esc(isAr ? (h.monthAr || h.month) : h.month.toUpperCase())}</span>
+                            <span class="text-stone-400">${num(h.avgC)}</span>
+                          </div>
+                          <div class="relative w-full aspect-[16/10] rounded-[4px] overflow-hidden bg-black">
+                            <img src="${h.photo}" draggable="false" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-1 inset-x-1.5 text-[11px] font-semibold text-white truncate">${esc(isAr ? (h.cityAr || h.city) : h.city)}</div>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div class="cinema-sprockets"></div>
+                </div>`
           }
         </section>
 
@@ -1084,34 +1115,41 @@
         </div>
 
         <div class="bg-white rounded-3xl border border-stone-200/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div class="text-sm text-stone-600">${isAr ? `مسار مقترح لمدة ${targetDays} يوم (${esc(getPartySummary())})` : `Optimized ${targetDays}-day itinerary (${esc(getPartySummary())})`}</div>
+          <div class="text-sm text-stone-600">${isAr ? `خطة موسمية مقترحة لـ ${num(highlights.length)} محطات (${esc(getPartySummary())})` : `Curated ${highlights.length}-stop seasonal calendar (${esc(getPartySummary())})`}</div>
           <div class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('tfTotalEst')}: ${fmtMoney(totalEst)}</div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           ${timed
             .map(
               (h) => `
             <div class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all">
-              <div class="relative h-56">
-                <img src="${h.photo}" class="w-full h-full object-cover" />
-                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
-                <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-white/92 text-stone-900 text-xs font-semibold">${t('tfDay')} ${h.start}–${h.end} · ${h.nights} ${t('tfNights')}</span>
-                <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-stone-950/60 text-white text-xs font-medium">${esc(h.month)} · ${esc(h.avgC)}</span>
-                <div class="absolute bottom-4 left-5 right-5 text-white">
-                  <h3 class="font-editorial text-3xl font-semibold">${esc(h.city)}</h3>
+                <div class="relative h-56">
+                  <img src="${h.photo}" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-transparent to-transparent"></div>
+                  <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-white/92 text-stone-900 text-xs font-semibold">${esc(isAr ? (h.monthAr || h.month) : h.month)} · ${num(h.nights)} ${t('tfNights')}</span>
+                  <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-stone-950/60 text-white text-xs font-medium">${num(h.avgC)}</span>
+                  <div class="absolute bottom-4 left-5 right-5 text-white">
+                    <h3 class="font-editorial text-2xl sm:text-3xl font-semibold">${esc(isAr ? (h.cityAr || h.city) : h.city)}</h3>
+                  </div>
                 </div>
-              </div>
-              <div class="p-6 flex items-center justify-between gap-4">
-                <div class="space-y-1">
-                  <p class="text-base text-stone-700">${esc(h.bestFor)}</p>
-                  <div class="text-xs text-stone-400 font-medium">Remote Work Wi-Fi: ${esc(h.wifi)}</div>
+                <div class="p-6 space-y-4">
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="space-y-1">
+                      <p class="text-sm text-stone-700 leading-relaxed">${esc(isAr ? (h.bestForAr || h.bestFor) : h.bestFor)}</p>
+                      <div class="text-xs text-stone-400 font-medium">${isAr ? `واي فاي للعمل عن بُعد: ${num(h.wifi)}` : `Remote Work Wi-Fi: ${esc(h.wifi)}`}</div>
+                    </div>
+                    <div class="text-end shrink-0">
+                      <div class="text-xs text-stone-400">${num(h.nights)} ${t('tfNights')}</div>
+                      <div class="text-base font-bold text-stone-900">${fmtMoney(h.cost)}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stone-100">
+                    <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold">${t('stayBooking')}</a>
+                    <a href="https://www.google.com/travel/hotels?q=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-[11px] font-semibold">${t('stayHotels')}</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 text-[11px] font-semibold">${t('gmapsPin')}</a>
+                  </div>
                 </div>
-                <div class="text-right shrink-0">
-                  <div class="text-xs text-stone-400">${h.nights} ${t('tfNights')}</div>
-                  <div class="text-lg font-bold text-stone-900">${fmtMoney(h.cost)}</div>
-                </div>
-              </div>
             </div>`
             )
             .join('')}
@@ -2456,13 +2494,18 @@
               .join('')}
           </div>
           <textarea id="chapterStoryBox" rows="6" onchange="Roamd.saveEpisodeNote('${ep.id}', this.value)" placeholder="${isAr ? 'اكتب ذكرياتك وحكاية الرحلة دي عشان تظهر في فيلمك...' : 'Write your story, highlights, or reflections for this chapter...'}" class="w-full p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed outline-none focus:bg-white focus:border-theme-accent">${esc(state.episodeNotes[ep.id] || '')}</textarea>
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <button type="button" onclick="Roamd.shareTripLink('${ep.id}')" class="px-3.5 py-1.5 rounded-full border border-stone-200 hover:border-stone-900 text-xs font-semibold text-stone-700 cursor-pointer">
-              🔗 ${isAr ? 'مشاركة رابط الرحلة' : 'Share Trip Link'}
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="Roamd.shareTripLink('${ep.id}')" class="px-3 py-1.5 rounded-full border border-stone-200 hover:border-stone-900 text-xs font-semibold text-stone-700 cursor-pointer">
+              🔗 ${isAr ? 'رابط الرحلة' : 'Share Link'}
             </button>
-            <button type="button" onclick="Roamd.openExportModal('${ep.id}')" class="px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold cursor-pointer">
-              🎬 ${t('exportMp4')}
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'square')" class="px-3 py-1.5 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 text-xs font-semibold cursor-pointer">
+                🖼️ ${isAr ? 'بوست (PNG)' : 'Post PNG'}
+              </button>
+              <button type="button" onclick="Roamd.openExportModal('${ep.id}')" class="px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold cursor-pointer">
+                🎬 ${t('exportMp4')}
+              </button>
+            </div>
           </div>
         </div>
         <div class="lg:col-span-7 space-y-5">
@@ -2631,40 +2674,100 @@
     `;
   }
 
-  // ---------- View 5: Social Media & WhatsApp Studio ----------
+  // ---------- View 5: Studio (Traveler Post & Reel Creator + Founder Admin Promo Mode) ----------
   function renderSocialStudio() {
+    const isFounder = (state.userEmail || '').toLowerCase() === FOUNDER_EMAIL;
+    const isAr = state.lang === 'ar';
+    const mode = isFounder && state.studioMode === 'founder' ? 'founder' : 'traveler';
     const ep = getEpisode(state.selectedEpisodeId);
     const lbl = epLabel(ep);
     const dom = calcDomesticForTier(ep, activeTierKey());
-    const waMsg = `🌍 *${ep.month}: ${ep.governorate}* — _${ep.title}_\n\n☀️ ${ep.climate.avgC} (${ep.climate.badge})\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Food pick: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlanned on *roamd* — Roam the world, in season.\nhttps://roamd.web.app`;
-    const igPost = `Chapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n\nRoam the world, in season — planned on roamd around ${ep.climate.avgC} weather, ${ep.remoteWork.score}/10 remote-work Wi-Fi, and family comfort.\n\nMust-see: ${ep.attractions[0]?.name}\nMust-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\nJoin in January 2027 for 1 Full Year of roamd Pro Free → roamd.web.app\n@roamd.app #roamd #RoamInSeason`;
-    const liPost = `Building roamd — Roam the world, in season.\n\nChapter ${String(ep.episode).padStart(2, '0')}: ${ep.title} (${ep.governorate}).\n• Dynamic country & city cultural themes\n• Domestic vs. global cost benchmarks\n• Multi-select party planning (solo, couple, children, elderly parents, 3 cats)\n• Personal photo & ticket vault + instant MP4 story export.\n\nExplore the pilot at roamd.web.app.`;
+    const userNote = (state.episodeNotes[ep.id] || '').trim();
+    const waMsg = mode === 'founder'
+      ? `🌍 *roamd — ${ep.month}: ${ep.governorate}*\n_${ep.title}_\n\n☀️ ${ep.climate.avgC} · Best in season\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Must-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlan your year in season, log real memories & turn trips into a movie:\n👉 https://roamd.web.app`
+      : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${ep.attractions[0]?.name}\n🍽️ ${ep.food[0]?.dish} — ${ep.food[0]?.name}\n\nPlanned & shared on roamd → https://roamd.web.app/?trip=${ep.id}`;
+    const igPost = mode === 'founder'
+      ? `Stop traveling off-season. ✈️✨\n\nChapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n• ${ep.climate.avgC} peak weather\n• ${ep.remoteWork.score}/10 remote-work Wi-Fi\n• Real Egyptian artisans, local dishes & Golden Hour clock\n\nPlan your year + turn your real photos into an instant MP4 travel movie on roamd.\n\n🎁 Founding Member Offer: Register in Jan 2027 for 1 Year Pro Free → roamd.web.app\n#roamd #RoamInSeason #TravelStorytelling`
+      : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `Exploring ${lbl.gov} in its finest season (${ep.climate.avgC}).`}\n\nHighlights: ${ep.attractions.slice(0, 2).map((a) => a.name).join(' · ')}\nFavorite bite: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\n#roamd #RoamInSeason`;
+    const fbPost = mode === 'founder'
+      ? `Why guess when to visit ${ep.governorate}?\n\n${ep.month} is ${ep.governorate}'s golden window (${ep.climate.avgC}). On roamd, you plan every trip around peak weather, family & pet comfort, real ticket rates, and local makers — then turn your photos & voice notes into a cinematic travel movie.\n\nTry the Egypt, Morocco, Greece & Turkey seasonal planner free:\n👉 https://roamd.web.app`
+      : `Our ${lbl.month} trip to ${lbl.gov} — ${userNote || lbl.sub}\n\nSee our full seasonal route & highlights: https://roamd.web.app/?trip=${ep.id}`;
+    const liPost = `Building roamd — Roam the world, in season.\n\nMost travel platforms stop at generic checklists. We built roamd around three pillars:\n1. Seasonal Intelligence (Egypt, Morocco, Greece & Turkey timed month-by-month)\n2. Real-Life Context (children's ages, elderly parents, pets, remote-work Wi-Fi, visa & embassy routing)\n3. Visual Storytelling (voice-to-text journaling + instant in-browser MP4 travel movies).\n\nExplore the live product at https://roamd.web.app`;
+    const ttScript = mode === 'founder'
+      ? `🎬 15-SEC TIKTOK / REELS HOOK SCRIPT (${ep.governorate})\n\n[0–3s HOOK · On-screen text]: "Everyone visits ${ep.governorate} in the wrong month…"\n[3–7s CLIP]: Show roamd 35mm cinema filmstrip scrolling to ${ep.month} (${ep.climate.avgC}) + Golden Hour clock.\n[7–11s CLIP]: Tap Memories → Voice Journal + Auto-Draft Story.\n[11–15s PAYOFF]: Play exported 9:16 roamd travel movie → Text: "Plan in season. Turn trips into cinema. Free at roamd.web.app"`
+      : `🎬 15-SEC TRIP REEL IDEA (${lbl.gov})\n\n[0–3s]: Sunrise / Golden Hour clip from ${lbl.gov}\n[3–8s]: Quick cuts of ${ep.attractions[0]?.name} & ${ep.food[0]?.dish}\n[8–15s]: Export your 9:16 MP4 reel right here in Studio!`;
 
     return `
-      <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8 fade-soft">
+      <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div class="text-xs font-semibold uppercase tracking-[0.2em] text-theme-accent">Founder Studio · Suggested Handles: @roamd.app / @roamdtravel</div>
-            <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-stone-900">Social Media &amp; WhatsApp Studio</h1>
+            <div class="text-xs font-semibold uppercase tracking-[0.2em] text-theme-accent">${mode === 'founder' ? (isAr ? 'وضع المؤسس للترويج · @roamd.app' : 'Founder Promo Mode · @roamd.app') : (isAr ? 'ستوديو البوستات والفيديوهات لرحلاتك' : 'Trip Post & Reel Studio')}</div>
+            <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-stone-900">${isAr ? 'ستوديو السوشيال ميديا' : 'Studio'}</h1>
           </div>
-          <select onchange="Roamd.selectStudioEpisode(this.value)" class="px-4 py-2.5 rounded-full border border-stone-200 bg-white text-sm font-semibold cursor-pointer">
-            ${EPISODES.map((e) => `<option value="${e.id}" ${e.id === ep.id ? 'selected' : ''}>${esc(epLabel(e).monthShort)} · ${esc(epLabel(e).gov)}</option>`).join('')}
-          </select>
+          <div class="flex flex-wrap items-center gap-2.5">
+            ${
+              isFounder
+                ? `<div class="inline-flex p-1 rounded-full bg-stone-100 border border-stone-200 text-xs font-semibold">
+                    <button type="button" onclick="Roamd.setStudioMode('traveler')" class="px-3.5 py-1.5 rounded-full cursor-pointer ${mode === 'traveler' ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${isAr ? 'وضع المسافر' : 'Traveler Mode'}</button>
+                    <button type="button" onclick="Roamd.setStudioMode('founder')" class="px-3.5 py-1.5 rounded-full cursor-pointer ${mode === 'founder' ? 'bg-amber-500 text-white shadow-xs' : 'text-stone-500'}">${isAr ? 'ترويج المنصة (المؤسس)' : 'Founder Promo (Admin)'}</button>
+                  </div>`
+                : ''
+            }
+            <select onchange="Roamd.selectStudioEpisode(this.value)" class="px-4 py-2.5 rounded-full border border-stone-200 bg-white text-sm font-semibold cursor-pointer">
+              ${EPISODES.map((e) => `<option value="${e.id}" ${e.id === ep.id ? 'selected' : ''}>${esc(epLabel(e).monthShort)} · ${esc(epLabel(e).gov)}</option>`).join('')}
+            </select>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-white rounded-3xl border border-teal-200 p-6 space-y-3">
+        <!-- One-Click Branded Graphic Generator (PNG Downloads per Platform Size) -->
+        <section class="bg-stone-900 text-white rounded-3xl p-6 sm:p-7 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">${isAr ? 'صور جاهزة للنشر بمقاسات كل منصة (PNG)' : 'Ready-to-Post Graphics (PNG)'}</div>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-semibold mt-0.5">${isAr ? `تحميل صور جاهزة لـ ${esc(lbl.gov)}` : `Download Platform-Sized Posts for ${esc(lbl.gov)}`}</h2>
+            </div>
+            <button type="button" onclick="Roamd.openExportModal('${ep.id}')" class="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold cursor-pointer">
+              🎬 ${isAr ? 'تصدير فيديو ريلز (MP4)' : 'Export Video Reel (MP4)'}
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'square')" class="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-start cursor-pointer transition-colors">
+              <div class="text-xs font-bold text-amber-300">1080 × 1080 · Square (1:1)</div>
+              <div class="text-sm font-semibold text-white mt-0.5">${isAr ? 'بوست إنستغرام' : 'Instagram Feed Post'}</div>
+              <div class="text-xs text-stone-300 mt-1">${isAr ? 'تحميل PNG ↓' : 'Download PNG ↓'}</div>
+            </button>
+            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'vertical')" class="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-start cursor-pointer transition-colors">
+              <div class="text-xs font-bold text-teal-300">1080 × 1920 · Vertical (9:16)</div>
+              <div class="text-sm font-semibold text-white mt-0.5">${isAr ? 'ستوري إنستغرام · تيك توك · واتساب' : 'IG Story · TikTok · WhatsApp Status'}</div>
+              <div class="text-xs text-stone-300 mt-1">${isAr ? 'تحميل PNG ↓' : 'Download PNG ↓'}</div>
+            </button>
+            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'landscape')" class="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-start cursor-pointer transition-colors">
+              <div class="text-xs font-bold text-sky-300">1200 × 630 · Landscape (1.91:1)</div>
+              <div class="text-sm font-semibold text-white mt-0.5">${isAr ? 'فيسبوك ولينكدإن' : 'Facebook & LinkedIn Post'}</div>
+              <div class="text-xs text-stone-300 mt-1">${isAr ? 'تحميل PNG ↓' : 'Download PNG ↓'}</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Platform-Tailored Ready-to-Post Captions & TikTok Script -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-3xl border border-teal-200 p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-base font-semibold text-stone-900">WhatsApp Share</h3>
+              <h3 class="text-sm font-bold text-stone-900">${isAr ? 'واتساب (رسالة / حالة)' : 'WhatsApp Share / Status'}</h3>
               <div class="flex gap-1.5">
-                <button onclick="Roamd.copyText('studioWa')" class="px-3 py-1 rounded-full bg-stone-100 text-xs font-semibold cursor-pointer">Copy</button>
-                <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-theme-secondary text-white text-xs font-semibold">Send</a>
+                <button onclick="Roamd.copyText('studioWa')" class="px-3 py-1 rounded-full bg-stone-100 text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+                <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-theme-secondary text-white text-xs font-semibold">${isAr ? 'إرسال' : 'Send'}</a>
               </div>
             </div>
-            <textarea id="studioWa" rows="10" class="w-full p-3.5 rounded-xl bg-teal-50/40 border border-teal-200/70 text-sm leading-relaxed text-stone-800 outline-none">${esc(waMsg)}</textarea>
+            <textarea id="studioWa" rows="9" class="w-full p-3 rounded-xl bg-teal-50/40 border border-teal-200/70 text-xs leading-relaxed text-stone-800 outline-none">${esc(waMsg)}</textarea>
           </div>
-          ${[['Instagram Post', igPost], ['LinkedIn Founder Update', liPost]]
-            .map(([title, txt], i) => `<div class="bg-white rounded-3xl border border-stone-200 p-6 space-y-3"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-stone-900">${title}</h3><button onclick="Roamd.copyText('studioPost${i}')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">Copy</button></div><textarea id="studioPost${i}" rows="10" class="w-full p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm leading-relaxed text-stone-700 outline-none">${esc(txt)}</textarea></div>`)
+          ${[
+            [isAr ? 'بوست إنستغرام (1:1)' : 'Instagram Post (1:1 / Carousel)', igPost],
+            [isAr ? 'بوست فيسبوك (عريض)' : 'Facebook Post (Landscape)', fbPost],
+            ...(mode === 'founder' ? [[isAr ? 'قصة المؤسس (لينكدإن)' : 'LinkedIn Founder Story', liPost]] : []),
+            [isAr ? 'سكربت تيك توك / ريلز (١٥ ثانية)' : 'TikTok / Reels 15s Hook Script', ttScript],
+          ]
+            .map(([title, txt], i) => `<div class="bg-white rounded-3xl border border-stone-200 p-5 space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-stone-900">${title}</h3><button onclick="Roamd.copyText('studioPost${i}')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button></div><textarea id="studioPost${i}" rows="9" class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-700 outline-none">${esc(txt)}</textarea></div>`)
             .join('')}
         </div>
       </main>
@@ -2826,7 +2929,6 @@
           <span>· ${state.lang === 'ar' ? 'لف العالم في أجمل مواسمه · سرد قصصي لرحلاتك.' : 'Roam the world, in season · Visual travel storytelling.'}</span>
         </div>
         <div class="flex items-center gap-5">
-          <button onclick="Roamd.go('studio')" class="hover:text-stone-900 font-medium cursor-pointer">${state.lang === 'ar' ? 'استوديو السوشيال والواتساب' : 'Social & WhatsApp Studio'}</button>
           <button onclick="Roamd.exportBackup()" class="hover:text-stone-900 font-medium cursor-pointer">${state.lang === 'ar' ? 'نسخة احتياطية' : 'Export Backup'}</button>
         </div>
       </footer>
@@ -3609,6 +3711,68 @@
       render();
     },
     selectStudioEpisode(epId) { state.selectedEpisodeId = epId; saveState(); render(); },
+    setStudioMode(m) { state.studioMode = m; saveState(); render(); },
+    async downloadPromoGraphic(epId, sizeKey) {
+      const ep = getEpisode(epId);
+      const lbl = epLabel(ep);
+      const dims = sizeKey === 'vertical' ? [1080, 1920] : sizeKey === 'landscape' ? [1200, 630] : [1080, 1080];
+      const [w, h] = dims;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((res) => { img.onload = res; img.onerror = res; img.src = getEpisodePhoto(ep); });
+      if (img.naturalWidth) {
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        ctx.fillStyle = '#141210';
+        ctx.fillRect(0, 0, w, h);
+      }
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(12,10,9,0.55)');
+      grad.addColorStop(0.45, 'rgba(12,10,9,0.18)');
+      grad.addColorStop(1, 'rgba(12,10,9,0.88)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = Math.round(w * 0.065);
+      // Top lowercase roamd wordmark + Earth-horizon arc
+      ctx.fillStyle = '#FAF7F2';
+      ctx.font = `700 ${Math.round(w * 0.052)}px "DM Sans", sans-serif`;
+      ctx.fillText('roamd', pad, pad + Math.round(w * 0.045));
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = Math.max(4, Math.round(w * 0.005));
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pad, pad + Math.round(w * 0.064));
+      ctx.quadraticCurveTo(pad + Math.round(w * 0.08), pad + Math.round(w * 0.052), pad + Math.round(w * 0.16), pad + Math.round(w * 0.064));
+      ctx.stroke();
+
+      // Bottom editorial promo copy
+      ctx.fillStyle = '#FDBA74';
+      ctx.font = `700 ${Math.round(w * 0.024)}px "DM Sans", sans-serif`;
+      ctx.fillText(`${ep.month.toUpperCase()} · ${ep.climate.avgC} · IN SEASON`, pad, h - Math.round(h * 0.22));
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `600 ${Math.round(w * (sizeKey === 'landscape' ? 0.052 : 0.072))}px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText(ep.governorate, pad, h - Math.round(h * 0.145));
+      ctx.fillStyle = 'rgba(250,247,242,0.9)';
+      ctx.font = `500 ${Math.round(w * 0.024)}px "DM Sans", sans-serif`;
+      ctx.fillText('Roam the world, in season · roamd.web.app', pad, h - Math.round(h * 0.075));
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `roamd-promo-${ep.id}-${sizeKey}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`Downloaded ${w}×${h} promo PNG`);
+    },
     copyText(elId) { const el = document.getElementById(elId); if (el) { navigator.clipboard?.writeText(el.value); showToast('Copied'); } },
     openStaticPhoto(src, caption) {
       const m = document.getElementById('lightboxModal'); if (!m) return;
