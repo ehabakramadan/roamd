@@ -1756,32 +1756,63 @@
             }).join('')}
           </div>
 
-          <!-- Swipeable HD Gallery Carousel -->
+          <!-- Editorial Bento Showcase Gallery (Desktop) & Full-Bleed Swipe Carousel (Mobile) -->
           <section class="space-y-3">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('galleryTitle')} · ${esc(lbl.gov)}</h2>
-              <div class="flex items-center gap-2">
-                <button onclick="Roamd.scrollGallery(-1)" aria-label="Previous photos" class="w-9 h-9 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 flex items-center justify-center text-base font-semibold cursor-pointer">‹</button>
-                <button onclick="Roamd.scrollGallery(1)" aria-label="Next photos" class="w-9 h-9 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 flex items-center justify-center text-base font-semibold cursor-pointer">›</button>
-              </div>
-            </div>
             ${(() => {
               const fallback = (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
               const galleryItems = [
                 ...getGalleryUrls(ep).map((src, idx) => ({ src, caption: `${lbl.gov} · ${num(idx + 1)}` })),
                 ...epPhotos.map((ph) => ({ src: ph.dataUrl, caption: ph.caption || lbl.gov })),
               ];
+              const bentoSubs = galleryItems.slice(1, 5);
               return `
-                <div id="roamdGalleryTrack" class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2" style="-webkit-overflow-scrolling: touch;">
-                  ${galleryItems
-                    .map(
-                      (item, idx) => `
-                    <button onclick="Roamd.openGalleryLightbox('${ep.id}', ${idx})" class="group relative shrink-0 w-[84%] sm:w-[46%] md:w-[32%] aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80 snap-start bg-stone-100">
-                      <img src="${item.src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
-                      <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${num(idx + 1)} / ${num(galleryItems.length)}</span>
-                    </button>`
-                    )
-                    .join('')}
+                <div class="flex items-center justify-between gap-3">
+                  <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900">${t('galleryTitle')} · ${esc(lbl.gov)}</h2>
+                  <button type="button" onclick="Roamd.openGalleryLightbox('${ep.id}', 0)" class="px-4 py-1.5 rounded-full border border-stone-300 bg-white hover:border-stone-900 text-xs font-semibold text-stone-800 cursor-pointer transition-colors">
+                    ${state.lang === 'ar' ? `عرض كل الصور (${num(galleryItems.length)})` : `View all ${galleryItems.length} photos`}
+                  </button>
+                </div>
+
+                <!-- Desktop: Magazine Bento Grid (1 Large Hero + Clean 2x2 Mosaic) -->
+                <div class="hidden md:grid grid-cols-12 gap-2.5 rounded-3xl overflow-hidden border border-stone-200/80 bg-stone-100 h-[400px]">
+                  <button type="button" onclick="Roamd.openGalleryLightbox('${ep.id}', 0)" class="${bentoSubs.length ? 'col-span-6' : 'col-span-12'} relative h-full overflow-hidden group cursor-pointer bg-stone-200">
+                    <img src="${galleryItems[0]?.src || fallback}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(galleryItems[0]?.caption || lbl.gov)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+                    <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-stone-950/65 backdrop-blur-sm text-white text-xs font-semibold">1 / ${num(galleryItems.length)}</span>
+                  </button>
+                  ${
+                    bentoSubs.length
+                      ? `<div class="col-span-6 grid ${bentoSubs.length === 1 ? 'grid-cols-1 grid-rows-1' : bentoSubs.length === 2 ? 'grid-cols-1 grid-rows-2' : 'grid-cols-2 grid-rows-2'} gap-2.5 h-full">
+                          ${bentoSubs
+                            .map(
+                              (item, i) => `
+                            <button type="button" onclick="Roamd.openGalleryLightbox('${ep.id}', ${i + 1})" class="relative w-full h-full overflow-hidden group cursor-pointer bg-stone-200">
+                              <img src="${item.src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+                              ${
+                                i === bentoSubs.length - 1 && galleryItems.length > 5
+                                  ? `<span class="absolute inset-0 bg-stone-950/45 flex items-center justify-center text-white text-sm font-bold">+${num(galleryItems.length - 5)} ${state.lang === 'ar' ? 'صور إضافية' : 'more'}</span>`
+                                  : ''
+                              }
+                            </button>`
+                            )
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                </div>
+
+                <!-- Mobile: Clean Edge-to-Edge 16:10 Swipeable Carousel -->
+                <div class="md:hidden relative">
+                  <div id="roamdGalleryTrack" class="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar" style="-webkit-overflow-scrolling: touch;">
+                    ${galleryItems
+                      .map(
+                        (item, idx) => `
+                      <button type="button" onclick="Roamd.openGalleryLightbox('${ep.id}', ${idx})" class="relative shrink-0 w-full aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer border border-stone-200/80 snap-center bg-stone-100">
+                        <img src="${item.src}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(item.caption)}" loading="lazy" class="w-full h-full object-cover object-center" />
+                        <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-stone-950/65 backdrop-blur-sm text-white text-xs font-medium">${num(idx + 1)} / ${num(galleryItems.length)}</span>
+                      </button>`
+                      )
+                      .join('')}
+                  </div>
                 </div>
               `;
             })()}

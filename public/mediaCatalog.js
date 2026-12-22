@@ -4,8 +4,7 @@ window.ROAMD_MEDIA_CATALOG = {
     "ep-01-luxor-aswan": [],
     "ep-02-siwa": [
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/%D9%8A%D9%88%D9%85_%D8%AC%D8%AF%D9%8A%D8%AF.jpg/1920px-%D9%8A%D9%88%D9%85_%D8%AC%D8%AF%D9%8A%D8%AF.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/SiwaSandDunes.jpg/1920px-SiwaSandDunes.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "https://upload.wikimedia.org/wikipedia/commons/9/94/Giza-pyramids.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/SiwaSandDunes.jpg/1920px-SiwaSandDunes.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
     ],
     "ep-03-historic-cairo": [
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Flickr_-_HuTect_ShOts_-_Citadel_of_Salah_El.Din_and_Masjid_Muhammad_Ali_%D9%82%D9%84%D8%B9%D8%A9_%D8%B5%D9%84%D8%A7%D8%AD_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%A7%D9%84%D8%A3%D9%8A%D9%88%D8%A8%D9%8A_%D9%88%D9%85%D8%B3%D8%AC%D8%AF_%D9%85%D8%AD%D9%85%D8%AF_%D8%B9%D9%84%D9%8A_-_Cairo_-_Egypt_-_17_04_2010_%284%29.jpg/1920px-thumbnail.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
@@ -30,9 +29,7 @@ window.ROAMD_MEDIA_CATALOG = {
     ],
     "ep-07-north-coast": [
       "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1a/New_Alamein.jpg/1920px-New_Alamein.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Porto_marina_resort_and_spa.jpg/1920px-Porto_marina_resort_and_spa.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/20191112_165747jpg.jpg/1920px-20191112_165747jpg.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Mediterranean_Sea_16.61811E_38.99124N.jpg/1920px-Mediterranean_Sea_16.61811E_38.99124N.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Porto_marina_resort_and_spa.jpg/1920px-Porto_marina_resort_and_spa.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
     ],
     "ep-08-alexandria": [
       "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5e/Alexandria%27s_Bibliotheca.jpg/1920px-Alexandria%27s_Bibliotheca.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -41,8 +38,7 @@ window.ROAMD_MEDIA_CATALOG = {
       "https://upload.wikimedia.org/wikipedia/commons/7/73/RashidNorth.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
     ],
     "ep-09-marsa-alam": [
-      "https://upload.wikimedia.org/wikipedia/commons/c/c3/Carnelia_Beach%2C_Marsa_Alam_%282232052889%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg/1920px-Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+      "https://upload.wikimedia.org/wikipedia/commons/c/c3/Carnelia_Beach%2C_Marsa_Alam_%282232052889%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
     ],
     "ep-10-giza-saqqara": [
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Pyramids_of_the_Giza_Necropolis.jpg/1920px-Pyramids_of_the_Giza_Necropolis.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
