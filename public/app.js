@@ -1050,13 +1050,13 @@
                     ${(theme.highlights || []).map((h, idx) => {
                       const frameNo = String(idx + 1).padStart(2, '0');
                       return `
-                        <button onclick="document.getElementById('planSection')?.scrollIntoView({behavior:'smooth'})" class="cinema-frame shrink-0 w-[148px] sm:w-[168px] rounded-lg p-1.5 text-start cursor-pointer group">
+                        <button onclick="Roamd.openCountryChapter('${theme.id}', ${idx})" class="cinema-frame shrink-0 w-[148px] sm:w-[168px] rounded-lg p-1.5 text-start cursor-pointer group">
                           <div class="flex items-center justify-between text-[9px] font-mono tracking-widest text-amber-400/90 px-0.5 pb-1">
                             <span>${num(frameNo)} · ${esc(isAr ? (h.monthAr || h.month) : h.month.toUpperCase())}</span>
                             <span class="text-stone-400">${num(h.avgC)}</span>
                           </div>
                           <div class="relative w-full aspect-[16/10] rounded-[4px] overflow-hidden bg-black">
-                            <img src="${h.photo}" draggable="false" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none" />
+                            <img src="${h.photo}" onerror="this.onerror=null;this.src='${theme.heroPhoto}'" draggable="false" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none" />
                             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
                             <div class="absolute bottom-1 inset-x-1.5 text-[11px] font-semibold text-white truncate">${esc(isAr ? (h.cityAr || h.city) : h.city)}</div>
                           </div>
@@ -1122,35 +1122,35 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           ${timed
             .map(
-              (h) => `
-            <div class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all">
-                <div class="relative h-56">
-                  <img src="${h.photo}" class="w-full h-full object-cover" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-transparent to-transparent"></div>
-                  <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-white/92 text-stone-900 text-xs font-semibold">${esc(isAr ? (h.monthAr || h.month) : h.month)} · ${num(h.nights)} ${t('tfNights')}</span>
-                  <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-stone-950/60 text-white text-xs font-medium">${num(h.avgC)}</span>
-                  <div class="absolute bottom-4 left-5 right-5 text-white">
-                    <h3 class="font-editorial text-2xl sm:text-3xl font-semibold">${esc(isAr ? (h.cityAr || h.city) : h.city)}</h3>
+              (h, idx) => `
+            <article onclick="Roamd.openCountryChapter('${theme.id}', ${idx})" class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group">
+              <div class="relative h-56">
+                <img src="${h.photo}" onerror="this.onerror=null;this.src='${theme.heroPhoto}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-transparent to-transparent"></div>
+                <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-white/92 text-stone-900 text-xs font-semibold">${esc(isAr ? (h.monthAr || h.month) : h.month)} · ${num(h.nights)} ${t('tfNights')}</span>
+                <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-stone-950/60 text-white text-xs font-medium">${num(h.avgC)}</span>
+                <div class="absolute bottom-4 left-5 right-5 text-white">
+                  <h3 class="font-editorial text-2xl sm:text-3xl font-semibold">${esc(isAr ? (h.cityAr || h.city) : h.city)}</h3>
+                </div>
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="space-y-1">
+                    <p class="text-sm text-stone-700 leading-relaxed">${esc(isAr ? (h.bestForAr || h.bestFor) : h.bestFor)}</p>
+                    <div class="text-xs text-stone-400 font-medium">${isAr ? `واي فاي للعمل عن بُعد: ${num(h.wifi)}` : `Remote Work Wi-Fi: ${esc(h.wifi)}`}</div>
+                  </div>
+                  <div class="text-end shrink-0">
+                    <div class="text-xs text-stone-400">${num(h.nights)} ${t('tfNights')}</div>
+                    <div class="text-base font-bold text-stone-900">${fmtMoney(h.cost)}</div>
                   </div>
                 </div>
-                <div class="p-6 space-y-4">
-                  <div class="flex items-start justify-between gap-4">
-                    <div class="space-y-1">
-                      <p class="text-sm text-stone-700 leading-relaxed">${esc(isAr ? (h.bestForAr || h.bestFor) : h.bestFor)}</p>
-                      <div class="text-xs text-stone-400 font-medium">${isAr ? `واي فاي للعمل عن بُعد: ${num(h.wifi)}` : `Remote Work Wi-Fi: ${esc(h.wifi)}`}</div>
-                    </div>
-                    <div class="text-end shrink-0">
-                      <div class="text-xs text-stone-400">${num(h.nights)} ${t('tfNights')}</div>
-                      <div class="text-base font-bold text-stone-900">${fmtMoney(h.cost)}</div>
-                    </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stone-100">
-                    <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold">${t('stayBooking')}</a>
-                    <a href="https://www.google.com/travel/hotels?q=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-[11px] font-semibold">${t('stayHotels')}</a>
-                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 text-[11px] font-semibold">${t('gmapsPin')}</a>
-                  </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stone-100" onclick="event.stopPropagation()">
+                  <a href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold">${t('stayBooking')}</a>
+                  <a href="https://www.google.com/travel/hotels?q=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-[11px] font-semibold">${t('stayHotels')}</a>
+                  <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.city}, ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 text-[11px] font-semibold">${t('gmapsPin')}</a>
                 </div>
-            </div>`
+              </div>
+            </article>`
             )
             .join('')}
         </div>
@@ -3447,6 +3447,53 @@
     },
     setCountry(c) { state.country = c; state.view = 'year'; saveState(); render(); },
     openEpisode(epId) { state.country = 'egypt'; state.selectedEpisodeId = epId; state.view = 'trip'; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    openCountryChapter(countryId, idx) {
+      const theme = THEMES[countryId];
+      const h = (theme?.highlights || [])[idx];
+      const m = document.getElementById('lightboxModal');
+      if (!theme || !h || !m) return;
+      const isAr = state.lang === 'ar';
+      const cityLbl = isAr ? (h.cityAr || h.city) : h.city;
+      const monthLbl = isAr ? (h.monthAr || h.month) : h.month;
+      const bestLbl = isAr ? (h.bestForAr || h.bestFor) : h.bestFor;
+      const lowEst = Math.round(h.est3nEgp * 0.65 * getPartyMultiplier().mult);
+      const midEst = Math.round(h.est3nEgp * getPartyMultiplier().mult);
+      const highEst = Math.round(h.est3nEgp * 1.65 * getPartyMultiplier().mult);
+      const q = encodeURIComponent(`${h.city}, ${theme.nameEn}`);
+      m.innerHTML = `
+        <div class="max-w-2xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div class="relative h-60 bg-stone-900">
+            <img src="${h.photo}" onerror="this.onerror=null;this.src='${theme.heroPhoto}'" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/25 to-transparent"></div>
+            <button onclick="Roamd.closeLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 text-white cursor-pointer">✕</button>
+            <div class="absolute bottom-5 inset-x-6 text-white">
+              <div class="text-xs font-bold uppercase tracking-widest text-amber-300">${theme.flag} ${esc(isAr ? theme.nameAr : theme.nameEn)} · ${esc(monthLbl)} · ${num(h.avgC)}</div>
+              <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-0.5">${esc(cityLbl)}</h2>
+            </div>
+          </div>
+          <div class="p-6 space-y-5">
+            <p class="text-sm sm:text-base text-stone-700 leading-relaxed">${esc(bestLbl)}</p>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-[11px] font-bold text-emerald-800">${t('bLow')}</div><div class="text-sm font-bold text-stone-900 mt-0.5">${fmtMoney(lowEst)}</div></div>
+              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200"><div class="text-[11px] font-bold text-amber-800">${t('bMid')}</div><div class="text-sm font-bold text-stone-900 mt-0.5">${fmtMoney(midEst)}</div></div>
+              <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200"><div class="text-[11px] font-bold text-[#B8502D]">${t('bHigh')}</div><div class="text-sm font-bold text-stone-900 mt-0.5">${fmtMoney(highEst)}</div></div>
+            </div>
+            <div class="px-4 py-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+              <span class="font-bold text-amber-800">🎬 ${isAr ? 'نصيحة المخرج:' : 'Director’s Cue:'}</span> ${esc(getDirectorCue('Touristic', h.city, isAr))}
+            </div>
+            <div class="text-xs text-stone-500">${isAr ? `واي فاي للعمل عن بُعد: ${num(h.wifi)} · الرفقة: ${esc(getPartySummary())}` : `Remote Work Wi-Fi: ${esc(h.wifi)} · Party: ${esc(getPartySummary())}`}</div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="https://www.booking.com/searchresults.html?ss=${q}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs font-semibold">${t('stayBooking')}</a>
+              <a href="https://www.google.com/travel/hotels?q=${q}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full border border-stone-300 bg-white text-stone-800 text-xs font-semibold">${t('stayHotels')}</a>
+              <a href="https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from Cairo to ${h.city} ${theme.nameEn}`)}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full border border-stone-300 bg-white text-stone-800 text-xs font-semibold">${isAr ? 'بحث الطيران ↗' : 'Search Flights ↗'}</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full border border-stone-300 bg-white text-stone-800 text-xs font-semibold">${t('gmapsOpen')}</a>
+            </div>
+          </div>
+        </div>
+      `;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    },
     toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); render(); },
     setCurrency(c) { state.currency = c; saveState(); render(); },
     setBudgetTier(t) { state.budgetTier = t; state.openFilterMenu = null; saveState(); render(); },
