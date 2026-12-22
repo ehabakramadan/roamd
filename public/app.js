@@ -1206,19 +1206,6 @@
               : ''
           }
         </div>
-
-        <div class="p-4 rounded-2xl bg-rose-950 text-rose-50 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-rose-300">🚨 ${isAr ? 'حماية السلامة — مناطق النزاع والاضطرابات (مستبعدة تلقائياً)' : 'Safety Guardrail · Active Unrest & Danger Zones (Never Recommended)'}</div>
-            <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-rose-200 hover:underline">${isAr ? 'تحذيرات السفر العالمية ↗' : 'Live Travel Advisories ↗'}</a>
-          </div>
-          <p class="text-xs text-rose-100/90">${esc(isAr ? adv.unrestZonesAr : adv.unrestZonesEn)}</p>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            ${unrest
-              .map((z) => `<span class="px-2.5 py-1 rounded-full bg-rose-900/90 border border-rose-700 text-[11px] font-semibold text-rose-100">⛔ ${esc(isAr ? z.nameAr : z.nameEn)} — ${esc(isAr ? z.reasonAr : z.reasonEn)}</span>`)
-              .join('')}
-          </div>
-        </div>
       </section>
     `;
   }
