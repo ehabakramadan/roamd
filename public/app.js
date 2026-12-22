@@ -4322,14 +4322,32 @@
     },
     async downloadPromoGraphic(epId, sizeKey) {
       const { canvas, w, h, slug } = await this._renderPromoCanvas(epId, sizeKey);
-      const url = canvas.toDataURL('image/png', 1.0);
+      const filename = `roamd-${slug}-${sizeKey}-${w}x${h}.png`;
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/png', 1.0));
+      if (blob && typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: filename,
+            types: [{ description: 'PNG Image', accept: { 'image/png': ['.png'] } }],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          showToast(state.lang === 'ar' ? `تم حفظ الصورة (${w}×${h}) في المجلد المختار` : `Saved ${w}×${h} PNG to your chosen folder`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png', 1.0);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `roamd-${slug}-${sizeKey}-${w}x${h}.png`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      showToast(state.lang === 'ar' ? `تم تحميل صورة ${w}×${h} فائقة الدقة` : `Downloaded ultra-HD ${w}×${h} PNG`);
+      if (blob) setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(state.lang === 'ar' ? `تم تحميل ${filename} في مجلد التنزيلات (Downloads)` : `Saved ${filename} to your Downloads folder`);
     },
     async publishStudioPost(platform, textareaId, sizeKey) {
       const el = document.getElementById(textareaId);
