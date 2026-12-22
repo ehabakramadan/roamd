@@ -527,6 +527,65 @@
     if (p.pets) parts.push(getPetSummary());
     return parts.length ? parts.join(' + ') : t('pCouple');
   }
+  const EPISODE_IATA = {
+    'ep-01-luxor-aswan': 'LXR',
+    'ep-05-south-sinai': 'SSH',
+    'ep-06-red-sea': 'HRG',
+    'ep-09-marsa-alam': 'RMF',
+    'ep-12-nubia-abu-simbel': 'ASW',
+  };
+  function getTripDates(ep) {
+    if (state.timeframe === 'custom' && state.customFrom && state.customTo) {
+      return { checkin: state.customFrom, checkout: state.customTo };
+    }
+    const m = Math.max(1, Math.min(12, Number(ep?.episode || 1)));
+    const nights = Math.max(1, Number(state.nightsPerTrip || 3));
+    const start = new Date(Date.UTC(2027, m - 1, 12));
+    const end = new Date(start.getTime() + nights * 86400000);
+    return {
+      checkin: start.toISOString().slice(0, 10),
+      checkout: end.toISOString().slice(0, 10),
+    };
+  }
+  function getGuestCounts() {
+    const p = state.party || {};
+    let adults = p.solo ? 1 : p.couple ? 2 : 1;
+    if (p.parents) adults += 2;
+    if (p.friends) adults += Math.max(1, Number(p.friendsCount || 2));
+    const children = p.children ? Math.max(1, Number(p.childrenCount || 2)) : 0;
+    const ages = p.children ? Array.from({ length: children }, (_, i) => Number((p.childrenAges || [])[i] ?? 8)) : [];
+    const { rooms } = getPartyMultiplier();
+    return { adults, children, ages, rooms };
+  }
+  function buildBookingComUrl(hotelQuery, ep) {
+    const { checkin, checkout } = getTripDates(ep);
+    const { adults, children, ages, rooms } = getGuestCounts();
+    const params = new URLSearchParams({
+      ss: hotelQuery,
+      checkin,
+      checkout,
+      group_adults: String(adults),
+      no_rooms: String(rooms),
+      group_children: String(children),
+      selected_currency: state.currency || 'EGP',
+    });
+    ages.forEach((a) => params.append('age', String(a)));
+    return `https://www.booking.com/searchresults.html?${params.toString()}`;
+  }
+  function buildGoogleHotelsUrl(hotelQuery, ep) {
+    const { checkin, checkout } = getTripDates(ep);
+    const q = encodeURIComponent(`${hotelQuery} from ${checkin} to ${checkout}`);
+    return `https://www.google.com/travel/hotels?q=${q}`;
+  }
+  function buildFlightSearchUrl(ep) {
+    const iata = EPISODE_IATA[ep.id];
+    if (!iata) return 'https://www.egyptair.com';
+    const { checkin, checkout } = getTripDates(ep);
+    const { adults, children } = getGuestCounts();
+    const pax = children ? ` ${adults} adults ${children} children` : adults > 1 ? ` ${adults} adults` : '';
+    const q = encodeURIComponent(`EgyptAir flights from CAI to ${iata} on ${checkin} returning ${checkout}${pax}`);
+    return `https://www.google.com/travel/flights?q=${q}`;
+  }
   function getEpisode(id) {
     const found = EPISODES.find((e) => e.id === id);
     if (found) return found;
@@ -1345,6 +1404,30 @@
         </section>
 
         <div class="max-w-6xl mx-auto px-5 sm:px-8 py-8 space-y-8">
+          <!-- Persistent Trip Dates & Guests Bar (Synced Globally Across Pages — Live-Updates Booking.com, Google Hotels & Flights!) -->
+          ${(() => {
+            const { checkin, checkout } = getTripDates(ep);
+            const nights = Math.max(1, Math.round((new Date(checkout + 'T00:00:00') - new Date(checkin + 'T00:00:00')) / 86400000) || state.nightsPerTrip || 3);
+            return `
+              <section class="bg-white/95 rounded-2xl border border-orange-200/80 px-4 sm:px-5 py-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-stone-700">
+                  <span class="px-2.5 py-1 rounded-full bg-orange-50 text-[#B8502D] border border-orange-200/80">${num(nights)} ${t('tfNights')}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80">${esc(getPartySummary())}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
+                  <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-semibold text-stone-700">
+                    <span class="text-[#B8502D]">${t('dateFrom')}</span>
+                    <input type="date" value="${esc(checkin)}" onchange="Roamd.setTripDates(this.value, null)" class="bg-transparent font-bold text-stone-900 outline-none cursor-pointer" />
+                  </label>
+                  <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-semibold text-stone-700">
+                    <span class="text-[#B8502D]">${t('dateTo')}</span>
+                    <input type="date" value="${esc(checkout)}" onchange="Roamd.setTripDates(null, this.value)" class="bg-transparent font-bold text-stone-900 outline-none cursor-pointer" />
+                  </label>
+                </div>
+              </section>
+            `;
+          })()}
+
           <!-- Month Switcher -->
           <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
             ${EPISODES.map((e) => {
@@ -1428,10 +1511,11 @@
                   const tl = k === 'low' ? t('bLow') : k === 'mid' ? t('bMid') : t('bHigh');
                   const desc = k === 'low' ? t('stayTierLowDesc') : k === 'mid' ? t('stayTierMidDesc') : t('stayTierHighDesc');
                   const primaryStay = String(rawTier.stay || '').split('/')[0].split('+')[0].replace(/\(.*?\)/g, '').trim();
-                  const searchQ = encodeURIComponent(`${primaryStay} ${ep.governorate} Egypt`);
-                  const bookingUrl = `https://www.booking.com/searchresults.html?ss=${searchQ}`;
-                  const gHotelsUrl = `https://www.google.com/travel/hotels?q=${searchQ}`;
-                  const gMapsUrl = `https://www.google.com/maps/search/?api=1&query=${searchQ}`;
+                  const stayQuery = `${primaryStay}, ${ep.governorate}, Egypt`;
+                  const bookingUrl = buildBookingComUrl(stayQuery, ep);
+                  const gHotelsUrl = buildGoogleHotelsUrl(stayQuery, ep);
+                  const gMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stayQuery)}`;
+                  const { checkin, checkout } = getTripDates(ep);
                   const accentStyle = k === 'low' ? 'border-emerald-200/90 bg-emerald-50/35' : k === 'mid' ? 'border-amber-200/90 bg-amber-50/35' : 'border-orange-200/90 bg-orange-50/35';
                   return `
                     <div class="p-5 rounded-2xl border ${accentStyle} flex flex-col justify-between gap-3.5">
@@ -1444,7 +1528,7 @@
                         <p class="text-xs text-stone-600 leading-relaxed">${esc(desc)}</p>
                         <div class="text-xs font-medium text-stone-700 pt-1">
                           <div>${fmtMoney(tier.nightlyEgp)} / ${t('perNight')} · ${esc(tier.transport)}</div>
-                          <div class="text-stone-500 mt-0.5">${state.lang === 'ar' ? 'جودة الإنترنت:' : 'Wi-Fi:'} ${num(ep.remoteWork.score)}/${num(10)} · ${state.lang === 'ar' ? `تقدير لـ ${num(state.nightsPerTrip)} ليالي` : `Est. for ${state.nightsPerTrip} nights`}</div>
+                          <div class="text-stone-500 mt-0.5">${state.lang === 'ar' ? 'جودة الإنترنت:' : 'Wi-Fi:'} ${num(ep.remoteWork.score)}/${num(10)} · ${num(checkin)} → ${num(checkout)}</div>
                         </div>
                       </div>
                       <div class="pill-rail gap-1.5 pt-2.5 border-t border-stone-200/70">
@@ -1498,9 +1582,9 @@
                       <div class="text-[11px] font-semibold uppercase text-stone-400">${t('trainLabel')}</div>
                       <div class="text-sm font-bold text-stone-900 mt-0.5">${(isEg ? tr.trainEgEgp : tr.trainIntlEgp) ? fmtMoney(isEg ? tr.trainEgEgp : tr.trainIntlEgp) : (state.lang === 'ar' ? 'بالسيارة / طيران' : 'Car / Flight route')}</div>
                     </a>
-                    <a href="https://www.egyptair.com" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200/80 hover:border-theme-accent">
+                    <a href="${buildFlightSearchUrl(ep)}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200/80 hover:border-theme-accent">
                       <div class="text-[11px] font-semibold uppercase text-stone-400">${t('flightLabel')}</div>
-                      <div class="text-sm font-bold text-stone-900 mt-0.5">${tr.flightEgp ? fmtMoney(tr.flightEgp) : (state.lang === 'ar' ? 'مسافة برية قصيرة' : 'Easy drive from Cairo')}</div>
+                      <div class="text-sm font-bold text-stone-900 mt-0.5">${tr.flightEgp ? `${fmtMoney(tr.flightEgp)} · ${state.lang === 'ar' ? 'بحث بالتواريخ ↗' : 'Search Dates ↗'}` : (state.lang === 'ar' ? 'مسافة برية قصيرة' : 'Easy drive from Cairo')}</div>
                     </a>
                   </div>
                 </div>
@@ -2268,6 +2352,18 @@
       if (state.customFrom && state.customTo && state.customTo < state.customFrom) {
         state.customTo = state.customFrom;
       }
+      saveState();
+      render();
+    },
+    setTripDates(from, to) {
+      const ep = getEpisode(state.selectedEpisodeId);
+      const cur = getTripDates(ep);
+      state.timeframe = 'custom';
+      state.customFrom = from || cur.checkin;
+      state.customTo = to || cur.checkout;
+      if (state.customTo < state.customFrom) state.customTo = state.customFrom;
+      const diff = Math.max(1, Math.round((new Date(state.customTo + 'T00:00:00') - new Date(state.customFrom + 'T00:00:00')) / 86400000));
+      state.nightsPerTrip = diff;
       saveState();
       render();
     },
