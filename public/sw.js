@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   '/arabicContent.js',
   '/officialRates.js',
   '/localFinds.js',
+  '/travelAdvisory.js',
   '/storyExporter.js',
 ];
 

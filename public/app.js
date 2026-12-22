@@ -880,6 +880,10 @@
                               <span>${state.lang === 'ar' ? 'سجل الرحلات والذكريات' : 'History & Memories'}</span>
                               <span class="text-xs text-stone-400">${num(photos.length)}</span>
                             </button>
+                            <button type="button" onclick="Roamd.openProfile('passport')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'جواز سفر رومـد (الأختام)' : 'roamd Passport Stamps'}</span>
+                              <span class="text-xs font-semibold text-theme-accent">${num(getEarnedStamps().length)}/${num(EPISODES.length)}</span>
+                            </button>
                             <button type="button" onclick="Roamd.openProfile('settings')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
                               <span>${state.lang === 'ar' ? 'الإعدادات والحساب' : 'Settings'}</span>
                             </button>
@@ -1097,7 +1101,110 @@
             )
             .join('')}
         </div>
+
+        ${renderTravelAdvisoryCard(theme.id, isAr)}
       </div>
+    `;
+  }
+
+  function renderTravelAdvisoryCard(countryId, isAr) {
+    const adv = (window.ROAMD_ADVISORIES || {})[countryId];
+    const embassies = window.ROAMD_EMBASSIES || {};
+    const unrest = window.ROAMD_UNREST_GUARDRAIL || [];
+    if (!adv) return '';
+    const nat = state.nationality || 'EG';
+    const embObj = embassies[nat]?.[countryId] || null;
+    const embSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${embObj ? embObj.name : `${nat} Embassy in ${countryId}`}`)}`;
+    const em = adv.emergency || {};
+    const statusBadge = adv.status === 'danger'
+      ? 'bg-rose-100 text-rose-800 border-rose-300'
+      : adv.status === 'caution'
+        ? 'bg-amber-100 text-amber-900 border-amber-300'
+        : 'bg-emerald-100 text-emerald-900 border-emerald-300';
+    return `
+      <section class="bg-white/95 rounded-3xl border border-stone-200/85 p-6 sm:p-8 shadow-xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-[0.18em] text-stone-400">${isAr ? 'قواعد الدخول، السلامة، والطوارئ' : 'Entry Rules, Safety Tips & Emergency Contacts'}</div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 mt-0.5">${isAr ? 'التأشيرات، المسموح والممنوع، السفارة والطوارئ' : 'Visa, Customs, Dos & Don’ts & Embassy Routing'}</h3>
+          </div>
+          <span class="self-start sm:self-auto px-3.5 py-1.5 rounded-full border text-xs font-bold ${statusBadge}">
+            ${adv.status === 'danger' ? '⛔' : adv.status === 'caution' ? '⚠️' : '✅'} ${esc(isAr ? adv.statusAr : adv.statusEn)}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-900">🛂 ${isAr ? 'التأشيرة وقواعد الدخول' : 'Visa & Entry Rules'}</span>
+              ${adv.visaUrl ? `<a href="${adv.visaUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold text-sky-700 hover:underline">${isAr ? 'الموقع الرسمي ↗' : 'Official Portal ↗'}</a>` : ''}
+            </div>
+            <p class="text-sm text-stone-700 leading-relaxed">${esc(isAr ? adv.visaAr : adv.visaEn)}</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-900">🩺 ${isAr ? 'المتطلبات الطبية والتطعيمات' : 'Medical & Health Entry'}</div>
+            <p class="text-sm text-stone-700 leading-relaxed">${esc(isAr ? adv.medicalAr : adv.medicalEn)}</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-900">✓ ${isAr ? 'المسموح به & نصائح افعل (Do’s)' : 'Allowed & Smart Do’s'}</div>
+            <p class="text-sm text-stone-700 leading-relaxed">${esc(isAr ? adv.allowedAr : adv.allowedEn)} ${esc(isAr ? adv.dosAr : adv.dosEn)}</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/90 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-900">⛔ ${isAr ? 'الممنوع & تجنّب (Don’ts & Late-Night)' : 'Prohibited & Avoid (Don’ts & Late-Night)'}</div>
+            <p class="text-sm text-stone-800 leading-relaxed">${esc(isAr ? adv.prohibitedAr : adv.prohibitedEn)} ${esc(isAr ? adv.dontsAr : adv.dontsEn)}</p>
+          </div>
+        </div>
+
+        <!-- Emergency Dial Bar & Nationality-Routed Embassy / Consulate -->
+        <div class="p-5 rounded-2xl bg-stone-50 border border-stone-200/90 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-stone-900">🆘 ${isAr ? 'أرقام الطوارئ وتوجيه السفارة حسب جنسيتك' : 'Emergency Numbers & Embassy Routing by Nationality'}</div>
+              <div class="flex flex-wrap gap-2 mt-2 text-xs font-bold">
+                ${em.police ? `<a href="tel:${em.police}" class="px-3 py-1 rounded-full bg-white border border-stone-300 text-stone-900 hover:border-stone-900">🚔 ${isAr ? 'الشرطة' : 'Police'}: ${num(em.police)}</a>` : ''}
+                ${em.ambulance ? `<a href="tel:${em.ambulance}" class="px-3 py-1 rounded-full bg-white border border-stone-300 text-rose-700 hover:border-rose-700">🚑 ${isAr ? 'الإسعاف' : 'Ambulance'}: ${num(em.ambulance)}</a>` : ''}
+                ${em.touristPolice ? `<a href="tel:${em.touristPolice}" class="px-3 py-1 rounded-full bg-white border border-stone-300 text-teal-800 hover:border-teal-800">🛡️ ${isAr ? 'شرطة السياحة' : 'Tourist Police'}: ${num(em.touristPolice)}</a>` : ''}
+                ${em.fire ? `<a href="tel:${em.fire}" class="px-3 py-1 rounded-full bg-white border border-stone-300 text-amber-800 hover:border-amber-800">🚒 ${isAr ? 'المطافئ' : 'Fire'}: ${num(em.fire)}</a>` : ''}
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 shrink-0">
+              <span>${isAr ? 'جنسيتك:' : 'Your Nationality:'}</span>
+              <select onchange="Roamd.setNationality(this.value)" class="px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-900 outline-none cursor-pointer">
+                ${Object.entries(embassies)
+                  .map(([code, info]) => `<option value="${code}" ${nat === code ? 'selected' : ''}>${isAr ? info.labelAr : info.labelEn}</option>`)
+                  .join('')}
+              </select>
+            </label>
+          </div>
+          ${
+            embObj
+              ? `<div class="pt-3 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-3 text-sm">
+                  <div>
+                    <div class="font-semibold text-stone-900">🏛️ ${esc(embObj.name)}</div>
+                    <div class="text-xs text-stone-500">${isAr ? 'للطوارئ القنصلية وجوازات السفر' : '24/7 consular assistance & passport emergencies'}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <a href="tel:${esc(embObj.phone.replace(/\s+/g, ''))}" class="px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-bold">📞 ${esc(embObj.phone)}</a>
+                    <a href="${embSearchUrl}" target="_blank" rel="noopener" class="px-4 py-2 rounded-full border border-stone-300 bg-white text-stone-800 text-xs font-semibold hover:border-stone-900">📍 ${isAr ? 'موقع السفارة ↗' : 'Embassy Map ↗'}</a>
+                  </div>
+                </div>`
+              : ''
+          }
+        </div>
+
+        <div class="p-4 rounded-2xl bg-rose-950 text-rose-50 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-300">🚨 ${isAr ? 'حماية السلامة — مناطق النزاع والاضطرابات (مستبعدة تلقائياً)' : 'Safety Guardrail · Active Unrest & Danger Zones (Never Recommended)'}</div>
+            <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-rose-200 hover:underline">${isAr ? 'تحذيرات السفر العالمية ↗' : 'Live Travel Advisories ↗'}</a>
+          </div>
+          <p class="text-xs text-rose-100/90">${esc(isAr ? adv.unrestZonesAr : adv.unrestZonesEn)}</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${unrest
+              .map((z) => `<span class="px-2.5 py-1 rounded-full bg-rose-900/90 border border-rose-700 text-[11px] font-semibold text-rose-100">⛔ ${esc(isAr ? z.nameAr : z.nameEn)} — ${esc(isAr ? z.reasonAr : z.reasonEn)}</span>`)
+              .join('')}
+          </div>
+        </div>
+      </section>
     `;
   }
 
@@ -1537,6 +1644,8 @@
               .join('')}
           </div>
         </section>
+
+        ${renderTravelAdvisoryCard('egypt', isAr)}
       </div>
     `;
   }
@@ -1604,9 +1713,21 @@
             const nights = Math.max(1, Math.round((new Date(checkout + 'T00:00:00') - new Date(checkin + 'T00:00:00')) / 86400000) || state.nightsPerTrip || 3);
             return `
               <section class="bg-white/95 rounded-2xl border border-orange-200/80 px-4 sm:px-5 py-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-stone-700">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-stone-700">
                   <span class="px-2.5 py-1 rounded-full bg-orange-50 text-[#B8502D] border border-orange-200/80">${num(nights)} ${t('tfNights')}</span>
                   <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80">${esc(getPartySummary())}</span>
+                  ${(() => {
+                    const daysLeft = Math.ceil((new Date(checkin + 'T00:00:00') - new Date()) / 86400000);
+                    const cdText = daysLeft > 0
+                      ? (state.lang === 'ar' ? `⏳ باقي ${num(daysLeft)} يوم` : `⏳ ${daysLeft}d countdown`)
+                      : daysLeft >= -nights
+                        ? (state.lang === 'ar' ? '✈️ الرحلة جارية الآن' : '✈️ Happening now')
+                        : (state.lang === 'ar' ? '✓ رحلة سابقة' : '✓ Past date');
+                    return `<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80">${cdText}</span>`;
+                  })()}
+                  <button type="button" onclick="Roamd.exportCalendarIcs('${ep.id}')" class="px-2.5 py-1 rounded-full bg-stone-900 hover:bg-stone-800 text-white cursor-pointer transition-colors">
+                    📅 ${state.lang === 'ar' ? 'أضف للتقويم (.ics)' : 'Add to Calendar'}
+                  </button>
                 </div>
                 <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
                   <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-semibold text-stone-700">
@@ -1678,6 +1799,23 @@
                   </div>
                 </div>
                 <div id="roamdTripMap" class="w-full h-64 sm:h-72 z-10"></div>
+                ${(() => {
+                  const sun = computeGoldenHour(ep);
+                  const isAr = state.lang === 'ar';
+                  return `
+                    <div class="px-5 sm:px-6 py-3.5 bg-gradient-to-r from-amber-50/90 via-orange-50/70 to-indigo-50/60 border-t border-amber-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div class="font-bold text-amber-950 flex items-center gap-1.5">
+                        <span>☀️</span>
+                        <span>${isAr ? 'ساعة الضوء الذهبي للتصوير:' : 'Golden Hour & Magic-Light Clock:'}</span>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 font-semibold">
+                        <span class="px-2.5 py-1 rounded-full bg-white/90 border border-amber-200 text-amber-900">${isAr ? 'الشروق' : 'Sunrise'} ${num(sun.sunrise)}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-amber-100/90 border border-amber-300 text-amber-950">${isAr ? 'الذهبية مساءً' : 'Golden Hour'} ${num(sun.goldenStart)}–${num(sun.sunset)}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-indigo-100/80 border border-indigo-200 text-indigo-900">${isAr ? 'الساعة الزرقاء' : 'Blue Hour'} ${num(sun.sunset)}–${num(sun.blueEnd)}</span>
+                      </div>
+                    </div>
+                  `;
+                })()}
               </section>
             `;
           })()}
@@ -2029,6 +2167,31 @@
             <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold cursor-pointer shrink-0">${t('addSouvenirBtn')}</button>
           </form>
         </div>
+
+        <!-- Local Artisans & Makers Spotlight (Support Authentic Workmanship) -->
+        ${(() => {
+          const art = (window.ROAMD_ARTISANS || {})[ep.id];
+          if (!art) return '';
+          const pinUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(art.mapQuery)}`;
+          return `
+            <div class="lg:col-span-2 bg-gradient-to-br from-stone-900 to-stone-800 text-white rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-md">
+              <div class="space-y-2 max-w-2xl">
+                <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">
+                  <span>🏺 ${isAr ? 'ادعم الحرفيين المحليين' : 'Support Local Workmanship · Artisan Spotlight'}</span>
+                </div>
+                <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-white">${esc(isAr ? art.makerAr : art.makerEn)}</h3>
+                <p class="text-sm text-stone-300 leading-relaxed">${esc(isAr ? art.storyAr : art.storyEn)}</p>
+                <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                  <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-200 font-semibold">${isAr ? 'سعر عادل:' : 'Fair local price:'} ${esc(art.fairPrice)}</span>
+                  <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-stone-200">✋ ${esc(isAr ? art.workshopAr : art.workshopEn)}</span>
+                </div>
+              </div>
+              <a href="${pinUrl}" target="_blank" rel="noopener" class="shrink-0 px-5 py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-bold text-center transition-colors">
+                📍 ${isAr ? 'موقع الورشة على الخريطة ↗' : 'Direct Workshop Pin ↗'}
+              </a>
+            </div>
+          `;
+        })()}
       </div>
     `;
   }
@@ -2629,6 +2792,45 @@
     }
   }
 
+  function computeGoldenHour(ep) {
+    const meta = (window.ROAMD_MAP_META || {})[ep.id];
+    const [lat, lon] = meta?.coords || [30.0444, 31.2357];
+    const { checkin } = getTripDates(ep);
+    const dt = new Date(checkin + 'T12:00:00Z');
+    const start = new Date(Date.UTC(dt.getUTCFullYear(), 0, 0));
+    const doy = Math.floor((dt - start) / 86400000) || 15;
+    const rad = Math.PI / 180;
+    const decl = 23.44 * Math.sin(rad * ((360 / 365) * (doy - 81)));
+    const cosH = Math.max(-1, Math.min(1, -Math.tan(lat * rad) * Math.tan(decl * rad)));
+    const halfDayHrs = (Math.acos(cosH) / rad) / 15;
+    const solarNoonLocal = 12 + (30 - lon) / 15; // Egypt UTC+2 meridian = 30°E
+    const fmtHr = (h) => {
+      const totalMin = Math.round(((h + 24) % 24) * 60);
+      const hh = Math.floor(totalMin / 60);
+      const mm = String(totalMin % 60).padStart(2, '0');
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 || 12;
+      return `${h12}:${mm} ${ampm}`;
+    };
+    const rise = solarNoonLocal - halfDayHrs;
+    const set = solarNoonLocal + halfDayHrs;
+    return {
+      sunrise: fmtHr(rise),
+      goldenStart: fmtHr(set - 0.85),
+      sunset: fmtHr(set),
+      blueEnd: fmtHr(set + 0.45),
+    };
+  }
+
+  function getEarnedStamps() {
+    return EPISODES.filter((ep) => {
+      const completed = state.episodeStatus[ep.id] === 'Completed';
+      const hasVisited = getEpisodePlaces(ep).some((p) => state.visitedPlaces[p.id]);
+      const hasPhotos = photos.some((ph) => ph.episodeId === ep.id);
+      return completed || hasVisited || hasPhotos;
+    });
+  }
+
   // ---------- View 5: Traveler Profile Dashboard ----------
   function renderProfileView() {
     const isAr = state.lang === 'ar';
@@ -2640,9 +2842,11 @@
     );
     const visitedCount = Object.values(state.visitedPlaces || {}).filter(Boolean).length;
     const completedTrips = Object.values(state.episodeStatus || {}).filter((s) => s === 'Completed').length + (state.pastTrips || []).length;
+    const earnedStamps = getEarnedStamps();
     const trash = state.trash || [];
     const tabs = [
       { id: 'overview', label: isAr ? 'الملف والسجل' : 'Overview & History' },
+      { id: 'passport', label: `🛂 ${isAr ? 'جواز السفر' : 'Passport'} (${num(earnedStamps.length)}/${num(EPISODES.length)})` },
       { id: 'stays', label: `${isAr ? 'الفنادق والحجوزات' : 'Hotels & Bookings'} (${num(allBookings.length)})` },
       { id: 'settings', label: isAr ? 'الإعدادات والحساب' : 'Settings & Account' },
       { id: 'trash', label: `${isAr ? 'المحذوفات' : 'Trash'} (${num(trash.length)})` },
@@ -2721,6 +2925,34 @@
                   }
                 </div>
               </div>`
+            : state.profileTab === 'passport'
+              ? `<div class="bg-[#FAF6EE] rounded-3xl border-2 border-amber-900/20 p-6 sm:p-8 space-y-6">
+                  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-900/15 pb-4">
+                    <div>
+                      <div class="text-[11px] font-mono uppercase tracking-[0.25em] text-amber-900/70">${isAr ? 'جواز سفر رقمي · مجموعة الأختام' : 'DIGITAL TRAVEL PASSPORT · STAMPBOOK'}</div>
+                      <h2 class="font-editorial text-3xl font-semibold text-stone-900 mt-1">${isAr ? 'أختام رحلاتك في ٢٠٢٧' : 'Your 2027 Season Stamps'}</h2>
+                    </div>
+                    <span class="px-4 py-1.5 rounded-full bg-amber-900 text-amber-50 text-xs font-bold">${num(earnedStamps.length)} / ${num(EPISODES.length)} ${isAr ? 'ختم' : 'Stamps Earned'}</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    ${EPISODES.map((ep, idx) => {
+                      const lbl = epLabel(ep);
+                      const earned = earnedStamps.some((e) => e.id === ep.id);
+                      const ink = CITY_ACCENTS[ep.id]?.accent || '#B8502D';
+                      const rot = ((idx % 5) - 2) * 3;
+                      return `
+                        <button type="button" onclick="Roamd.openEpisode('${ep.id}')" class="p-4 rounded-2xl border flex flex-col items-center justify-center text-center gap-2 transition-all cursor-pointer ${earned ? 'bg-white border-amber-900/20 shadow-xs hover:shadow-md' : 'bg-stone-100/60 border-dashed border-stone-300 opacity-55 hover:opacity-85'}">
+                          <div class="w-24 h-24 rounded-full border-[3px] border-dashed flex flex-col items-center justify-center p-2" style="border-color:${earned ? ink : '#A8A29E'}; color:${earned ? ink : '#78716C'}; transform:rotate(${rot}deg);">
+                            <span class="text-[9px] font-mono font-bold uppercase tracking-widest">${esc(lbl.monthShort)} 2027</span>
+                            <span class="font-editorial text-sm font-bold leading-tight mt-0.5">${esc(lbl.gov.split('(')[0].trim())}</span>
+                            <span class="text-[9px] font-mono mt-0.5">${earned ? '★ STAMPED' : 'LOCKED'}</span>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  <p class="text-xs text-stone-500">${isAr ? 'يُختم جواز سفرك تلقائياً عند إتمام أي رحلة أو تسجيل معلم أو حفظ صورة فيها.' : 'Stamps unlock automatically when you mark a chapter Completed, check off a landmark, or log a photo memory.'}</p>
+                </div>`
             : state.profileTab === 'stays'
               ? `<div class="bg-white rounded-3xl border border-stone-200/80 p-6 space-y-4">
                   <div class="flex items-center justify-between">
@@ -2924,6 +3156,7 @@
     setTravelMode(m) { state.travelMode = m; state.openFilterMenu = null; saveState(); render(); },
     setScopeMode(s) { state.scopeMode = s; state.openFilterMenu = null; saveState(); render(); },
     setResidency(r) { state.residency = r; state.openFilterMenu = null; saveState(); render(); },
+    setNationality(n) { state.nationality = n; saveState(); render(); },
     toggleMap() { state.showMap = !state.showMap; saveState(); render(); },
     toggleParty(key) {
       state.party[key] = !state.party[key];
@@ -3550,6 +3783,42 @@
         if (btn) { btn.disabled = false; btn.classList.remove('opacity-50'); }
         if (optBox) optBox.classList.remove('opacity-60', 'pointer-events-none');
       }
+    },
+    exportCalendarIcs(epId) {
+      const ep = getEpisode(epId);
+      const lbl = epLabel(ep);
+      const { checkin, checkout } = getTripDates(ep);
+      const dtStart = checkin.replace(/-/g, '');
+      const endDate = new Date(checkout + 'T00:00:00');
+      endDate.setDate(endDate.getDate() + 1);
+      const dtEnd = endDate.toISOString().slice(0, 10).replace(/-/g, '');
+      const uid = `${ep.id}-${dtStart}@roamd.web.app`;
+      const topSpots = getEpisodePlaces(ep).slice(0, 4).map((p) => p.name).join(', ');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//roamd//Seasonal Travel Planner//EN',
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+        `DTSTART;VALUE=DATE:${dtStart}`,
+        `DTEND;VALUE=DATE:${dtEnd}`,
+        `SUMMARY:roamd — ${lbl.gov} (${lbl.month})`,
+        `LOCATION:${ep.governorate}, Egypt`,
+        `DESCRIPTION:Highlights: ${topSpots}. View full plan at https://roamd.web.app/?trip=${ep.id}&from=${checkin}&to=${checkout}`,
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `roamd-${ep.id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(state.lang === 'ar' ? 'تم تحميل ملف التقويم (.ics)' : 'Calendar event (.ics) downloaded');
     },
     exportBackup() { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'roamd-backup.json'; a.click(); URL.revokeObjectURL(url); showToast('Backup exported'); },
   };
