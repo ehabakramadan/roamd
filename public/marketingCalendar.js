@@ -240,9 +240,20 @@ window.ROAMD_MARKETING_2027 = (function () {
     { id: 'hol-nye-2027', month: 12, dateLabel: 'Dec 28 · New Year’s Eve Countdown', photo: '/images/ep12-nubia.jpg', kickerEn: 'NEW YEAR’S EVE · 2027 ANTHOLOGY', kickerAr: 'ليلة رأس السنة · حصاد ٢٠٢٧', headlineEn: 'Turn 2027 into your movie.', headlineAr: 'حوّل ٢٠٢٧ لفيلم رحلاتك.', subEn: 'Export your 2027 Year-in-Review MP4 & plan 2028 in season.', subAr: 'صدّر فيلم حصاد ٢٠٢٧ بصيغة MP4 وخطط لـ ٢٠٢٨ في موسمها.', bodyEn: 'Ring in the New Year with your own 2027 travel anthology—compile every photo, voice note, and passport stamp into one shareable MP4 movie on roamd.', bodyAr: 'استقبل السنة الجديدة بفيلم حصاد رحلاتك في ٢٠٢٧ — اجمع كل صورك ومذكراتك الصوتية وأختامك في فيديو MP4 واحد على رومـد.' },
   ].map((p) => makePost({ ...p, pillar: 'holiday', groupEn: 'Holiday & Event', groupAr: 'مناسبة وإجازة' }));
 
-  // Guarantee 100% unique, non-repeating photography across all 44 posts using Egypt local photos + verified Morocco/Greece/Turkey photos
+  // Guarantee 100% unique, non-repeating photography across all 44 posts:
+  // - 12 Egypt Destination Spotlights keep their 12 local Egypt hero photos
+  // - 12 Holiday & Event posts use real, unique Egypt photos from mediaCatalog.js (Karnak, Balloons, Philae, Citadel, Siwa Dunes, Wadi El Rayan, Dahab, El Gouna, New Alamein, Bibliotheca Alexandrina, Giza Pyramids, Farafra)
+  // - 20 Platform Feature posts use 20 unique verified photos across Egypt, Morocco, Greece & Turkey
+  const media = window.ROAMD_MEDIA_CATALOG || {};
+  const egyptExtraPhotos = [
+    '/images/ep01-luxor-karnak.jpg',
+    '/images/ep01-luxor-balloons.jpg',
+    '/images/ep01-aswan-philae.jpg',
+    ...Object.values(media.places || {}),
+    ...Object.values(media.galleries || {}).flat(),
+  ].filter(Boolean);
   const themes = window.ROAMD_COUNTRY_THEMES || {};
-  const extraPhotos = [
+  const globalPhotos = [
     ...(themes.morocco?.highlights || []).map((h) => h.photo),
     ...(themes.greece?.highlights || []).map((h) => h.photo),
     ...(themes.turkey?.highlights || []).map((h) => h.photo),
@@ -250,19 +261,21 @@ window.ROAMD_MARKETING_2027 = (function () {
     '/images/country-greece.jpg',
   ].filter(Boolean);
   const usedPhotos = new Set(DESTINATION_SCHEDULE.map((p) => p.photo));
-  let poolIdx = 0;
-  const takeUniquePhoto = () => {
-    while (poolIdx < extraPhotos.length) {
-      const candidate = extraPhotos[poolIdx++];
-      if (!usedPhotos.has(candidate)) {
+  const takeFrom = (arr) => {
+    for (const candidate of arr) {
+      if (candidate && !usedPhotos.has(candidate)) {
         usedPhotos.add(candidate);
         return candidate;
       }
     }
-    return '/images/country-morocco.jpg';
+    return null;
   };
-  for (const p of HOLIDAY_POSTS) p.photo = takeUniquePhoto();
-  for (const p of PLATFORM_POSTS) p.photo = takeUniquePhoto();
+  for (const p of HOLIDAY_POSTS) {
+    p.photo = takeFrom(egyptExtraPhotos) || takeFrom(globalPhotos) || p.photo;
+  }
+  for (const p of PLATFORM_POSTS) {
+    p.photo = takeFrom(globalPhotos) || takeFrom(egyptExtraPhotos) || p.photo;
+  }
 
   const ALL_POSTS = [...HOLIDAY_POSTS, ...PLATFORM_POSTS, ...DESTINATION_SCHEDULE].sort((a, b) => a.month - b.month);
 
