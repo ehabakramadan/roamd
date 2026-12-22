@@ -182,6 +182,11 @@
       pastTrips: [],
       showPastTripForm: false,
       companionsMenuOpen: false,
+      openFilterMenu: null,
+      profileMenuOpen: false,
+      profileTab: 'overview',
+      profile: { displayName: '', homeCity: 'Cairo', bio: '', avatar: '' },
+      trash: [],
     };
   }
   function loadState() {
@@ -839,11 +844,62 @@
               ${['EGP', 'USD', 'EUR', 'GBP'].map((c) => `<option value="${c}" ${state.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
             </select>
 
-            <button onclick="Roamd.openSignIn()" class="text-sm font-semibold px-4 py-2 rounded-full transition-colors cursor-pointer ${
-              isFounder ? 'bg-theme-soft text-theme-accent border border-theme-accent/30' : 'bg-stone-900 text-stone-50 hover:bg-stone-800'
-            }">
-              ${isFounder ? t('founder') : state.userEmail ? esc(state.userEmail.split('@')[0]) : t('signIn')}
-            </button>
+            <div class="relative" data-profile-box="1">
+              ${
+                state.userEmail
+                  ? `<button type="button" onclick="Roamd.toggleProfileMenu()" class="flex items-center gap-2 ps-1.5 pe-3 py-1 rounded-full border transition-colors cursor-pointer ${
+                      isFounder ? 'bg-theme-soft text-theme-accent border-theme-accent/30' : 'bg-white text-stone-900 border-stone-300/80 hover:border-stone-500'
+                    }">
+                      ${
+                        state.profile?.avatar
+                          ? `<img src="${state.profile.avatar}" class="w-7 h-7 rounded-full object-cover" />`
+                          : `<span class="w-7 h-7 rounded-full bg-stone-900 text-white text-xs font-bold flex items-center justify-center uppercase">${esc((state.profile?.displayName || state.userEmail || 'R')[0])}</span>`
+                      }
+                      <span class="hidden sm:inline text-sm font-semibold max-w-[110px] truncate">${esc(state.profile?.displayName || (isFounder ? t('founder') : state.userEmail.split('@')[0]))}</span>
+                      <svg class="w-3.5 h-3.5 opacity-70 transition-transform ${state.profileMenuOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    ${
+                      state.profileMenuOpen
+                        ? `<div class="absolute end-0 mt-2 w-60 bg-white rounded-2xl border border-stone-200 shadow-2xl p-2 space-y-0.5 z-40 fade-soft text-start">
+                            <div class="px-3 py-2.5 border-b border-stone-100 mb-1">
+                              <div class="text-sm font-semibold text-stone-900 truncate">${esc(state.profile?.displayName || (isFounder ? t('founder') : state.userEmail.split('@')[0]))}</div>
+                              <div class="text-xs text-stone-500 truncate">${esc(state.userEmail)}</div>
+                            </div>
+                            <button type="button" onclick="Roamd.openProfile('overview')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'ملفي الشخصي' : 'My Profile'}</span>
+                            </button>
+                            <button type="button" onclick="Roamd.openProfile('stays')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'الفنادق والحجوزات' : 'Hotels & Bookings'}</span>
+                              <span class="text-xs text-stone-400">${num(Object.values(state.bookings || {}).reduce((a, b) => a + (b?.length || 0), 0))}</span>
+                            </button>
+                            <button type="button" onclick="Roamd.go('vault')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'سجل الرحلات والذكريات' : 'History & Memories'}</span>
+                              <span class="text-xs text-stone-400">${num(photos.length)}</span>
+                            </button>
+                            <button type="button" onclick="Roamd.openProfile('settings')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'الإعدادات والحساب' : 'Settings'}</span>
+                            </button>
+                            <button type="button" onclick="Roamd.toggleLang()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'اللغة' : 'Language'}</span>
+                              <span class="text-xs font-semibold text-theme-accent">${state.lang === 'ar' ? 'العربية → EN' : 'EN → عربي'}</span>
+                            </button>
+                            <button type="button" onclick="Roamd.openProfile('trash')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'سلة المحذوفات' : 'Trash'}</span>
+                              ${(state.trash || []).length ? `<span class="text-xs font-semibold text-rose-600">${num(state.trash.length)}</span>` : '<span class="text-xs text-stone-400">0</span>'}
+                            </button>
+                            <div class="pt-1 mt-1 border-t border-stone-100">
+                              <button type="button" onclick="Roamd.signOut()" class="w-full text-start px-3 py-2 rounded-xl hover:bg-rose-50 text-sm font-semibold text-rose-700 cursor-pointer">
+                                ${t('signOut')}
+                              </button>
+                            </div>
+                          </div>`
+                        : ''
+                    }`
+                  : `<button onclick="Roamd.openSignIn()" class="text-sm font-semibold px-4 py-2 rounded-full transition-colors cursor-pointer bg-stone-900 text-stone-50 hover:bg-stone-800">
+                      ${t('signIn')}
+                    </button>`
+              }
+            </div>
           </div>
         </div>
       </header>
@@ -1083,45 +1139,95 @@
             </div>
           </div>
 
-          <!-- Sleek Color-Coded Editorial Dropdown Filters (2 Columns on Mobile · 3 Columns on Desktop) -->
+          <!-- Sleek Color-Coded Editorial Box Dropdown Filters (2 Columns on Mobile · 3 Columns on Desktop · Unified Companions-Style Popovers) -->
+          ${(() => {
+            const renderBoxMenu = (id, label, valueText, options, onSelectFn, palette) => {
+              const isOpen = state.openFilterMenu === id;
+              return `
+                <div class="relative space-y-1.5" data-filter-box="${id}">
+                  <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${palette.label} truncate">
+                    <span class="w-2 h-2 rounded-full ${palette.dot} shrink-0"></span>${label}
+                  </span>
+                  <button type="button" onclick="Roamd.toggleFilterMenu('${id}')" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl border ${palette.trigger} text-xs sm:text-sm font-semibold text-stone-900 flex items-center justify-between gap-2 cursor-pointer transition-colors text-start">
+                    <span class="truncate">${esc(valueText)}</span>
+                    <svg class="w-4 h-4 ${palette.chevron} shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  </button>
+                  ${
+                    isOpen
+                      ? `<div class="absolute z-30 mt-2 inset-x-0 min-w-[200px] bg-white rounded-2xl border ${palette.menuBorder} shadow-2xl p-3 space-y-1 fade-soft">
+                          ${options
+                            .map(([val, optLabel, active]) => `
+                              <button type="button" onclick="${onSelectFn(val)}" class="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl ${active ? palette.rowActive : palette.rowHover} text-start cursor-pointer transition-colors">
+                                <span class="text-xs sm:text-sm ${active ? 'font-semibold text-stone-950' : 'font-medium text-stone-700'}">${esc(optLabel)}</span>
+                                <span class="w-4 h-4 rounded-md border flex items-center justify-center text-[10px] font-bold shrink-0 ${active ? palette.checkActive : 'border-stone-300 bg-white text-transparent'}">✓</span>
+                              </button>`)
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `;
+            };
+
+            const tfMap = { '1w': t('tf1w'), '2w': t('tf2w'), '1m': t('tf1m'), '2m': t('tf2m'), year: t('tfYear'), custom: t('tfCustom') };
+            const budgetMap = { all: t('bAll'), low: t('bLow'), mid: t('bMid'), high: t('bHigh') };
+            const styleMap = { bleisure: t('mBleisure'), leisure: t('mLeisure') };
+            const scopeMap = { global: t('sGlobal'), egypt: t('sEgypt') };
+            const resMap = { eg: t('resEg'), intl: t('resIntl') };
+
+            return `
           <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-            <!-- 1. Trip Duration (Terracotta · Ascending 1w -> Full Year + Custom Dates) -->
-            <label class="block space-y-1.5">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B8502D] truncate">
-                <span class="w-2 h-2 rounded-full bg-[#B8502D] shrink-0"></span>${t('tfLabel')}
-              </span>
-              <select onchange="Roamd.setTimeframe(this.value)" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl border border-orange-200/90 bg-orange-50/70 hover:bg-orange-50 focus:bg-white focus:border-[#B8502D] text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
-                ${[['1w', t('tf1w')], ['2w', t('tf2w')], ['1m', t('tf1m')], ['2m', t('tf2m')], ['year', t('tfYear')], ['custom', t('tfCustom')]]
-                  .map(([k, lbl]) => `<option value="${k}" ${state.timeframe === k ? 'selected' : ''}>${lbl}</option>`)
-                  .join('')}
-              </select>
-            </label>
+            <!-- 1. Trip Duration (Terracotta) -->
+            ${renderBoxMenu(
+              'timeframe',
+              t('tfLabel'),
+              tfMap[state.timeframe] || t('tfYear'),
+              [['1w', t('tf1w')], ['2w', t('tf2w')], ['1m', t('tf1m')], ['2m', t('tf2m')], ['year', t('tfYear')], ['custom', t('tfCustom')]].map(([k, l]) => [k, l, state.timeframe === k]),
+              (v) => `Roamd.setTimeframe('${v}')`,
+              {
+                label: 'text-[#B8502D]',
+                dot: 'bg-[#B8502D]',
+                trigger: 'border-orange-200/90 bg-orange-50/70 hover:bg-orange-50',
+                chevron: 'text-[#B8502D]',
+                menuBorder: 'border-orange-200',
+                rowActive: 'bg-orange-50/90',
+                rowHover: 'hover:bg-orange-50/50',
+                checkActive: 'bg-[#B8502D] border-[#B8502D] text-white',
+              }
+            )}
 
             <!-- 2. Budget Tier (Warm Gold) -->
-            <label class="block space-y-1.5">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 truncate">
-                <span class="w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>${t('budgetTier')}
-              </span>
-              <select onchange="Roamd.setBudgetTier(this.value)" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl border border-amber-200/90 bg-amber-50/70 hover:bg-amber-50 focus:bg-white focus:border-amber-600 text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
-                ${[['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]]
-                  .map(([k, lbl]) => `<option value="${k}" ${state.budgetTier === k ? 'selected' : ''}>${lbl}</option>`)
-                  .join('')}
-              </select>
-            </label>
+            ${renderBoxMenu(
+              'budget',
+              t('budgetTier'),
+              budgetMap[state.budgetTier] || t('bAll'),
+              [['all', t('bAll')], ['low', t('bLow')], ['mid', t('bMid')], ['high', t('bHigh')]].map(([k, l]) => [k, l, state.budgetTier === k]),
+              (v) => `Roamd.setBudgetTier('${v}')`,
+              {
+                label: 'text-amber-700',
+                dot: 'bg-amber-600',
+                trigger: 'border-amber-200/90 bg-amber-50/70 hover:bg-amber-50',
+                chevron: 'text-amber-700',
+                menuBorder: 'border-amber-200',
+                rowActive: 'bg-amber-50/90',
+                rowHover: 'hover:bg-amber-50/50',
+                checkActive: 'bg-amber-600 border-amber-600 text-white',
+              }
+            )}
 
-            <!-- 3. Companions Multi-Select Dropdown (Nile Teal) -->
-            <div class="relative space-y-1.5">
+            <!-- 3. Companions Multi-Select Box Dropdown (Nile Teal) -->
+            <div class="relative space-y-1.5" data-filter-box="companions">
               <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-700">
                 <span class="w-2 h-2 rounded-full bg-teal-600"></span>${t('whosGoing')}
               </span>
-              <button type="button" onclick="Roamd.toggleCompanionsMenu()" class="w-full px-4 py-3 rounded-2xl border border-teal-200/90 bg-teal-50/70 hover:bg-teal-50 text-sm font-semibold text-stone-900 flex items-center justify-between gap-2 cursor-pointer transition-colors text-start">
+              <button type="button" onclick="Roamd.toggleFilterMenu('companions')" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl border border-teal-200/90 bg-teal-50/70 hover:bg-teal-50 text-xs sm:text-sm font-semibold text-stone-900 flex items-center justify-between gap-2 cursor-pointer transition-colors text-start">
                 <span class="truncate">${esc(getPartySummary())}</span>
-                <svg class="w-4 h-4 text-teal-700 shrink-0 transition-transform ${state.companionsMenuOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <svg class="w-4 h-4 text-teal-700 shrink-0 transition-transform ${state.openFilterMenu === 'companions' ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </button>
               ${
-                state.companionsMenuOpen
-                  ? `<div class="absolute z-30 mt-2 inset-x-0 bg-white rounded-2xl border border-teal-200 shadow-2xl p-4 space-y-3 fade-soft">
-                      <div class="space-y-2">
+                state.openFilterMenu === 'companions'
+                  ? `<div class="absolute z-30 mt-2 inset-x-0 min-w-[230px] bg-white rounded-2xl border border-teal-200 shadow-2xl p-4 space-y-3 fade-soft">
+                      <div class="space-y-1.5">
                         ${[['solo', t('pSolo')], ['couple', t('pCouple')], ['children', t('pChildren')], ['parents', t('pParents')], ['friends', t('pFriends')], ['pets', t('pPets')]]
                           .map(
                             ([k, lbl]) => `
@@ -1184,55 +1290,89 @@
                             </div>`
                           : ''
                       }
-                      <button type="button" onclick="Roamd.toggleCompanionsMenu()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">${isAr ? 'تم' : 'Done'}</button>
+                      <button type="button" onclick="Roamd.toggleFilterMenu('companions')" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">${isAr ? 'تم' : 'Done'}</button>
                     </div>`
                   : ''
               }
             </div>
 
             <!-- 4. Travel Style (Mediterranean Indigo) -->
-            <label class="block space-y-1.5">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700">
-                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>${isAr ? 'أسلوب السفر' : 'Travel Style'}
-              </span>
-              <select onchange="Roamd.setTravelMode(this.value)" class="w-full px-4 py-3 rounded-2xl border border-indigo-200/90 bg-indigo-50/70 hover:bg-indigo-50 focus:bg-white focus:border-indigo-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
-                <option value="bleisure" ${state.travelMode === 'bleisure' ? 'selected' : ''}>${t('mBleisure')}</option>
-                <option value="leisure" ${state.travelMode === 'leisure' ? 'selected' : ''}>${t('mLeisure')}</option>
-              </select>
-            </label>
+            ${renderBoxMenu(
+              'style',
+              isAr ? 'أسلوب السفر' : 'Travel Style',
+              styleMap[state.travelMode] || t('mBleisure'),
+              [['bleisure', t('mBleisure')], ['leisure', t('mLeisure')]].map(([k, l]) => [k, l, state.travelMode === k]),
+              (v) => `Roamd.setTravelMode('${v}')`,
+              {
+                label: 'text-indigo-700',
+                dot: 'bg-indigo-600',
+                trigger: 'border-indigo-200/90 bg-indigo-50/70 hover:bg-indigo-50',
+                chevron: 'text-indigo-700',
+                menuBorder: 'border-indigo-200',
+                rowActive: 'bg-indigo-50/90',
+                rowHover: 'hover:bg-indigo-50/50',
+                checkActive: 'bg-indigo-600 border-indigo-600 text-white',
+              }
+            )}
 
             <!-- 5. Scope & Global Rate Checks (Oasis Emerald) -->
-            <label class="block space-y-1.5">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>${isAr ? 'نطاق المقارنة' : 'Destination Scope'}
-              </span>
-              <select onchange="Roamd.setScopeMode(this.value)" class="w-full px-4 py-3 rounded-2xl border border-emerald-200/90 bg-emerald-50/70 hover:bg-emerald-50 focus:bg-white focus:border-emerald-600 text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
-                <option value="global" ${state.scopeMode === 'global' ? 'selected' : ''}>${t('sGlobal')}</option>
-                <option value="egypt" ${state.scopeMode === 'egypt' ? 'selected' : ''}>${t('sEgypt')}</option>
-              </select>
-            </label>
+            ${renderBoxMenu(
+              'scope',
+              isAr ? 'نطاق المقارنة' : 'Destination Scope',
+              scopeMap[state.scopeMode] || t('sGlobal'),
+              [['global', t('sGlobal')], ['egypt', t('sEgypt')]].map(([k, l]) => [k, l, state.scopeMode === k]),
+              (v) => `Roamd.setScopeMode('${v}')`,
+              {
+                label: 'text-emerald-700',
+                dot: 'bg-emerald-600',
+                trigger: 'border-emerald-200/90 bg-emerald-50/70 hover:bg-emerald-50',
+                chevron: 'text-emerald-700',
+                menuBorder: 'border-emerald-200',
+                rowActive: 'bg-emerald-50/90',
+                rowHover: 'hover:bg-emerald-50/50',
+                checkActive: 'bg-emerald-600 border-emerald-600 text-white',
+              }
+            )}
 
             <!-- 6. Residency Pricing & Monthly Pace (Desert Rose & Sky) -->
             <div class="grid grid-cols-2 gap-2">
-              <label class="block space-y-1.5">
-                <span class="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-rose-700 truncate">
-                  <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>${t('residencyLabel')}
-                </span>
-                <select onchange="Roamd.setResidency(this.value)" class="w-full px-2.5 sm:px-3 py-2.5 sm:py-3 rounded-2xl border border-rose-200/90 bg-rose-50/70 hover:bg-rose-50 focus:bg-white focus:border-rose-600 text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
-                  <option value="eg" ${state.residency === 'eg' ? 'selected' : ''}>${t('resEg')}</option>
-                  <option value="intl" ${state.residency === 'intl' ? 'selected' : ''}>${t('resIntl')}</option>
-                </select>
-              </label>
-              <label class="block space-y-1.5">
-                <span class="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-sky-700 truncate">
-                  <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>${isAr ? 'المدة / شهر' : 'Pace'}
-                </span>
-                <select onchange="Roamd.setNights(Number(this.value))" class="w-full px-2.5 sm:px-3 py-2.5 sm:py-3 rounded-2xl border border-sky-200/90 bg-sky-50/70 hover:bg-sky-50 focus:bg-white focus:border-sky-600 text-xs sm:text-sm font-semibold text-stone-900 outline-none cursor-pointer transition-colors">
-                  ${[2, 3, 5, 7].map((n) => `<option value="${n}" ${state.nightsPerTrip === n ? 'selected' : ''}>${num(n)} ${t('nightsMo')}</option>`).join('')}
-                </select>
-              </label>
+              ${renderBoxMenu(
+                'residency',
+                t('residencyLabel'),
+                resMap[state.residency] || t('resEg'),
+                [['eg', t('resEg')], ['intl', t('resIntl')]].map(([k, l]) => [k, l, state.residency === k]),
+                (v) => `Roamd.setResidency('${v}')`,
+                {
+                  label: 'text-rose-700',
+                  dot: 'bg-rose-600',
+                  trigger: 'border-rose-200/90 bg-rose-50/70 hover:bg-rose-50',
+                  chevron: 'text-rose-700',
+                  menuBorder: 'border-rose-200',
+                  rowActive: 'bg-rose-50/90',
+                  rowHover: 'hover:bg-rose-50/50',
+                  checkActive: 'bg-rose-600 border-rose-600 text-white',
+                }
+              )}
+              ${renderBoxMenu(
+                'pace',
+                isAr ? 'المدة / شهر' : 'Pace',
+                `${num(state.nightsPerTrip)} ${t('nightsMo')}`,
+                [2, 3, 5, 7].map((n) => [String(n), `${num(n)} ${t('nightsMo')}`, state.nightsPerTrip === n]),
+                (v) => `Roamd.setNights(${v})`,
+                {
+                  label: 'text-sky-700',
+                  dot: 'bg-sky-600',
+                  trigger: 'border-sky-200/90 bg-sky-50/70 hover:bg-sky-50',
+                  chevron: 'text-sky-700',
+                  menuBorder: 'border-sky-200',
+                  rowActive: 'bg-sky-50/90',
+                  rowHover: 'hover:bg-sky-50/50',
+                  checkActive: 'bg-sky-600 border-sky-600 text-white',
+                }
+              )}
             </div>
-          </div>
+          </div>`;
+          })()}
 
           ${
             state.timeframe === 'custom'
@@ -2300,6 +2440,7 @@
     else if (state.view === 'trip') body = renderTripHub();
     else if (state.view === 'vault') body = renderMemoryVault();
     else if (state.view === 'studio') body = renderSocialStudio();
+    else if (state.view === 'profile') body = renderProfileView();
     else body = renderStoryboard();
 
     root.innerHTML = `
@@ -2322,6 +2463,153 @@
       initTripMap();
       enableDragScroll(document.getElementById('roamdGalleryTrack'));
     }
+  }
+
+  // ---------- View 5: Traveler Profile Dashboard ----------
+  function renderProfileView() {
+    const isAr = state.lang === 'ar';
+    const isFounder = (state.userEmail || '').toLowerCase() === FOUNDER_EMAIL;
+    const prof = state.profile || {};
+    const displayName = prof.displayName || (isFounder ? t('founder') : (state.userEmail ? state.userEmail.split('@')[0] : (isAr ? 'مسافر' : 'Traveler')));
+    const allBookings = Object.entries(state.bookings || {}).flatMap(([epId, list]) =>
+      (list || []).map((b) => ({ ...b, epId, epName: epLabel(getEpisode(epId)).gov }))
+    );
+    const visitedCount = Object.values(state.visitedPlaces || {}).filter(Boolean).length;
+    const completedTrips = Object.values(state.episodeStatus || {}).filter((s) => s === 'Completed').length + (state.pastTrips || []).length;
+    const trash = state.trash || [];
+    const tabs = [
+      { id: 'overview', label: isAr ? 'الملف والسجل' : 'Overview & History' },
+      { id: 'stays', label: `${isAr ? 'الفنادق والحجوزات' : 'Hotels & Bookings'} (${num(allBookings.length)})` },
+      { id: 'settings', label: isAr ? 'الإعدادات والحساب' : 'Settings & Account' },
+      { id: 'trash', label: `${isAr ? 'المحذوفات' : 'Trash'} (${num(trash.length)})` },
+    ];
+
+    return `
+      <main class="max-w-5xl mx-auto px-5 sm:px-8 py-10 space-y-8 fade-soft">
+        <section class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div class="flex items-center gap-5">
+            <label class="relative group cursor-pointer shrink-0">
+              ${
+                prof.avatar
+                  ? `<img src="${prof.avatar}" class="w-20 h-20 rounded-full object-cover border-2 border-theme-accent/40" />`
+                  : `<div class="w-20 h-20 rounded-full bg-stone-900 text-white text-2xl font-editorial font-semibold flex items-center justify-center uppercase">${esc(displayName[0] || 'R')}</div>`
+              }
+              <span class="absolute inset-0 rounded-full bg-black/45 text-white text-[11px] font-semibold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">${isAr ? 'تغيير' : 'Photo'}</span>
+              <input type="file" accept="image/*" class="hidden" onchange="Roamd.uploadAvatar(event)" />
+            </label>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900">${esc(displayName)}</h1>
+                ${isFounder ? `<span class="px-3 py-0.5 rounded-full bg-theme-soft text-theme-accent text-xs font-bold">${t('founder')}</span>` : ''}
+              </div>
+              <div class="text-sm text-stone-500">${esc(state.userEmail || (isAr ? 'غير مسجل الدخول' : 'Guest mode'))}${prof.homeCity ? ` · ${esc(prof.homeCity)}` : ''}</div>
+              ${prof.bio ? `<p class="text-sm text-stone-600 max-w-xl">${esc(prof.bio)}</p>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200/70">
+              <div class="font-editorial text-2xl font-semibold text-stone-900">${num(completedTrips)}</div>
+              <div class="text-[11px] font-medium text-stone-500">${isAr ? 'رحلات' : 'Trips'}</div>
+            </div>
+            <div class="px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200/70">
+              <div class="font-editorial text-2xl font-semibold text-stone-900">${num(visitedCount)}</div>
+              <div class="text-[11px] font-medium text-stone-500">${isAr ? 'معالم' : 'Places'}</div>
+            </div>
+            <div class="px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200/70">
+              <div class="font-editorial text-2xl font-semibold text-stone-900">${num(photos.length)}</div>
+              <div class="text-[11px] font-medium text-stone-500">${isAr ? 'ذكريات' : 'Memories'}</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="pill-rail gap-5 border-b border-stone-200">
+          ${tabs.map((tb) => `<button onclick="Roamd.setProfileTab('${tb.id}')" class="pb-3 text-sm sm:text-base cursor-pointer ${state.profileTab === tb.id ? 'text-stone-950 font-semibold border-b-2 border-theme-accent' : 'text-stone-500 hover:text-stone-900 font-medium'}">${tb.label}</button>`).join('')}
+        </div>
+
+        ${
+          state.profileTab === 'overview'
+            ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form onsubmit="Roamd.saveProfile(event)" class="bg-white rounded-3xl border border-stone-200/80 p-6 space-y-4">
+                  <h2 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'تعديل الملف الشخصي' : 'Edit Profile'}</h2>
+                  <div class="space-y-1">
+                    <label class="text-xs font-semibold text-stone-500">${isAr ? 'الاسم المعروض' : 'Display Name'}</label>
+                    <input name="displayName" value="${esc(prof.displayName || '')}" placeholder="${esc(displayName)}" class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm" />
+                  </div>
+                  <div class="space-y-1">
+                    <label class="text-xs font-semibold text-stone-500">${isAr ? 'المدينة' : 'Home City'}</label>
+                    <input name="homeCity" value="${esc(prof.homeCity || 'Cairo')}" class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm" />
+                  </div>
+                  <div class="space-y-1">
+                    <label class="text-xs font-semibold text-stone-500">${isAr ? 'نبذة قصيرة' : 'Travel Bio'}</label>
+                    <textarea name="bio" rows="2" placeholder="${isAr ? 'أحب السفر في المواسم الهادئة...' : 'Chasing calm seasons & great local food...'}" class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm">${esc(prof.bio || '')}</textarea>
+                  </div>
+                  <button type="submit" class="px-6 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${isAr ? 'حفظ التغييرات' : 'Save Profile'}</button>
+                </form>
+                <div class="bg-white rounded-3xl border border-stone-200/80 p-6 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h2 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'سجل الرحلات الأخيرة' : 'Recent Travel History'}</h2>
+                    <button onclick="Roamd.go('vault')" class="text-xs font-semibold text-theme-accent hover:underline cursor-pointer">${isAr ? 'فتح الذكريات ↗' : 'Open Memories ↗'}</button>
+                  </div>
+                  ${
+                    (state.pastTrips || []).length
+                      ? `<div class="space-y-2.5">${state.pastTrips.slice(0, 5).map((pt) => `<div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-center justify-between"><div><div class="text-sm font-semibold text-stone-900">${esc(pt.title)}</div><div class="text-xs text-stone-500">${esc(pt.location)} · ${esc(pt.date)}</div></div></div>`).join('')}</div>`
+                      : `<p class="text-sm text-stone-500">${isAr ? 'أضف رحلاتك السابقة من صفحة الذكريات لتظهر هنا في سجلك.' : 'Archive past trips in Memories to build your personal travel history here.'}</p>`
+                  }
+                </div>
+              </div>`
+            : state.profileTab === 'stays'
+              ? `<div class="bg-white rounded-3xl border border-stone-200/80 p-6 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h2 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'الفنادق والتذاكر المحفوظة' : 'Saved Hotels, Flights & Tickets'}</h2>
+                    <button onclick="Roamd.go('trip')" class="text-xs font-semibold text-theme-accent hover:underline cursor-pointer">${isAr ? 'إضافة حجز جديد +' : '+ Add Booking'}</button>
+                  </div>
+                  ${
+                    allBookings.length
+                      ? `<div class="divide-y divide-stone-100">${allBookings.map((b) => `<div class="py-3.5 flex items-center justify-between gap-4"><div><div class="text-xs font-semibold text-theme-accent">${esc(b.epName)} · ${esc(b.type)}</div><div class="text-sm font-semibold text-stone-900">${esc(b.title)}</div><div class="text-xs text-stone-500">${esc(b.date || '')}${b.ref ? ` · Ref: ${esc(b.ref)}` : ''}</div></div><div class="flex items-center gap-3"><span class="text-sm font-bold text-stone-900">${b.costEgp ? fmtMoney(b.costEgp) : ''}</span><button onclick="Roamd.deleteBooking('${b.epId}', '${b.id}')" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">${isAr ? 'حذف' : 'Delete'}</button></div></div>`).join('')}</div>`
+                      : `<p class="text-sm text-stone-500">${isAr ? 'لا توجد حجوزات فنادق أو تذاكر محفوظة بعد.' : 'No saved hotel or ticket bookings yet. Add them from any destination’s Tickets & Bookings tab.'}</p>`
+                  }
+                </div>`
+              : state.profileTab === 'settings'
+                ? `<div class="bg-white rounded-3xl border border-stone-200/80 p-6 space-y-5">
+                    <h2 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'الإعدادات والتفضيلات' : 'Preferences & Account'}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-2">
+                        <div class="text-xs font-semibold text-stone-500">${isAr ? 'اللغة' : 'Language'}</div>
+                        <button onclick="Roamd.toggleLang()" class="px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-semibold cursor-pointer">${state.lang === 'ar' ? 'Switch to English' : 'التبديل للعربية'}</button>
+                      </div>
+                      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-2">
+                        <div class="text-xs font-semibold text-stone-500">${isAr ? 'العملة الافتراضية' : 'Default Currency'}</div>
+                        <select onchange="Roamd.setCurrency(this.value)" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-semibold">
+                          ${['EGP', 'USD', 'EUR', 'GBP'].map((c) => `<option value="${c}" ${state.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-2">
+                        <div class="text-xs font-semibold text-stone-500">${isAr ? 'تسعير التذاكر' : 'Ticket Pricing Tier'}</div>
+                        <select onchange="Roamd.setResidency(this.value)" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-semibold">
+                          <option value="eg" ${state.residency === 'eg' ? 'selected' : ''}>${t('resEg')}</option>
+                          <option value="intl" ${state.residency === 'intl' ? 'selected' : ''}>${t('resIntl')}</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                      <button onclick="Roamd.openSignIn()" class="px-5 py-2.5 rounded-full border border-stone-300 text-sm font-semibold text-stone-800 hover:bg-stone-50 cursor-pointer">${isAr ? 'كلمة المرور والأمان' : 'Password & Security'}</button>
+                      <button onclick="Roamd.exportBackup()" class="px-5 py-2.5 rounded-full border border-stone-300 text-sm font-semibold text-stone-800 hover:bg-stone-50 cursor-pointer">${isAr ? 'تصدير نسخة احتياطية' : 'Export JSON Backup'}</button>
+                    </div>
+                  </div>`
+                : `<div class="bg-white rounded-3xl border border-stone-200/80 p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <h2 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'سلة المحذوفات' : 'Recently Deleted'}</h2>
+                      ${trash.length ? `<button onclick="Roamd.emptyTrash()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">${isAr ? 'إفراغ السلة' : 'Empty Trash'}</button>` : ''}
+                    </div>
+                    ${
+                      trash.length
+                        ? `<div class="divide-y divide-stone-100">${trash.map((item) => `<div class="py-3 flex items-center justify-between gap-4"><div><div class="text-sm font-semibold text-stone-900">${esc(item.title || item.caption || 'Item')}</div><div class="text-xs text-stone-400">${esc(item.kind)} · ${esc(item.deletedAt || '')}</div></div><button onclick="Roamd.restoreTrashItem('${item.trashId}')" class="px-3.5 py-1.5 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold cursor-pointer">${isAr ? 'استعادة' : 'Restore'}</button></div>`).join('')}</div>`
+                        : `<p class="text-sm text-stone-500">${isAr ? 'سلة المحذوفات فارغة.' : 'Trash is empty. Deleted bookings appear here so you can restore them anytime.'}</p>`
+                    }
+                  </div>`
+        }
+      </main>
+    `;
   }
 
   // ---------- Touch & Mouse Swipe Gestures (Galleries, Lightbox, Story Player) ----------
@@ -2368,6 +2656,20 @@
     track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   }
 
+  document.addEventListener('click', (e) => {
+    let changed = false;
+    if (state.openFilterMenu && !e.target.closest('[data-filter-box]')) {
+      state.openFilterMenu = null;
+      state.companionsMenuOpen = false;
+      changed = true;
+    }
+    if (state.profileMenuOpen && !e.target.closest('[data-profile-box]')) {
+      state.profileMenuOpen = false;
+      changed = true;
+    }
+    if (changed) render();
+  });
+
   window.addEventListener('keydown', (e) => {
     const lb = document.getElementById('lightboxModal');
     const mv = document.getElementById('movieModal');
@@ -2384,13 +2686,55 @@
 
   // ---------- Public Actions ----------
   window.Roamd = {
-    go(view) { state.view = view; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    go(view) { state.view = view; state.profileMenuOpen = false; state.openFilterMenu = null; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    toggleProfileMenu() { state.profileMenuOpen = !state.profileMenuOpen; state.openFilterMenu = null; render(); },
+    openProfile(tab = 'overview') { state.view = 'profile'; state.profileTab = tab; state.profileMenuOpen = false; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    setProfileTab(tab) { state.profileTab = tab; saveState(); render(); },
+    saveProfile(ev) {
+      ev.preventDefault();
+      const f = ev.target;
+      state.profile = {
+        ...(state.profile || {}),
+        displayName: (f.displayName?.value || '').trim(),
+        homeCity: (f.homeCity?.value || '').trim(),
+        bio: (f.bio?.value || '').trim(),
+      };
+      saveState();
+      showToast(state.lang === 'ar' ? 'تم حفظ الملف الشخصي' : 'Profile updated');
+      render();
+    },
+    async uploadAvatar(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file);
+      state.profile = { ...(state.profile || {}), avatar: dataUrl };
+      saveState();
+      showToast(state.lang === 'ar' ? 'تم تحديث الصورة الشخصية' : 'Profile photo updated');
+      render();
+    },
+    restoreTrashItem(trashId) {
+      const idx = (state.trash || []).findIndex((x) => x.trashId === trashId);
+      if (idx < 0) return;
+      const [item] = state.trash.splice(idx, 1);
+      if (item.kind === 'booking' && item.epId && item.payload) {
+        state.bookings[item.epId] = [...(state.bookings[item.epId] || []), item.payload];
+      }
+      saveState();
+      showToast(state.lang === 'ar' ? 'تمت الاستعادة' : 'Restored');
+      render();
+    },
+    emptyTrash() {
+      state.trash = [];
+      saveState();
+      showToast(state.lang === 'ar' ? 'تم إفراغ السلة' : 'Trash emptied');
+      render();
+    },
     setCountry(c) { state.country = c; state.view = 'year'; saveState(); render(); },
     openEpisode(epId) { state.country = 'egypt'; state.selectedEpisodeId = epId; state.view = 'trip'; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); render(); },
     setCurrency(c) { state.currency = c; saveState(); render(); },
-    setBudgetTier(t) { state.budgetTier = t; saveState(); render(); },
-    setTimeframe(tf) { state.timeframe = tf; saveState(); render(); },
+    setBudgetTier(t) { state.budgetTier = t; state.openFilterMenu = null; saveState(); render(); },
+    setTimeframe(tf) { state.timeframe = tf; state.openFilterMenu = null; saveState(); render(); },
     setCustomDates(from, to) {
       if (from) state.customFrom = from;
       if (to) state.customTo = to;
@@ -2412,10 +2756,10 @@
       saveState();
       render();
     },
-    setNights(n) { state.nightsPerTrip = n; saveState(); render(); },
-    setTravelMode(m) { state.travelMode = m; saveState(); render(); },
-    setScopeMode(s) { state.scopeMode = s; saveState(); render(); },
-    setResidency(r) { state.residency = r; saveState(); render(); },
+    setNights(n) { state.nightsPerTrip = n; state.openFilterMenu = null; saveState(); render(); },
+    setTravelMode(m) { state.travelMode = m; state.openFilterMenu = null; saveState(); render(); },
+    setScopeMode(s) { state.scopeMode = s; state.openFilterMenu = null; saveState(); render(); },
+    setResidency(r) { state.residency = r; state.openFilterMenu = null; saveState(); render(); },
     toggleMap() { state.showMap = !state.showMap; saveState(); render(); },
     toggleParty(key) {
       state.party[key] = !state.party[key];
@@ -2445,9 +2789,13 @@
       saveState();
       render();
     },
-    toggleCompanionsMenu() {
-      state.companionsMenuOpen = !state.companionsMenuOpen;
+    toggleFilterMenu(id) {
+      state.openFilterMenu = state.openFilterMenu === id ? null : id;
+      state.companionsMenuOpen = state.openFilterMenu === 'companions';
       render();
+    },
+    toggleCompanionsMenu() {
+      this.toggleFilterMenu('companions');
     },
     toggleIntlSwap(epId) { state.swappedEpisodes[epId] = !state.swappedEpisodes[epId]; saveState(); showToast(state.swappedEpisodes[epId] ? 'Swapped to global alternative' : 'Restored Egypt'); render(); },
     setRegionFilter(r) { state.regionFilter = r; render(); },
@@ -2508,7 +2856,17 @@
         const a = document.createElement('a'); a.href = p.dataUrl; a.download = p.caption || 'ticket.pdf'; a.click();
       }
     },
-    deleteBooking(epId, bkId) { state.bookings[epId] = (state.bookings[epId] || []).filter((b) => b.id !== bkId); saveState(); render(); },
+    deleteBooking(epId, bkId) {
+      const list = state.bookings[epId] || [];
+      const target = list.find((b) => b.id === bkId);
+      if (target) {
+        state.trash = [{ trashId: 'tr-' + Date.now(), kind: 'booking', epId, title: target.title, deletedAt: new Date().toISOString().slice(0, 10), payload: target }, ...(state.trash || [])];
+      }
+      state.bookings[epId] = list.filter((b) => b.id !== bkId);
+      saveState();
+      showToast(state.lang === 'ar' ? 'تم النقل إلى سلة المحذوفات' : 'Moved to Trash');
+      render();
+    },
     saveEpisodeNote(epId, val) { state.episodeNotes[epId] = val; saveState(); showToast('Journal saved'); },
     async uploadPhoto(ev, epId) {
       ev.preventDefault(); const f = ev.target; const files = Array.from(f.file.files || []); if (!files.length) return;
