@@ -312,8 +312,9 @@
       exportMp4: 'Export MP4',
       exportTitle: 'Export Story Video',
       exportSub: 'Free, instant video created right on your device—ready for WhatsApp, Reels, or TV.',
-      exportVertical: 'Vertical 9:16 (Reels & WhatsApp)',
-      exportWide: 'Widescreen 16:9 (YouTube & TV)',
+      exportVertical: 'Vertical 9:16 (Instagram Reels, TikTok & WhatsApp)',
+      exportSquare: 'Square 1:1 (Instagram Feed Post)',
+      exportWide: 'Landscape 16:9 (Facebook, YouTube & TV)',
       exportMusic: 'Include calm ambient soundtrack',
       exportStart: 'Generate & Download Video',
       exportCancel: 'Cancel',
@@ -407,8 +408,9 @@
       exportMp4: 'تحميل فيديو MP4',
       exportTitle: 'تصدير فيديو حكايتك',
       exportSub: 'فيديو مجاني وفوري بيتجهز على موبايلك أو جهازك — جاهز للواتساب والريلز أو التليفزيون.',
-      exportVertical: 'رأسي 9:16 (ريلز وواتساب)',
-      exportWide: 'عريض 16:9 (يوتيوب وتليفزيون)',
+      exportVertical: 'رأسي 9:16 (ريلز إنستغرام، تيك توك وواتساب)',
+      exportSquare: 'مربع 1:1 (بوست إنستغرام)',
+      exportWide: 'عريض 16:9 (فيسبوك، يوتيوب وتليفزيون)',
       exportMusic: 'إضافة موسيقى هادئة في الخلفية',
       exportStart: 'تجهيز وتحميل الفيديو',
       exportCancel: 'إلغاء',
@@ -3302,6 +3304,10 @@
               <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-stone-200 cursor-pointer has-[:checked]:border-stone-900 has-[:checked]:bg-stone-50">
                 <input type="radio" name="expAspect" value="9:16" checked class="accent-stone-900" />
                 <span class="text-sm font-semibold text-stone-900">${t('exportVertical')}</span>
+              </label>
+              <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-stone-200 cursor-pointer has-[:checked]:border-stone-900 has-[:checked]:bg-stone-50">
+                <input type="radio" name="expAspect" value="1:1" class="accent-stone-900" />
+                <span class="text-sm font-semibold text-stone-900">${t('exportSquare')}</span>
               </label>
               <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-stone-200 cursor-pointer has-[:checked]:border-stone-900 has-[:checked]:bg-stone-50">
                 <input type="radio" name="expAspect" value="16:9" class="accent-stone-900" />

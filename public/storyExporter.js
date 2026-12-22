@@ -143,8 +143,8 @@
     if (!format) throw new Error('Your browser does not support video recording.');
     if (!slides.length) throw new Error('No slides to export.');
 
-    const w = aspect === '9:16' ? 720 : 1280;
-    const h = aspect === '9:16' ? 1280 : 720;
+    const w = aspect === '9:16' ? 720 : aspect === '1:1' ? 1080 : 1280;
+    const h = aspect === '9:16' ? 1280 : aspect === '1:1' ? 1080 : 720;
     const fps = 30;
 
     onProgress(5, lang === 'ar' ? 'جاري تجهيز الصور...' : 'Preparing photography...');
