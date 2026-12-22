@@ -578,14 +578,24 @@
   function buildBookingComUrl(hotelQuery, ep) {
     const { checkin, checkout } = getTripDates(ep);
     const { adults, children, ages, rooms } = getGuestCounts();
+    const [cy, cm, cd] = checkin.split('-').map((n) => String(Number(n)));
+    const [oy, om, od] = checkout.split('-').map((n) => String(Number(n)));
     const params = new URLSearchParams({
       ss: hotelQuery,
       checkin,
       checkout,
+      checkin_year: cy,
+      checkin_month: cm,
+      checkin_monthday: cd,
+      checkout_year: oy,
+      checkout_month: om,
+      checkout_monthday: od,
       group_adults: String(adults),
       no_rooms: String(rooms),
       group_children: String(children),
       selected_currency: state.currency || 'EGP',
+      sb: '1',
+      src_elem: 'sb',
     });
     ages.forEach((a) => params.append('age', String(a)));
     return `https://www.booking.com/searchresults.html?${params.toString()}`;
@@ -1694,15 +1704,15 @@
           <div class="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 pb-9 text-white flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div class="space-y-2 max-w-2xl">
               <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-200">
-                <span>${esc(lbl.month)} · ${ep.climate.avgC}</span>
-                ${cityTone ? `<span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white">${esc(cityTone.label)}</span>` : ''}
+                <span>${esc(lbl.month)} · ${num(ep.climate.avgC)}</span>
+                ${cityTone ? `<span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white">${esc(state.lang === 'ar' ? (cityTone.labelAr || cityTone.label) : cityTone.label)}</span>` : ''}
               </div>
               <h1 class="font-editorial text-4xl sm:text-6xl font-semibold leading-tight">${esc(lbl.title)}</h1>
               <p class="text-stone-200 text-base sm:text-lg">${esc(lbl.gov)} — ${esc(lbl.sub)}</p>
             </div>
             <div class="pill-rail gap-3">
               <select onchange="Roamd.setEpisodeStatus('${ep.id}', this.value)" class="px-4 py-2.5 rounded-full bg-white/95 text-stone-900 text-sm font-semibold cursor-pointer outline-none">
-                ${['Planned', 'Active', 'Completed'].map((opt) => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                ${[['Planned', state.lang === 'ar' ? 'مخطط لها' : 'Planned'], ['Active', state.lang === 'ar' ? 'جارية الآن' : 'Active'], ['Completed', state.lang === 'ar' ? 'مكتملة' : 'Completed']].map(([opt, optLbl]) => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${optLbl}</option>`).join('')}
               </select>
               <button onclick="Roamd.openMovie('${ep.id}')" class="px-5 py-2.5 rounded-full bg-theme-accent text-white text-sm font-semibold cursor-pointer">
                 ${state.lang === 'ar' ? 'شغّل حكاية الرحلة' : 'Play Chapter Story'}
@@ -1986,19 +1996,22 @@
 
             ${
               meta
-                ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالسيارة' : 'By Car'}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.car)}</div></div>
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالقطار' : 'By Train'}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.train)}</div></div>
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالطيران · الأفضل:' : 'By Flight · Best:'} ${esc(meta.transit.best)}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(meta.transit.flight)}</div></div>
-                  </div>`
+                ? (() => {
+                    const tr = state.lang === 'ar' && meta.transitAr ? meta.transitAr : meta.transit;
+                    return `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالسيارة' : 'By Car'}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(tr.car)}</div></div>
+                      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالقطار' : 'By Train'}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(tr.train)}</div></div>
+                      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70"><div class="text-xs font-semibold uppercase text-stone-400">${state.lang === 'ar' ? 'بالطيران · الأفضل:' : 'By Flight · Best:'} ${esc(tr.best)}</div><div class="text-sm font-medium text-stone-800 mt-1">${esc(tr.flight)}</div></div>
+                    </div>`;
+                  })()
                 : ''
             }
 
             <div class="text-sm text-stone-600 space-y-1.5">
-              <div><span class="font-semibold text-stone-900">Remote Work (${ep.remoteWork.score}/10):</span> ${esc(ep.remoteWork.wifi)} · ${esc(ep.remoteWork.coworking)}</div>
-              ${p.pets ? `<div><span class="font-semibold text-theme-accent">${esc(getPetSummary())} (${esc(pet.label)}):</span> ${esc(pet.note)}</div>` : ''}
-              ${p.parents ? `<div><span class="font-semibold text-theme-secondary">Elderly Parents:</span> ${esc(getAccessibilityNote(ep))}</div>` : ''}
-              <div><span class="font-semibold text-stone-900">Family Note:</span> ${esc(ep.familyTip)}</div>
+              <div><span class="font-semibold text-stone-900">${state.lang === 'ar' ? `الشغل أونلاين (${num(ep.remoteWork.score)}/${num(10)}):` : `Remote Work (${ep.remoteWork.score}/10):`}</span> ${state.lang === 'ar' ? `واي فاي فندقي مستقر وشبكة ٤G/٥G مناسبة لمكالمات العمل والاجتماعات.` : `${esc(ep.remoteWork.wifi)} · ${esc(ep.remoteWork.coworking)}`}</div>
+              ${p.pets ? `<div><span class="font-semibold text-theme-accent">${esc(getPetSummary())} (${esc(pet.label)}):</span> ${state.lang === 'ar' ? 'يُفضّل الحجز في فيلا أو شاليه يسمح بالحيوانات الأليفة مع أقفاص نقل جيدة التهوية.' : esc(pet.note)}</div>` : ''}
+              ${p.parents ? `<div><span class="font-semibold text-theme-secondary">${state.lang === 'ar' ? 'الوالد والوالدة:' : 'Elderly Parents:'}</span> ${state.lang === 'ar' ? 'اطلب غرفاً في الدور الأرضي أو قريبة من المصعد، وانتقالات خاصة مكيفة، وجولات صباحية مبكرة قبل ١٠:٣٠ صباحاً.' : esc(getAccessibilityNote(ep))}</div>` : ''}
+              <div><span class="font-semibold text-stone-900">${state.lang === 'ar' ? 'ملاحظة عائلية:' : 'Family Note:'}</span> ${state.lang === 'ar' ? 'اجعل الجولات الأساسية في الصباح الباكر، وخصص وقت الظهيرة للراحة بجانب المسبح أو النيل، ثم التمشية وقت الغروب.' : esc(ep.familyTip)}</div>
             </div>
           </section>
 
@@ -2090,20 +2103,17 @@
             const f = locFood(ep.id, rawF);
             const entry = state.triedFood[f.id] || { tried: false, note: '' };
             const attached = photos.filter((ph) => ph.placeId === f.id);
-            const fPhoto = attached[0]?.dataUrl || getFoodPhoto(ep, f.id);
-            const fallback = (window.ROAMD_MAP_META || {})[ep.id]?.photo || '/images/ep01-luxor.jpg';
             return `
               <div class="bg-white rounded-2xl border overflow-hidden flex flex-col ${entry.tried ? 'border-orange-300 bg-orange-50/20' : 'border-stone-200/80'}">
-                <button type="button" onclick="Roamd.openStaticPhoto('${fPhoto}', '${esc(f.name + ' — ' + f.dish)}')" class="relative w-full aspect-[16/10] overflow-hidden cursor-pointer group bg-stone-100">
-                  <img src="${fPhoto}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(f.name)}" loading="lazy" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
-                  ${f.partner ? `<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/92 text-theme-secondary text-xs font-semibold">${t('partnerBadge')}</span>` : ''}
-                </button>
                 <div class="p-5 space-y-3">
                   <div class="flex items-start justify-between gap-3">
                     <div class="flex items-start gap-3">
                       <button onclick="Roamd.toggleFood('${f.id}')" class="mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer text-xs font-bold ${entry.tried ? 'bg-theme-accent border-transparent text-white' : 'bg-white border-stone-300'}">${entry.tried ? '✓' : ''}</button>
                       <div>
-                        <h4 class="text-base font-semibold text-stone-900">${esc(f.name)}</h4>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h4 class="text-base font-semibold text-stone-900">${esc(f.name)}</h4>
+                          ${f.partner ? `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-theme-secondary text-[11px] font-semibold">${t('partnerBadge')}</span>` : ''}
+                        </div>
                         <div class="text-sm font-medium text-theme-accent mt-0.5">${esc(f.dish)}</div>
                       </div>
                     </div>
@@ -2125,10 +2135,10 @@
         </div>
 
         <form onsubmit="Roamd.addCustomFood(event, '${ep.id}')" class="bg-white rounded-2xl border border-dashed border-stone-300 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Restaurant</label><input name="name" required placeholder="Restaurant name" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-4"><label class="block text-xs font-medium text-stone-500 mb-1">Dish</label><input name="dish" required placeholder="Favorite dish" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">Note</label><input name="note" placeholder="View, vibe..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
-          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-theme-accent text-white text-sm font-semibold cursor-pointer">Log Meal</button></div>
+          <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'المطعم' : 'Restaurant'}</label><input name="name" required placeholder="${state.lang === 'ar' ? 'اسم المطعم' : 'Restaurant name'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+          <div class="sm:col-span-4"><label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'الأكلة' : 'Dish'}</label><input name="dish" required placeholder="${state.lang === 'ar' ? 'الأكلة المفضلة' : 'Favorite dish'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+          <div class="sm:col-span-3"><label class="block text-xs font-medium text-stone-500 mb-1">${state.lang === 'ar' ? 'ملاحظة' : 'Note'}</label><input name="note" placeholder="${state.lang === 'ar' ? 'الإطلالة، الأجواء...' : 'View, vibe...'}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" /></div>
+          <div class="sm:col-span-2"><button type="submit" class="w-full py-2.5 rounded-xl bg-theme-accent text-white text-sm font-semibold cursor-pointer">${state.lang === 'ar' ? 'سجّل الأكلة' : 'Log Meal'}</button></div>
         </form>
       </div>
     `;

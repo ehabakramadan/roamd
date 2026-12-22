@@ -115,16 +115,16 @@ window.ROAMD_COUNTRY_THEMES = {
 
 // Subtle city-level color soul when inspecting an Egyptian destination inside Trip Planner
 window.ROAMD_CITY_ACCENTS = {
-  'ep-01-luxor-aswan': { accent: '#B45309', label: 'Sandstone Gold' },
-  'ep-02-siwa': { accent: '#0E7490', label: 'Salt-Lake Turquoise' },
-  'ep-03-historic-cairo': { accent: '#9A3412', label: 'Lantern Amber' },
-  'ep-04-fayoum': { accent: '#0F766E', label: 'Oasis Palm' },
-  'ep-05-south-sinai': { accent: '#C2410C', label: 'Sinai Granite' },
-  'ep-06-red-sea': { accent: '#0284C7', label: 'Lagoon Azure' },
-  'ep-07-north-coast': { accent: '#0891B2', label: 'Mediterranean Aqua' },
-  'ep-08-alexandria': { accent: '#1D4ED8', label: 'Harbor Cobalt' },
-  'ep-09-marsa-alam': { accent: '#0D9488', label: 'Coral Reef Teal' },
-  'ep-10-giza-saqqara': { accent: '#A16207', label: 'Plateau Ochre' },
-  'ep-11-white-desert': { accent: '#334155', label: 'Starlight Indigo' },
-  'ep-12-nubia-abu-simbel': { accent: '#2E4A8F', label: 'Nubian Indigo' },
+  'ep-01-luxor-aswan': { accent: '#B45309', label: 'Sandstone Gold', labelAr: 'ذهب الحجر الرملي' },
+  'ep-02-siwa': { accent: '#0E7490', label: 'Salt-Lake Turquoise', labelAr: 'فيروز بحيرات الملح' },
+  'ep-03-historic-cairo': { accent: '#9A3412', label: 'Lantern Amber', labelAr: 'كهرمان الفوانيس' },
+  'ep-04-fayoum': { accent: '#0F766E', label: 'Oasis Palm', labelAr: 'أخضر نخيل الواحة' },
+  'ep-05-south-sinai': { accent: '#C2410C', label: 'Sinai Granite', labelAr: 'جرانيت جبال سيناء' },
+  'ep-06-red-sea': { accent: '#0284C7', label: 'Lagoon Azure', labelAr: 'أزرق اللاجون' },
+  'ep-07-north-coast': { accent: '#0891B2', label: 'Mediterranean Aqua', labelAr: 'فيروز المتوسط' },
+  'ep-08-alexandria': { accent: '#1D4ED8', label: 'Harbor Cobalt', labelAr: 'أزرق الميناء' },
+  'ep-09-marsa-alam': { accent: '#0D9488', label: 'Coral Reef Teal', labelAr: 'تركواز الشعاب المرجانية' },
+  'ep-10-giza-saqqara': { accent: '#A16207', label: 'Plateau Ochre', labelAr: 'أصفر الهضبة الذهبي' },
+  'ep-11-white-desert': { accent: '#334155', label: 'Starlight Indigo', labelAr: 'نيلي سماء النجوم' },
+  'ep-12-nubia-abu-simbel': { accent: '#2E4A8F', label: 'Nubian Indigo', labelAr: 'أزرق النوبة الأصيل' },
 };
