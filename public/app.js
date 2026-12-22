@@ -188,6 +188,7 @@
       profileMenuOpen: false,
       profileTab: 'overview',
       profile: { displayName: '', homeCity: 'Cairo', bio: '', avatar: '' },
+      travelDocs: [],
       trash: [],
     };
   }
@@ -879,6 +880,10 @@
                             <button type="button" onclick="Roamd.go('vault')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
                               <span>${state.lang === 'ar' ? 'سجل الرحلات والذكريات' : 'History & Memories'}</span>
                               <span class="text-xs text-stone-400">${num(photos.length)}</span>
+                            </button>
+                            <button type="button" onclick="Roamd.openProfile('docs')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
+                              <span>${state.lang === 'ar' ? 'وثائق السفر (جواز، فيزا، رخصة)' : 'Travel Documents Wallet'}</span>
+                              <span class="text-xs font-semibold text-teal-700">${num((state.travelDocs || []).length)}</span>
                             </button>
                             <button type="button" onclick="Roamd.openProfile('passport')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-stone-50 text-sm font-medium text-stone-800 cursor-pointer">
                               <span>${state.lang === 'ar' ? 'جواز سفر رومـد (الأختام)' : 'roamd Passport Stamps'}</span>
@@ -2843,9 +2848,11 @@
     const visitedCount = Object.values(state.visitedPlaces || {}).filter(Boolean).length;
     const completedTrips = Object.values(state.episodeStatus || {}).filter((s) => s === 'Completed').length + (state.pastTrips || []).length;
     const earnedStamps = getEarnedStamps();
+    const travelDocs = state.travelDocs || [];
     const trash = state.trash || [];
     const tabs = [
       { id: 'overview', label: isAr ? 'الملف والسجل' : 'Overview & History' },
+      { id: 'docs', label: `🪪 ${isAr ? 'وثائق السفر' : 'Documents'} (${num(travelDocs.length)})` },
       { id: 'passport', label: `🛂 ${isAr ? 'جواز السفر' : 'Passport'} (${num(earnedStamps.length)}/${num(EPISODES.length)})` },
       { id: 'stays', label: `${isAr ? 'الفنادق والحجوزات' : 'Hotels & Bookings'} (${num(allBookings.length)})` },
       { id: 'settings', label: isAr ? 'الإعدادات والحساب' : 'Settings & Account' },
@@ -2925,6 +2932,72 @@
                   }
                 </div>
               </div>`
+            : state.profileTab === 'docs'
+              ? `<div class="space-y-6">
+                  <div class="bg-white rounded-3xl border border-teal-200/90 p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-teal-700">🔒 ${isAr ? 'محفوظة محلياً على جهازك فقط (تعمل بدون إنترنت)' : 'Private On-Device Storage · Works Offline'}</div>
+                        <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 mt-0.5">${isAr ? 'محفظة وثائق السفر' : 'Travel Documents Wallet'}</h2>
+                      </div>
+                      <span class="text-xs text-stone-500 max-w-xs">${isAr ? 'للنسخ الاحتياطي والفنادق؛ يُرجى دائماً حمل الجواز والرخصة الأصلية عند المنافذ الحدودية.' : 'Ideal for offline backup & hotel check-in. Always carry physical passport/IDP at border controls.'}</span>
+                    </div>
+
+                    ${
+                      travelDocs.length
+                        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${travelDocs
+                              .map((doc) => {
+                                const daysToExp = doc.expiry ? Math.ceil((new Date(doc.expiry + 'T00:00:00') - new Date()) / 86400000) : null;
+                                const expWarn = daysToExp !== null && daysToExp < 180;
+                                return `
+                                  <div class="p-4 rounded-2xl border ${expWarn ? 'border-amber-300 bg-amber-50/40' : 'border-stone-200 bg-stone-50/60'} flex flex-col justify-between gap-3">
+                                    <div class="flex items-start justify-between gap-3">
+                                      <div class="space-y-0.5">
+                                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[11px] font-bold">${esc(doc.docType)}</span>
+                                        <div class="text-base font-semibold text-stone-900">${esc(doc.label)}</div>
+                                        <div class="text-xs text-stone-500">
+                                          ${doc.docNumber ? `${isAr ? 'رقم:' : 'No:'} ${esc(doc.docNumber)}` : ''}
+                                          ${doc.expiry ? ` · ${isAr ? 'الانتهاء:' : 'Expires:'} ${num(doc.expiry)}` : ''}
+                                        </div>
+                                        ${expWarn ? `<div class="text-[11px] font-bold text-amber-800 pt-0.5">⚠️ ${daysToExp <= 0 ? (isAr ? 'الوثيقة منتهية الصلاحية' : 'Document expired') : (isAr ? 'تنتهي خلال أقل من ٦ أشهر (قاعدة السفر)' : 'Expires in < 6 months (passport rule)')}</div>` : ''}
+                                      </div>
+                                      <button type="button" onclick="Roamd.deleteTravelDoc('${doc.id}')" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">${isAr ? 'حذف' : 'Remove'}</button>
+                                    </div>
+                                    ${doc.fileId ? `<button type="button" onclick="Roamd.openTicketFile('${doc.fileId}')" class="self-start px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold cursor-pointer">📄 ${isAr ? 'عرض الوثيقة' : 'View Scan / PDF'}</button>` : ''}
+                                  </div>
+                                `;
+                              })
+                              .join('')}
+                          </div>`
+                        : `<div class="p-8 rounded-2xl border border-dashed border-stone-300 text-center text-sm text-stone-500">${isAr ? 'لا توجد وثائق مضافة بعد. ارفع صورة أو PDF لجواز السفر أو الفيزا أو الرخصة الدولية أدناه.' : 'No documents stored yet. Upload a scan or PDF of your Passport, Visa, National ID, or International Driving License below.'}</div>`
+                    }
+
+                    <form onsubmit="Roamd.addTravelDoc(event)" class="pt-4 border-t border-stone-100 space-y-3">
+                      <div class="text-sm font-semibold text-stone-900">${isAr ? '+ إضافة وثيقة سفر جديدة' : '+ Add Travel Document'}</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <select name="docType" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-sm font-medium">
+                          <option value="Passport">${isAr ? 'جواز سفر (Passport)' : 'Passport'}</option>
+                          <option value="Visa">${isAr ? 'تأشيرة (Visa)' : 'Visa'}</option>
+                          <option value="International Driving License">${isAr ? 'رخصة قيادة دولية (IDP)' : 'International Driving License'}</option>
+                          <option value="Driving License">${isAr ? 'رخصة قيادة محلية' : 'Driving License'}</option>
+                          <option value="National ID">${isAr ? 'بطاقة هوية / قومي' : 'National ID'}</option>
+                          <option value="Travel Insurance">${isAr ? 'تأمين سفر / تطعيم' : 'Travel Insurance / Health'}</option>
+                        </select>
+                        <input name="label" required placeholder="${isAr ? 'الاسم (مثال: جواز إيهاب أو شنغن)' : 'Label (e.g. My Passport, Schengen Visa)'}" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
+                        <input name="docNumber" placeholder="${isAr ? 'رقم الوثيقة (اختياري)' : 'Document # (optional)'}" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
+                        <input name="expiry" type="date" title="${isAr ? 'تاريخ الانتهاء' : 'Expiry date'}" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
+                      </div>
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <label class="flex-1 px-4 py-2.5 rounded-xl bg-teal-50/70 border border-teal-200 text-xs font-semibold text-teal-900 cursor-pointer">
+                          📎 ${isAr ? 'ارفع صورة أو PDF من الموبايل / الكمبيوتر:' : 'Upload Scan or PDF (Phone, Camera, or Desktop):'}
+                          <input name="docFile" type="file" accept=".pdf,image/*" class="mt-1 block w-full text-xs text-stone-700" />
+                        </label>
+                        <button type="submit" class="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer shrink-0">${isAr ? 'حفظ الوثيقة' : 'Save Document'}</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>`
             : state.profileTab === 'passport'
               ? `<div class="bg-[#FAF6EE] rounded-3xl border-2 border-amber-900/20 p-6 sm:p-8 space-y-6">
                   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-900/15 pb-4">
@@ -3106,6 +3179,45 @@
       state.profile = { ...(state.profile || {}), avatar: dataUrl };
       saveState();
       showToast(state.lang === 'ar' ? 'تم تحديث الصورة الشخصية' : 'Profile photo updated');
+      render();
+    },
+    async addTravelDoc(ev) {
+      ev.preventDefault();
+      const f = ev.target;
+      let fileId = '';
+      const file = f.docFile?.files?.[0];
+      if (file) {
+        const dataUrl = file.type.startsWith('image/') ? await compressImageFile(file) : await readFileAsDataUrl(file);
+        fileId = 'docfile-' + Date.now();
+        const item = { id: fileId, episodeId: 'travel-docs', category: 'Document', caption: `${f.docType.value} — ${f.label.value.trim()}`, date: new Date().toISOString().slice(0, 10), dataUrl, mime: file.type || 'application/octet-stream', isTicketDoc: !file.type.startsWith('image/') };
+        await idbPutPhoto(item);
+        photos.unshift(item);
+      }
+      state.travelDocs = [
+        {
+          id: 'td-' + Date.now(),
+          docType: f.docType.value,
+          label: f.label.value.trim(),
+          docNumber: (f.docNumber?.value || '').trim(),
+          expiry: f.expiry?.value || '',
+          fileId,
+        },
+        ...(state.travelDocs || []),
+      ];
+      saveState();
+      f.reset();
+      showToast(state.lang === 'ar' ? 'تم حفظ الوثيقة بأمان على جهازك' : 'Document saved privately on your device');
+      render();
+    },
+    async deleteTravelDoc(docId) {
+      const target = (state.travelDocs || []).find((d) => d.id === docId);
+      if (target?.fileId) {
+        await idbDeletePhoto(target.fileId);
+        photos = photos.filter((p) => p.id !== target.fileId);
+      }
+      state.travelDocs = (state.travelDocs || []).filter((d) => d.id !== docId);
+      saveState();
+      showToast(state.lang === 'ar' ? 'تم حذف الوثيقة' : 'Document removed');
       render();
     },
     restoreTrashItem(trashId) {
