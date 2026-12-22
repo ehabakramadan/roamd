@@ -2075,6 +2075,38 @@
     `;
   }
 
+  function getDirectorCue(kind, name, isAr) {
+    const n = String(name || '').toLowerCase();
+    if (kind === 'food') {
+      return isAr
+        ? 'صوّر ٣ ثوانٍ من البخار أو صبّ الشاي من الأعلى قبل أول لقمة، ولقطة عفوية للمائدة وهي تضحك.'
+        : 'Shoot a 3s overhead clip of steam rising or tea pouring before the first bite, plus one candid table smile.';
+    }
+    if (kind === 'artisan') {
+      return isAr
+        ? 'اجلس مع الحرفي دقيقتين، اسأله عن قصة حرفته، وصوّر لقطة قريبة ليديه وهو يشكّل القطعة مع الصوت الطبيعي.'
+        : 'Sit with the artisan for 2 minutes, ask their craft’s story, and film a 6s close-up of their hands at work.';
+    }
+    if (kind === 'Religious' || n.includes('mosque') || n.includes('church') || n.includes('monastery') || n.includes('جامع') || n.includes('مسجد') || n.includes('كنيسة') || n.includes('دير')) {
+      return isAr
+        ? 'حرّك الكاميرا ببطء من العتبة للأعلى نحو القبة أو النوافذ بهدوء واحترام لالتقاط روح المكان والضوء.'
+        : 'Tilt slowly upward from the doorway to the dome or light shafts in silence—capture the calm without interrupting worshippers.';
+    }
+    if (kind === 'Live Show') {
+      return isAr
+        ? 'صوّر ٥ ثوانٍ من إضاءة العرض ثم لقطة سريعة لابتسامة العيلة — المشاعر الحقيقية هي سر أي فيلم رائع.'
+        : 'Capture 5s of stage lighting plus a quick reaction shot of your group smiling—real emotion makes the reel.';
+    }
+    if (kind === 'Cultural') {
+      return isAr
+        ? 'استأذن قبل التصوير، ثم التقط لقطة قريبة للتفاصيل التراثية مع ٥ ثوانٍ من أصوات الشارع والحياة المحلية.'
+        : 'Ask permission, then frame a close-up of heritage details with 5s of ambient street or workshop sound.';
+    }
+    return isAr
+      ? 'صوّر ٤ ثوانٍ مشي بطيء باتجاه المعلم وقت الضوء الذهبي مع وجود شخص في الكادر لإبراز ضخامة المكان.'
+      : 'Film a 4s slow walk toward the landmark at golden hour with a person in frame to reveal true cinematic scale.';
+  }
+
   function renderGuideTab(ep, filteredPlaces) {
     return `
       <div class="space-y-6">
@@ -2106,6 +2138,9 @@
                     <div class="flex-1 space-y-1">
                       <h4 class="text-base font-semibold ${visited ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(p.name)}</h4>
                       <p class="text-sm text-stone-600 leading-relaxed">${esc(p.tip)}</p>
+                      <div class="mt-2 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-950 leading-relaxed">
+                        <span class="font-bold text-amber-800">🎬 ${state.lang === 'ar' ? 'نصيحة المخرج:' : 'Director’s Cue:'}</span> ${esc(getDirectorCue(p.cat, p.name, state.lang === 'ar'))}
+                      </div>
                     </div>
                   </div>
                   <div class="ps-9 flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -2169,6 +2204,9 @@
                     </div>
                   </div>
                   <p class="text-sm text-stone-600 ps-9">${esc(f.note)}</p>
+                  <div class="ms-9 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-amber-950 leading-relaxed">
+                    <span class="font-bold text-amber-800">🎬 ${state.lang === 'ar' ? 'نصيحة المخرج:' : 'Director’s Cue:'}</span> ${esc(getDirectorCue('food', f.name, state.lang === 'ar'))}
+                  </div>
                   ${attached.length ? `<div class="ps-9 flex gap-1.5">${attached.slice(0, 4).map((ph) => `<img onclick="Roamd.openLightbox('${ph.id}')" src="${ph.dataUrl}" class="w-11 h-11 rounded-lg object-cover cursor-pointer border border-stone-200" />`).join('')}</div>` : ''}
                   <div class="ps-9"><input type="text" value="${esc(entry.note || '')}" onchange="Roamd.saveFoodNote('${f.id}', this.value)" placeholder="${state.lang === 'ar' ? 'اكتب رأي العيلة في الأكلة دي...' : "Write your family's review of this meal..."}" class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm outline-none focus:bg-white focus:border-theme-accent" /></div>
                 </div>
@@ -2272,6 +2310,9 @@
                 <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
                   <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-200 font-semibold">${isAr ? 'سعر عادل:' : 'Fair local price:'} ${esc(art.fairPrice)}</span>
                   <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-stone-200">✋ ${esc(isAr ? art.workshopAr : art.workshopEn)}</span>
+                </div>
+                <div class="mt-2 px-3.5 py-2.5 rounded-2xl bg-amber-400/10 border border-amber-400/25 text-xs text-amber-100 leading-relaxed">
+                  <span class="font-bold text-amber-300">🎬 ${isAr ? 'نصيحة المخرج:' : 'Director’s Cue:'}</span> ${esc(getDirectorCue('artisan', art.makerEn, isAr))}
                 </div>
               </div>
               <a href="${pinUrl}" target="_blank" rel="noopener" class="shrink-0 px-5 py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-bold text-center transition-colors">
