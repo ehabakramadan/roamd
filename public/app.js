@@ -3050,47 +3050,22 @@
                       <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
                       <span>${t('continueGoogle')}</span>
                     </button>
-                    <button type="button" onclick="Roamd.openSignIn('${authTab === 'phone' ? 'signin' : 'phone'}')" class="w-full py-2.5 px-4 rounded-full border border-teal-300 bg-teal-50/70 hover:bg-teal-50 text-teal-900 text-sm font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
-                      <span>${t('continuePhone')}</span>
-                    </button>
                   </div>
-                  ${
-                    authTab === 'phone'
-                      ? `<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                          <form onsubmit="Roamd.sendPhoneCode(event)" class="space-y-2.5">
-                            <label class="block text-xs font-semibold text-stone-600">${state.lang === 'ar' ? 'رقم الموبايل (مع كود الدولة مثل +20)' : 'Mobile Number (with country code, e.g. +20)'}</label>
-                            <div class="flex gap-2">
-                              <input name="phone" type="tel" required placeholder="+20 100 000 0000" dir="ltr" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-sm outline-none focus:border-teal-600" />
-                              <button type="submit" id="sendSmsBtn" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer shrink-0">${state.lang === 'ar' ? 'إرسال الكود' : 'Send Code'}</button>
-                            </div>
-                          </form>
-                          <form id="phoneVerifyForm" onsubmit="Roamd.verifyPhoneCode(event)" class="hidden space-y-2.5 pt-2 border-t border-stone-200">
-                            <label class="block text-xs font-semibold text-stone-600">${state.lang === 'ar' ? 'كود التحقق (٦ أرقام)' : '6-Digit Verification Code'}</label>
-                            <div class="flex gap-2">
-                              <input name="code" type="text" inputmode="numeric" maxlength="6" required placeholder="123456" dir="ltr" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-sm tracking-widest font-bold outline-none focus:border-teal-600" />
-                              <button type="submit" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold cursor-pointer shrink-0">${state.lang === 'ar' ? 'تأكيد' : 'Verify'}</button>
-                            </div>
-                          </form>
-                          <div id="phoneRecaptcha"></div>
-                          <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
-                        </div>`
-                      : `<div class="flex items-center gap-3 text-xs text-stone-400">
-                          <span class="flex-1 h-px bg-stone-200"></span>
-                          <span>${t('orEmail')}</span>
-                          <span class="flex-1 h-px bg-stone-200"></span>
-                        </div>
-                        <div class="grid grid-cols-2 p-1 rounded-full bg-stone-100 text-xs font-semibold">
-                          <button type="button" onclick="Roamd.openSignIn('signin')" class="py-1.5 rounded-full cursor-pointer ${!isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signIn')}</button>
-                          <button type="button" onclick="Roamd.openSignIn('signup')" class="py-1.5 rounded-full cursor-pointer ${isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signUp')}</button>
-                        </div>
-                        <form onsubmit="Roamd.submitSignIn(event, ${isSignUp})" class="space-y-3">
-                          <input name="email" type="email" required placeholder="${t('emailPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
-                          <input name="password" type="password" minlength="6" required placeholder="${t('passwordPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
-                          <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
-                          <button type="submit" class="w-full py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer">${isSignUp ? t('signUp') : t('signIn')}</button>
-                        </form>`
-                  }
+                  <div class="flex items-center gap-3 text-xs text-stone-400">
+                    <span class="flex-1 h-px bg-stone-200"></span>
+                    <span>${t('orEmail')}</span>
+                    <span class="flex-1 h-px bg-stone-200"></span>
+                  </div>
+                  <div class="grid grid-cols-2 p-1 rounded-full bg-stone-100 text-xs font-semibold">
+                    <button type="button" onclick="Roamd.openSignIn('signin')" class="py-1.5 rounded-full cursor-pointer ${!isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signIn')}</button>
+                    <button type="button" onclick="Roamd.openSignIn('signup')" class="py-1.5 rounded-full cursor-pointer ${isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signUp')}</button>
+                  </div>
+                  <form onsubmit="Roamd.submitSignIn(event, ${isSignUp})" class="space-y-3">
+                    <input name="email" type="email" required placeholder="${t('emailPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                    <input name="password" type="password" minlength="6" required placeholder="${t('passwordPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                    <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
+                    <button type="submit" class="w-full py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer">${isSignUp ? t('signUp') : t('signIn')}</button>
+                  </form>
                 </div>`
           }
         </div>
