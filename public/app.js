@@ -175,6 +175,8 @@
       triedFood: {},
       doneFinds: {},
       customFinds: {},
+      packedItems: {},
+      customPacking: {},
       customPlaces: {},
       customFood: {},
       bookings: {},
@@ -1558,10 +1560,13 @@
     const isSwapped = state.scopeMode === 'global' && Boolean(state.swappedEpisodes[ep.id]);
 
     const localFinds = getEpisodeFinds(ep.id);
+    const packingList = buildSmartPackingList(ep);
+    const packedCount = packingList.filter((i) => (state.packedItems || {})[i.id]).length;
     const tabs = [
       { id: 'guide', label: `${t('tabPlaces')} (${num(places.length)})` },
       { id: 'food', label: `${t('tabFood')} (${num(foods.length)})` },
       { id: 'finds', label: `${t('tabFinds')} (${num(localFinds.tryList.length + localFinds.souvenirs.length)})` },
+      { id: 'packing', label: `${state.lang === 'ar' ? 'حقيبة السفر' : 'Packing'} (${num(packedCount)}/${num(packingList.length)})` },
       { id: 'bookings', label: `${t('tabBook')} (${num(bookings.length)})` },
       { id: 'memories', label: `${t('tabPhotos')} (${num(epPhotos.length)})` },
     ];
@@ -1832,6 +1837,7 @@
             state.tripTab === 'guide' ? renderGuideTab(ep, filteredPlaces)
             : state.tripTab === 'food' ? renderFoodTab(ep, foods)
             : state.tripTab === 'finds' ? renderFindsTab(ep, localFinds)
+            : state.tripTab === 'packing' ? renderPackingTab(ep, packingList)
             : state.tripTab === 'bookings' ? renderBookingsTab(ep, bookings)
             : renderMemoriesTab(ep, epPhotos)
           }
@@ -2027,6 +2033,96 @@
     `;
   }
 
+  function buildSmartPackingList(ep) {
+    const p = state.party || {};
+    const items = [
+      { id: `${ep.id}-pk-id`, cat: 'Essentials', en: 'Passport / National ID & printed/PDF bookings', ar: 'جواز السفر أو البطاقة وتذاكر الحجوزات' },
+      { id: `${ep.id}-pk-sun`, cat: 'Essentials', en: 'Sunglasses, SPF 50 sunscreen & refillable water bottle', ar: 'نظارة شمس، واقي شمس SPF 50 وزجاجة مياه' },
+      { id: `${ep.id}-pk-shoes`, cat: 'Essentials', en: 'Comfortable breathable walking shoes', ar: 'حذاء مريح للمشي الطويل' },
+    ];
+    const beachEps = ['ep-05-south-sinai', 'ep-06-red-sea', 'ep-07-north-coast', 'ep-08-alexandria', 'ep-09-marsa-alam'];
+    const desertEps = ['ep-02-siwa', 'ep-04-fayoum', 'ep-11-white-desert'];
+    if (beachEps.includes(ep.id)) {
+      items.push(
+        { id: `${ep.id}-pk-swim`, cat: 'Season & Sea', en: 'Swimwear, reef-safe sunscreen & quick-dry towel', ar: 'ملابس سباحة، واقي شمس آمن للشعاب وفوطة سريعة الجفاف' },
+        { id: `${ep.id}-pk-reef`, cat: 'Season & Sea', en: 'Snorkel mask, water shoes & dry phone pouch', ar: 'نظارة غوص، حذاء بحر وجراب موبايل ضد الماء' }
+      );
+    } else if (desertEps.includes(ep.id)) {
+      items.push(
+        { id: `${ep.id}-pk-desert`, cat: 'Desert Climate', en: 'Warm fleece / windbreaker for chilly desert nights', ar: 'جاكيت دافئ لليالي الصحراء الباردة' },
+        { id: `${ep.id}-pk-scarf`, cat: 'Desert Climate', en: 'Light cotton scarf, lip balm & headlamp', ar: 'شال قطن خفيف، مرطب شفاه وكشاف صغير' }
+      );
+    } else {
+      items.push(
+        { id: `${ep.id}-pk-linen`, cat: 'Heritage & City', en: 'Breathable linen/cotton layers + modest scarf for mosques/temples', ar: 'ملابس قطن أو كتان مريحة وشال للمساجد والمعابد' },
+        { id: `${ep.id}-pk-eve`, cat: 'Heritage & City', en: 'Light evening jacket for Nile breeze', ar: 'جاكيت خفيف لنسمة النيل بالليل' }
+      );
+    }
+    if (p.children) {
+      const ages = Array.isArray(p.childrenAges) ? p.childrenAges : [6, 10];
+      const hasToddler = ages.some((a) => Number(a) <= 3);
+      items.push(
+        { id: `${ep.id}-pk-kids`, cat: 'Children', en: 'Kids sun hats, snacks, wet wipes & travel games', ar: 'كابات شمس للأولاد، سناكس، مناديل مبللة وألعاب سفر' }
+      );
+      if (hasToddler) {
+        items.push({ id: `${ep.id}-pk-baby`, cat: 'Children', en: 'Compact stroller / baby carrier, diapers & baby meds', ar: 'عربية أطفال خفيفة / شيالة، حفاضات وأدوية أطفال' });
+      }
+    }
+    if (p.parents) {
+      items.push({ id: `${ep.id}-pk-parents`, cat: 'Elderly Parents', en: 'Daily medication organizer, cushioned footwear & light shawl', ar: 'منظم الأدوية اليومية، حذاء طبي مريح وشال خفيف' });
+    }
+    if (p.pets) {
+      items.push({ id: `${ep.id}-pk-pets`, cat: 'Pets', en: `${getPetSummary()}: ventilated carrier, collapsible bowls, leash & vaccine card`, ar: `${getPetSummary()}: قفص نقل جيد التهوية، أطباق طعام ومياه وشهادة التطعيم` });
+    }
+    if (state.travelMode === 'bleisure') {
+      items.push({ id: `${ep.id}-pk-work`, cat: 'Remote Work', en: 'Laptop, Type-C/EU adapter, 20,000mAh power bank & eSIM/4G backup', ar: 'لابتوب، شاحن، باور بانك 20,000 وباقة إنترنت احتياطية' });
+    }
+    const custom = (state.customPacking || {})[ep.id] || [];
+    return [...items, ...custom];
+  }
+
+  function renderPackingTab(ep, packingList) {
+    const isAr = state.lang === 'ar';
+    const doneCount = packingList.filter((i) => (state.packedItems || {})[i.id]).length;
+    const pct = packingList.length ? Math.round((doneCount / packingList.length) * 100) : 0;
+    return `
+      <div class="bg-white rounded-3xl border border-stone-200/80 p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-700">${isAr ? 'مُخصصة للجو ومين مسافر معاك' : 'Tailored to Weather, Family & Style'}</div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 mt-0.5">${isAr ? 'قائمة تجهيز الشنطة الذكية' : 'Smart Packing Checklist'}</h3>
+          </div>
+          <div class="text-end">
+            <div class="text-sm font-bold text-stone-900">${num(doneCount)} / ${num(packingList.length)} ${isAr ? 'جاهز' : 'packed'} (${num(pct)}%)</div>
+            <div class="w-40 h-2 rounded-full bg-stone-100 overflow-hidden mt-1">
+              <div class="h-full bg-teal-600 transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          ${packingList
+            .map((item) => {
+              const checked = Boolean((state.packedItems || {})[item.id]);
+              return `
+                <button type="button" onclick="Roamd.togglePacked('${item.id}')" class="w-full flex items-start gap-3 p-3.5 rounded-2xl border text-start transition-colors cursor-pointer ${checked ? 'bg-teal-50/70 border-teal-300' : 'bg-stone-50/70 hover:bg-white border-stone-200/80'}">
+                  <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-[11px] font-bold ${checked ? 'bg-teal-700 border-transparent text-white' : 'bg-white border-stone-300'}">${checked ? '✓' : ''}</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${esc(item.cat)}</div>
+                    <div class="text-sm font-medium leading-snug ${checked ? 'line-through text-stone-400' : 'text-stone-900'}">${esc(isAr ? item.ar || item.en : item.en)}</div>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+        <form onsubmit="Roamd.addCustomPacking(event, '${ep.id}')" class="flex gap-2 pt-2 border-t border-stone-100">
+          <input name="text" required placeholder="${isAr ? 'أضف غرض خاص بك للشنطة...' : 'Add your own packing item...'}" class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-teal-600" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-semibold cursor-pointer shrink-0">${isAr ? '+ إضافة' : '+ Add Item'}</button>
+        </form>
+      </div>
+    `;
+  }
+
   function readFileAsDataUrl(file) {
     return new Promise((resolve, reject) => {
       const r = new FileReader();
@@ -2130,9 +2226,14 @@
         <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-6 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-editorial text-2xl font-semibold text-stone-900">${isAr ? 'سرد حكاية الرحلة' : 'Chapter Storytelling'}</h3>
-            <button type="button" onclick="Roamd.draftChapterStory('${ep.id}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold cursor-pointer transition-colors">
-              ✨ ${isAr ? 'اكتب مسودة القصة' : 'Auto-Draft Story'}
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="voiceJournalBtn" onclick="Roamd.toggleVoiceJournal('${ep.id}')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-semibold cursor-pointer transition-colors">
+                🎙️ ${isAr ? 'احكِ بصوتك' : 'Speak'}
+              </button>
+              <button type="button" onclick="Roamd.draftChapterStory('${ep.id}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold cursor-pointer transition-colors">
+                ✨ ${isAr ? 'مسودة' : 'Auto-Draft'}
+              </button>
+            </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
             ${prompts
@@ -2931,6 +3032,69 @@
       render();
     },
     saveEpisodeNote(epId, val) { state.episodeNotes[epId] = val; saveState(); showToast(state.lang === 'ar' ? 'تم حفظ القصة' : 'Story saved'); },
+    togglePacked(itemId) {
+      state.packedItems = state.packedItems || {};
+      state.packedItems[itemId] = !state.packedItems[itemId];
+      saveState();
+      render();
+    },
+    addCustomPacking(ev, epId) {
+      ev.preventDefault();
+      const val = (ev.target.text?.value || '').trim();
+      if (!val) return;
+      state.customPacking = state.customPacking || {};
+      const list = state.customPacking[epId] || [];
+      list.push({ id: `pk-c-${Date.now()}`, cat: state.lang === 'ar' ? 'إضافتي' : 'Custom', en: val, ar: val });
+      state.customPacking[epId] = list;
+      ev.target.reset();
+      saveState();
+      showToast(state.lang === 'ar' ? 'تمت الإضافة لقائمة الشنطة' : 'Added to packing list');
+      render();
+    },
+    _voiceRec: null,
+    toggleVoiceJournal(epId) {
+      const btn = document.getElementById('voiceJournalBtn');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast(state.lang === 'ar' ? 'المتصفح لا يدعم الإملاء الصوتي — جرب Chrome أو Safari' : 'Voice dictation requires Chrome or Safari.');
+        return;
+      }
+      if (this._voiceRec) {
+        try { this._voiceRec.stop(); } catch {}
+        this._voiceRec = null;
+        if (btn) btn.textContent = state.lang === 'ar' ? '🎙️ احكِ بصوتك' : '🎙️ Speak';
+        return;
+      }
+      const rec = new SR();
+      rec.lang = state.lang === 'ar' ? 'ar-EG' : 'en-US';
+      rec.continuous = true;
+      rec.interimResults = false;
+      this._voiceRec = rec;
+      if (btn) btn.textContent = state.lang === 'ar' ? '⏹️ إيقاف...' : '⏹️ Listening...';
+      rec.onresult = (e) => {
+        let chunk = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) chunk += e.results[i][0].transcript + ' ';
+        }
+        chunk = chunk.trim();
+        if (!chunk) return;
+        const cur = (state.episodeNotes[epId] || '').trim();
+        state.episodeNotes[epId] = cur ? `${cur} ${chunk}` : chunk;
+        saveState();
+        const box = document.getElementById('chapterStoryBox');
+        if (box) box.value = state.episodeNotes[epId];
+      };
+      rec.onerror = () => {
+        this._voiceRec = null;
+        if (btn) btn.textContent = state.lang === 'ar' ? '🎙️ احكِ بصوتك' : '🎙️ Speak';
+      };
+      rec.onend = () => {
+        this._voiceRec = null;
+        if (btn) btn.textContent = state.lang === 'ar' ? '🎙️ احكِ بصوتك' : '🎙️ Speak';
+        showToast(state.lang === 'ar' ? 'تم حفظ القصة الصوتية' : 'Voice memory saved');
+      };
+      rec.start();
+    },
     setSplitCount(n) { state.splitCount = Math.max(1, Math.min(20, Number(n || 1))); saveState(); render(); },
     appendStoryPrompt(epId, promptText) {
       const cur = (state.episodeNotes[epId] || '').trim();
