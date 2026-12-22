@@ -2716,47 +2716,229 @@
   }
 
   // ---------- View 5: Studio (Traveler Post & Reel Creator + Founder Admin Promo Mode) ----------
-  function renderSocialStudio() {
+  const STUDIO_PLATFORM_TEMPLATES = [
+    {
+      id: 'platform-seasonal',
+      labelEn: '🌍 Platform · Seasonal Intelligence',
+      labelAr: '🌍 المنصة · السفر في موسمه',
+      photo: '/images/ep01-luxor.jpg',
+      kickerEn: '4 COUNTRIES · 48 SEASONAL CHAPTERS',
+      kickerAr: '٤ دول · ٤٨ فصل موسمي',
+      headlineEn: 'Stop traveling off-season.',
+      headlineAr: 'بطّل تسافر في التوقيت الغلط.',
+      subEn: 'Egypt, Morocco, Greece & Turkey—timed month-by-month.',
+      subAr: 'مصر والمغرب واليونان وتركيا — متوزعة على أحلى شهور السنة.',
+      waEn: '🌍 *roamd — Stop traveling off-season.*\n\nPlan Egypt, Morocco, Greece & Turkey month-by-month around peak weather, real ticket rates, and zero peak-crowd markups.\n\n✨ Start planning free (no app download needed):\n👉 https://roamd.web.app',
+      waAr: '🌍 *رومـد — بطّل تسافر في التوقيت الغلط.*\n\nخطط لرحلاتك في مصر والمغرب واليونان وتركيا شهراً بشهر حسب أحلى جو وأفضل أسعار بدون زحام.\n\n✨ ابدأ التخطيط مجاناً فوراً:\n👉 https://roamd.web.app',
+      igEn: 'Stop guessing which month to travel. ✈️✨\n\nroamd maps Egypt, Morocco, Greece & Turkey month-by-month so you always arrive in peak weather—at 30–35% lower shoulder-season rates.\n\n✅ 35mm Cinema Filmstrip calendar\n✅ Budget, Mid & Luxury real cost estimates\n✅ Golden Hour photography clock\n\nStart planning free → roamd.web.app\n#roamd #RoamInSeason #SmartTravel',
+      igAr: 'بطّل تخمّن أحلى شهر للسفر! ✈️✨\n\nمنصة رومـد بتوزعلك مصر والمغرب واليونان وتركيا شهراً بشهر عشان تسافر في أحلى جو وبأسعار أقل.\n\n✅ شريط فيلم سينمائي ٣٥مم لشهور السنة\n✅ تقديرات حقيقية للميزانية (اقتصادي، متوسط، فاخر)\n✅ ساعة الضوء الذهبي للتصوير\n\nابدأ التخطيط مجاناً ← roamd.web.app\n#رومد #roamd #سفر_في_موسمه',
+      fbEn: 'Why guess when to travel?\n\nroamd plans Egypt, Morocco, Greece & Turkey around each destination’s golden weather window—matching your budget, family, and remote-work Wi-Fi needs.\n\nStart planning free right in your browser:\n👉 https://roamd.web.app',
+      fbAr: 'ليه تخمّن وقت السفر؟\n\nمنصة رومـد بتخططلك مصر والمغرب واليونان وتركيا في أجمل مواسمها حسب الجو والميزانية والعيلة والعمل عن بُعد.\n\nابدأ التخطيط مجاناً من متصفحك فوراً:\n👉 https://roamd.web.app',
+      liEn: 'Most travel sites show you where to go. Almost none tell you WHEN to go.\n\nWe built roamd to solve seasonal timing across Egypt, Morocco, Greece & Turkey—pairing real climate windows with family-age logistics, remote-work Wi-Fi scores, and instant travel storytelling.\n\nExplore the web app: https://roamd.web.app',
+      liAr: 'معظم مواقع السفر بتقولك تروح فين، لكن قليل جداً اللي يقولك تروح إمتى.\n\nبنينا منصة رومـد عشان نحل مشكلة التوقيت الموسمي في مصر والمغرب واليونان وتركيا مع تفاصيل العيلة والعمل عن بُعد والسرد القصصي.\n\nجرّب المنصة مجاناً: https://roamd.web.app',
+      ttEn: '🎬 15s PLATFORM HOOK (Seasonal Timing)\n\n[0–3s]: "90% of travelers book the right city in the wrong month…"\n[3–8s]: Scroll the 35mm cinema filmstrip on roamd across Egypt, Morocco, Greece & Turkey.\n[8–15s]: Show weather + budget drop → CTA: "Start planning free at roamd.web.app"',
+      ttAr: '🎬 سكربت ١٥ ثانية (السفر في موسمه)\n\n[٠–٣ ثواني]: "٩٠٪ من الناس بتختار المدينة الصح في الشهر الغلط…"\n[٣–٨ ثواني]: استعرض شريط الفيلم ٣٥مم في رومـد على مصر والمغرب واليونان وتركيا.\n[٨–١٥ ثانية]: اعرض فرق الجو والسعر ← "ابدأ التخطيط مجاناً على roamd.web.app"',
+    },
+    {
+      id: 'platform-cinema',
+      labelEn: '🎬 Platform · Memories & MP4 Movie',
+      labelAr: '🎬 المنصة · الذكريات وفيلم الرحلة',
+      photo: '/images/ep02-siwa.jpg',
+      kickerEn: 'MEMORIES · VOICE JOURNAL · MP4 MOVIE',
+      kickerAr: 'ذكرياتي · مذكرات صوتية · فيلم MP4',
+      headlineEn: 'Turn your trips into cinema.',
+      headlineAr: 'حوّل رحلاتك لفيلم وحكاية.',
+      subEn: 'Director’s Cues, voice-to-text notes & 1-tap MP4 travel reels.',
+      subAr: 'نصائح المخرج للتصوير، مذكرات صوتية، وتصدير فيديو MP4 فوري.',
+      waEn: '🎬 *roamd — Turn your trips into cinema.*\n\nGet Movie Director’s Cues at every temple, café & workshop, speak your travel journal with Voice-to-Text, and export a free MP4 reel in 9:16, 1:1, or 16:9.\n\n👉 Start planning free: https://roamd.web.app',
+      waAr: '🎬 *رومـد — حوّل رحلاتك لفيلم وحكاية.*\n\nخد نصائح المخرج للتصوير في كل معبد ومطعم، سجّل مذكراتك بالصوت، وصدّر فيلم MP4 لرحلتك مجاناً بأي مقاس.\n\n👉 ابدأ التخطيط مجاناً: https://roamd.web.app',
+      igEn: 'Your travel photos shouldn’t die in your camera roll. 🎞️✨\n\nroamd gives you Director’s Cues on location, voice-to-text journaling in English & Arabic, and a 1-tap MP4 travel movie exporter—100% free.\n\nStart planning at roamd.web.app\n#roamd #TravelMovie #VisualStorytelling',
+      igAr: 'صور سفرك تستاهل تعيش مش تتركن في الموبايل. 🎞️✨\n\nرومـد بيديك نصائح المخرج للتصوير في كل مكان، تسجيل مذكرات بالصوت، وتصدير فيلم MP4 فوري لرحلتك مجاناً.\n\nابدأ التخطيط على roamd.web.app\n#رومد #roamd #فيلم_السفر',
+      fbEn: 'More than a travel planner—roamd is your personal movie director on the road.\n\nCapture authentic scenes with location-aware Director’s Cues, dictate memories by voice, and export a ready-to-share MP4 travel movie in seconds.\n\nTry it free at https://roamd.web.app',
+      fbAr: 'أكتر من مجرد مخطط رحلات — رومـد هو مخرج رحلتك الشخصي.\n\nصوّر لحظات حقيقية بنصائح المخرج في كل موقع، سجّل ذكرياتك بالصوت، وصدّر فيلم MP4 جاهز للمشاركة في ثواني.\n\nجرّبه مجاناً على https://roamd.web.app',
+      liEn: 'Travel apps usually end when the flight lands. With roamd, that’s where storytelling begins.\n\nWe built location-aware Director’s Cues, bilingual voice-to-text journaling, and an in-browser MP4 story engine so travelers keep real memories—not just receipts.\n\nSee it live: https://roamd.web.app',
+      liAr: 'معظم تطبيقات السفر بتنتهي عند حجز التذكرة، لكن في رومـد هنا بتبدأ الحكاية.\n\nبنينا نصائح المخرج للتصوير، المذكرات الصوتية، ومحرك تصدير فيديوهات MP4 مباشر من المتصفح.\n\nشوفه لايف: https://roamd.web.app',
+      ttEn: '🎬 15s PLATFORM HOOK (Cinema Engine)\n\n[0–3s]: "Stop leaving 800 travel photos rotting in your camera roll…"\n[3–8s]: Show Director’s Cue + Voice Journal + Auto-Draft Story in roamd.\n[8–15s]: Play the exported 9:16 MP4 reel → "Free at roamd.web.app"',
+      ttAr: '🎬 سكربت ١٥ ثانية (فيلم الرحلة)\n\n[٠–٣ ثواني]: "بطّل تسيب ٨٠٠ صورة سفر مركونين في الموبايل…"\n[٣–٨ ثواني]: اعرض نصيحة المخرج + المذكرات الصوتية + مسودة القصة.\n[٨–١٥ ثانية]: اعرض فيلم 9:16 النهائي ← "مجاناً على roamd.web.app"',
+    },
+    {
+      id: 'platform-family',
+      labelEn: '👨‍👩‍👧‍👦 Platform · Family, Kids, Pets & Wi-Fi',
+      labelAr: '👨‍👩‍👧‍👦 المنصة · العيلة والأطفال والعمل',
+      photo: '/images/ep06-red-sea.jpg',
+      kickerEn: 'REAL-LIFE TRAVEL FILTERS',
+      kickerAr: 'فلاتر مصممة لحياتك الحقيقية',
+      headlineEn: 'Built for how you actually travel.',
+      headlineAr: 'مصمم لطريقة سفرك الحقيقية.',
+      subEn: 'Kids’ ages, elderly comfort, pet-friendly stays & remote-work Wi-Fi.',
+      subAr: 'أعمار الأطفال، راحة كبار السن، اصطحاب الحيوانات، وسرعة الواي فاي.',
+      waEn: '👨‍👩‍👧‍👦 *roamd — Built for how you actually travel.*\n\nFilter trips by kids’ ages (toddlers, kids, teens), elderly comfort, pet-friendly stays, remote-work Wi-Fi, and smart packing checklists.\n\n👉 Start planning free: https://roamd.web.app',
+      waAr: '👨‍👩‍👧‍👦 *رومـد — مصمم لطريقة سفرك الحقيقية.*\n\nفلتر رحلتك حسب أعمار الأطفال، راحة كبار السن، الحيوانات الأليفة، سرعة الواي فاي للعمل، وقائمة تجهيز الشنطة الذكية.\n\n👉 ابدأ التخطيط مجاناً: https://roamd.web.app',
+      igEn: 'Traveling with toddlers, parents, pets, or a laptop? 🧳💻\n\nroamd adapts every destination, packing checklist, and hotel search to your exact crew—not a generic tourist template.\n\nStart planning free → roamd.web.app\n#roamd #FamilyTravel #RemoteWorkTravel',
+      igAr: 'مسافر مع أطفال، أهلك، حيوانك الأليف، أو بتشتغل أونلاين؟ 🧳💻\n\nرومـد بيظبطلك كل وجهة وقائمة تجهيز الشنطة والفنادق على مقاس عيلتك بالظبط.\n\nابدأ التخطيط مجاناً ← roamd.web.app\n#رومد #سفر_عائلي #العمل_عن_بعد',
+      fbEn: 'Planning a family trip shouldn’t take 14 spreadsheets.\n\nSet your exact travel crew—kids’ ages, elderly parents, pets, or remote-work Wi-Fi—and roamd builds your tailored seasonal plan, packing list, and group expense split automatically.\n\nStart planning free: https://roamd.web.app',
+      fbAr: 'تخطيط رحلة العيلة مش محتاج ١٤ ملف إكسل.\n\nاختار أفراد رحلتك — أعمار الأطفال، كبار السن، الحيوانات الأليفة، أو العمل عن بُعد — ورومـد بيجهزلك الخطة وقائمة الشنطة وتقسيم المصاريف أوتوماتيك.\n\nابدأ التخطيط مجاناً: https://roamd.web.app',
+      liEn: 'Real travelers aren’t one-size-fits-all.\n\nThat’s why roamd tailors seasonal plans, packing lists, and hotel comparisons around kids’ ages, multi-generational comfort, pet travel, and verified Wi-Fi scores.\n\nExplore free at https://roamd.web.app',
+      liAr: 'المسافرين مش قالب واحد.\n\nعشان كده رومـد بيخصص الخطط الموسمية وقوائم الشنطة والفنادق حسب أعمار الأطفال وراحة كبار السن والعمل عن بُعد.\n\nجرّبه مجاناً: https://roamd.web.app',
+      ttEn: '🎬 15s PLATFORM HOOK (Real-Life Crew)\n\n[0–3s]: "Traveling with kids, parents, AND a laptop?"\n[3–9s]: Tap Companions filter + Smart Packing Checklist + Group Expense Splitter.\n[9–15s]: "One free web app handles it all → roamd.web.app"',
+      ttAr: '🎬 سكربت ١٥ ثانية (رحلة العيلة)\n\n[٠–٣ ثواني]: "مسافر مع أطفال وأهلك واللابتوب؟"\n[٣–٩ ثواني]: اضغط فلتر المرافقين + قائمة الشنطة الذكية + تقسيم المصاريف.\n[٩–١٥ ثانية]: "منصة واحدة مجانية بترتبلك كل حاجة ← roamd.web.app"',
+    },
+    {
+      id: 'platform-vault',
+      labelEn: '🛂 Platform · Travel Wallet, Visas & Embassies',
+      labelAr: '🛂 المنصة · محفظة الوثائق والتأشيرات',
+      photo: '/images/ep03-cairo.jpg',
+      kickerEn: 'TRAVEL WALLET · VISAS · EMBASSIES',
+      kickerAr: 'محفظة الوثائق · التأشيرات · السفارات',
+      headlineEn: 'Every document & rule, one pocket.',
+      headlineAr: 'وثائقك وتأشيراتك في مكان واحد.',
+      subEn: 'Private on-device passport vault, customs rules & embassy routing.',
+      subAr: 'حفظ آمن للجواز والتأشيرة والرخصة على جهازك مع قواعد الدخول والسفارات.',
+      waEn: '🛂 *roamd — Every travel document & rule in one place.*\n\nKeep private on-device copies of your passport, visas, and international driving license—plus instant visa rules, customs dos/don’ts, and your nationality’s embassy.\n\n👉 Start planning free: https://roamd.web.app',
+      waAr: '🛂 *رومـد — كل وثائق سفرك وقواعد الدخول في مكان واحد.*\n\nاحفظ نسخ الجواز والتأشيرات ورخصة القيادة الدولية بأمان على جهازك، مع قواعد التأشيرة والجمارك وأرقام سفارتك.\n\n👉 ابدأ التخطيط مجاناً: https://roamd.web.app',
+      igEn: 'Never scramble for your passport copy or embassy number at the airport. 🛂✨\n\nroamd includes a private on-device Travel Documents Wallet (with 6-month expiry alerts), customs & medical checklists, and nationality-based embassy routing.\n\nStart planning free → roamd.web.app\n#roamd #TravelSmart #TravelWallet',
+      igAr: 'ما تدورش على صورة الجواز أو رقم السفارة في المطار تاني. 🛂✨\n\nرومـد فيه محفظة وثائق سفر خاصة على جهازك (مع تنبيه قبل انتهاء الصلاحية بـ ٦ شهور)، وقواعد الجمارك وأرقام سفارتك حسب جنسيتك.\n\nابدأ التخطيط مجاناً ← roamd.web.app\n#رومد #roamd #سفر_آمن',
+      fbEn: 'Peace of mind before you board.\n\nroamd combines your private on-device Travel Documents Wallet (passports, visas, international driving licenses) with country entry rules, customs guidance, and emergency embassy contacts.\n\nTry it free at https://roamd.web.app',
+      fbAr: 'راحة بال قبل ما تركب الطيارة.\n\nرومـد بيجمعلك محفظة وثائق السفر الآمنة على جهازك (الجواز، التأشيرات، الرخصة الدولية) مع قواعد الدخول والجمارك وأرقام السفارات والطوارئ.\n\nجرّبه مجاناً على https://roamd.web.app',
+      liEn: 'Travel confidence comes from preparation—not last-minute searches.\n\nroamd pairs a private on-device Travel Documents Wallet (zero cloud upload of sensitive IDs) with localized entry, medical, customs, and embassy guidance.\n\nTry it free: https://roamd.web.app',
+      liAr: 'راحة البال في السفر بتبدأ من التجهيز الصح.\n\nرومـد بيوفر محفظة وثائق سفر خاصة على جهازك بدون رفع بيانات حساسة مع دليل التأشيرات والجمارك والسفارات.\n\nجرّبه مجاناً: https://roamd.web.app',
+      ttEn: '🎬 15s PLATFORM HOOK (Travel Wallet)\n\n[0–3s]: "The travel safety trick I wish I had before my last flight…"\n[3–9s]: Open roamd Travel Documents Wallet + Visa & Embassy routing.\n[9–15s]: "Private on your phone & 100% free → roamd.web.app"',
+      ttAr: '🎬 سكربت ١٥ ثانية (محفظة السفر)\n\n[٠–٣ ثواني]: "ميزة أمان في السفر كان نفسي أعرفها قبل آخر رحلة…"\n[٣–٩ ثواني]: افتح محفظة وثائق السفر + دليل التأشيرات والسفارات في رومـد.\n[٩–١٥ ثانية]: "خاصة على موبايلك ومجانية ١٠٠٪ ← roamd.web.app"',
+    },
+    {
+      id: 'platform-founding',
+      labelEn: '🎁 Platform · Founding Member Offer (Jan 2027)',
+      labelAr: '🎁 المنصة · عرض الأعضاء المؤسسين (يناير ٢٠٢٧)',
+      photo: '/images/ep12-nubia.jpg',
+      kickerEn: 'FOUNDING MEMBER OFFER · JAN 2027',
+      kickerAr: 'عرض الأعضاء المؤسسين · يناير ٢٠٢٧',
+      headlineEn: '1 Year of roamd Pro, Free.',
+      headlineAr: 'سنة كاملة من رومـد Pro مجاناً.',
+      subEn: 'Register in January 2027 & unlock all seasonal planners + Studio.',
+      subAr: 'سجّل في يناير ٢٠٢٧ واحصل على كل خطط المواسم والستوديو مجاناً.',
+      waEn: '🎁 *Founding Member Offer — 1 Year of roamd Pro FREE!*\n\nRegister in January 2027 and unlock full seasonal travel planning for Egypt, Morocco, Greece & Turkey, Travel Documents Wallet, and instant MP4 travel movies.\n\n👉 Claim your spot now: https://roamd.web.app',
+      waAr: '🎁 *عرض الأعضاء المؤسسين — سنة كاملة من رومـد Pro مجاناً!*\n\nسجّل في يناير ٢٠٢٧ واستمتع بخطط المواسم لمصر والمغرب واليونان وتركيا، ومحفظة الوثائق، وتصدير أفلام الرحلات مجاناً.\n\n👉 احجز مكانك دلوقتي: https://roamd.web.app',
+      igEn: '🎁 FOUNDING MEMBER OFFER — 1 YEAR PRO FREE\n\nRegister on roamd in January 2027 and get 1 full year of Pro access at $0:\n• 4 Countries · 48 Seasonal Chapters\n• Private Travel Documents Wallet\n• Local Artisans & Director’s Cues\n• Instant MP4 Travel Movie Exporter\n\nClaim free access → roamd.web.app\n#roamd #FoundingMember #TravelPlanner',
+      igAr: '🎁 عرض الأعضاء المؤسسين — سنة Pro مجاناً\n\nسجّل في رومـد خلال يناير ٢٠٢٧ واحصل على سنة كاملة مجاناً:\n• ٤ دول · ٤٨ فصل موسمي\n• محفظة وثائق السفر الخاصة\n• الحرفيون المحليون ونصائح المخرج\n• تصدير أفلام MP4 فورية لرحلاتك\n\nسجّل مجاناً ← roamd.web.app\n#رومد #roamd #عرض_المؤسسين',
+      fbEn: 'We’re celebrating our launch with a Founding Member Offer: register in January 2027 and enjoy 1 full year of roamd Pro completely free.\n\nPlan your year in season across Egypt, Morocco, Greece & Turkey, and turn every journey into a movie.\n\nStart planning now: https://roamd.web.app',
+      fbAr: 'بنحتفل بإطلاق رومـد بعرض الأعضاء المؤسسين: سجّل في يناير ٢٠٢٧ واحصل على سنة كاملة من رومـد Pro مجاناً.\n\nخطط لسنتك في أجمل مواسم مصر والمغرب واليونان وتركيا وحوّل كل رحلة لفيلم.\n\nابدأ التخطيط دلوقتي: https://roamd.web.app',
+      liEn: 'Launching roamd’s Founding Member Offer for January 2027: everyone who registers this month receives 1 full year of Pro access free.\n\nNo credit card, no app-store friction—just open the web app and start planning your year in season.\n\nJoin here: https://roamd.web.app',
+      liAr: 'أطلقنا عرض الأعضاء المؤسسين لمنصة رومـد في يناير ٢٠٢٧: أي مسافر يسجل الشهر ده بيحصل على سنة كاملة Pro مجاناً بدون بطاقة ائتمان.\n\nابدأ التخطيط دلوقتي: https://roamd.web.app',
+      ttEn: '🎬 15s LAUNCH HOOK (Founding Offer)\n\n[0–3s]: "Free 1-year Pro travel planner if you register this January…"\n[3–10s]: Quick montage of 35mm filmstrip, Travel Wallet, Director’s Cues & MP4 export.\n[10–15s]: "Claim your Founding Member spot at roamd.web.app"',
+      ttAr: '🎬 سكربت ١٥ ثانية (عرض المؤسسين)\n\n[٠–٣ ثواني]: "سنة كاملة Pro مجاناً لو سجلت في يناير ٢٠٢٧…"\n[٣–١٠ ثواني]: لقطات سريعة لشريط الفيلم ومحفظة الوثائق وتصدير الفيديو.\n[١٠–١٥ ثانية]: "احجز مكانك كعضو مؤسس على roamd.web.app"',
+    },
+  ];
+
+  function getStudioPostData() {
     const isFounder = (state.userEmail || '').toLowerCase() === FOUNDER_EMAIL;
     const isAr = state.lang === 'ar';
     const mode = isFounder && state.studioMode === 'founder' ? 'founder' : 'traveler';
     const ep = getEpisode(state.selectedEpisodeId);
     const lbl = epLabel(ep);
+    const campaignId = mode === 'founder' ? (state.studioCampaign || 'destination') : 'destination';
+    const plat = STUDIO_PLATFORM_TEMPLATES.find((p) => p.id === campaignId);
+    const slogan = isAr ? 'لف العالم في أجمل مواسمه.' : 'Roam the world, in season.';
+    const ctaBadge = isAr ? 'ابدأ التخطيط · roamd.web.app' : 'Start planning · roamd.web.app';
+    if (plat) {
+      return {
+        mode, isFounder, isAr, ep, lbl, campaignId,
+        photo: plat.photo,
+        kicker: isAr ? plat.kickerAr : plat.kickerEn,
+        headline: isAr ? plat.headlineAr : plat.headlineEn,
+        subline: isAr ? plat.subAr : plat.subEn,
+        slogan, ctaBadge,
+        waMsg: isAr ? plat.waAr : plat.waEn,
+        igPost: isAr ? plat.igAr : plat.igEn,
+        fbPost: isAr ? plat.fbAr : plat.fbEn,
+        liPost: isAr ? plat.liAr : plat.liEn,
+        ttScript: isAr ? plat.ttAr : plat.ttEn,
+        fileSlug: plat.id,
+      };
+    }
     const dom = calcDomesticForTier(ep, activeTierKey());
     const userNote = (state.episodeNotes[ep.id] || '').trim();
     const topPlace = ep.attractions[0] ? locPlace(ep.id, ep.attractions[0]).name : '';
     const topFood = ep.food[0] ? locFood(ep.id, ep.food[0]) : null;
-    const waMsg = isAr
-      ? (mode === 'founder'
-          ? `🌍 *رومـد — ${lbl.month}: ${lbl.gov}*\n_${lbl.title}_\n\n☀️ ${num(ep.climate.avgC)} · أجمل موسم للسفر\n✨ لا تفوّت: ${topPlace}\n🍽️ أكلة مميزة: ${topFood?.dish || ''} في ${topFood?.name || ''}\n💰 التكلفة التقديرية (${num(state.nightsPerTrip)} ليالي): ${fmtMoney(dom)}\n\nخطط لسنتك في أجمل مواسمها وحوّل ذكرياتك لفيلم:\n👉 https://roamd.web.app`
-          : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${topPlace}\n🍽️ ${topFood?.dish || ''} — ${topFood?.name || ''}\n\nمخطط ومشارك عبر رومـد ← https://roamd.web.app/?trip=${ep.id}`)
-      : (mode === 'founder'
-          ? `🌍 *roamd — ${ep.month}: ${ep.governorate}*\n_${ep.title}_\n\n☀️ ${ep.climate.avgC} · Best in season\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Must-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nPlan your year in season, log real memories & turn trips into a movie:\n👉 https://roamd.web.app`
-          : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${ep.attractions[0]?.name}\n🍽️ ${ep.food[0]?.dish} — ${ep.food[0]?.name}\n\nPlanned & shared on roamd → https://roamd.web.app/?trip=${ep.id}`);
-    const igPost = isAr
-      ? (mode === 'founder'
-          ? `بطّل تسافر في التوقيت الغلط! ✈️✨\n\nالفصل ${num(String(ep.episode).padStart(2, '0'))} · ${lbl.gov} (${lbl.month})\n• جو مثالي ${num(ep.climate.avgC)}\n• واي فاي للعمل عن بُعد ${num(ep.remoteWork.score)}/${num(10)}\n• حرفيون محليون، أكلات أصيلة وساعة الضوء الذهبي للتصوير\n\nخطط لسنتك وحوّل صورك الحقيقية لفيلم MP4 فوري على رومـد.\n\n🎁 عرض الأعضاء المؤسسين: سجّل في يناير ٢٠٢٧ واحصل على سنة Pro مجاناً ← roamd.web.app\n#رومد #roamd #سفر_في_موسمه`
-          : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `استكشاف ${lbl.gov} في أجمل مواسمها (${num(ep.climate.avgC)}).`}\n\nأجمل المعالم: ${topPlace}\nأطيب أكلة: ${topFood?.dish || ''} في ${topFood?.name || ''}\n\n#رومد #roamd`)
-      : (mode === 'founder'
-          ? `Stop traveling off-season. ✈️✨\n\nChapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n• ${ep.climate.avgC} peak weather\n• ${ep.remoteWork.score}/10 remote-work Wi-Fi\n• Real Egyptian artisans, local dishes & Golden Hour clock\n\nPlan your year + turn your real photos into an instant MP4 travel movie on roamd.\n\n🎁 Founding Member Offer: Register in Jan 2027 for 1 Year Pro Free → roamd.web.app\n#roamd #RoamInSeason #TravelStorytelling`
-          : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `Exploring ${lbl.gov} in its finest season (${ep.climate.avgC}).`}\n\nHighlights: ${ep.attractions.slice(0, 2).map((a) => a.name).join(' · ')}\nFavorite bite: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\n#roamd #RoamInSeason`);
-    const fbPost = isAr
-      ? (mode === 'founder'
-          ? `ليه تخمّن وقت السفر لـ ${lbl.gov}؟\n\n${lbl.month} هو أجمل وقت لزيارة ${lbl.gov} (${num(ep.climate.avgC)}). على منصة رومـد تخطط رحلتك حسب الجو وراحة العيلة والأطفال والأسعار الحقيقية، وتحوّل صورك ومذكراتك الصوتية لفيلم سفر فوري.\n\nجرّب خطط مصر والمغرب واليونان وتركيا مجاناً:\n👉 https://roamd.web.app`
-          : `رحلتنا في ${lbl.month} إلى ${lbl.gov} — ${userNote || lbl.sub}\n\nشوف خطة رحلتنا الكاملة: https://roamd.web.app/?trip=${ep.id}`)
-      : (mode === 'founder'
-          ? `Why guess when to visit ${ep.governorate}?\n\n${ep.month} is ${ep.governorate}'s golden window (${ep.climate.avgC}). On roamd, you plan every trip around peak weather, family & pet comfort, real ticket rates, and local makers — then turn your photos & voice notes into a cinematic travel movie.\n\nTry the Egypt, Morocco, Greece & Turkey seasonal planner free:\n👉 https://roamd.web.app`
-          : `Our ${lbl.month} trip to ${lbl.gov} — ${userNote || lbl.sub}\n\nSee our full seasonal route & highlights: https://roamd.web.app/?trip=${ep.id}`);
-    const liPost = isAr
-      ? `نطوّر منصة رومـد (roamd) — لف العالم في أجمل مواسمه.\n\nمعظم منصات السفر تكتفي بقوائم عامة، لكننا بنينا رومـد على ٣ ركائز:\n١. التوقيت الموسمي الذكي (مصر، المغرب، اليونان، وتركيا شهراً بشهر)\n٢. تفاصيل الحياة الحقيقية (أعمار الأطفال، كبار السن، الحيوانات الأليفة، العمل عن بُعد، التأشيرات والسفارات)\n٣. السرد القصصي البصري (مذكرات صوتية وتحويل الرحلة لفيلم MP4 فوري).\n\nاستكشف المنصة مجاناً: https://roamd.web.app`
-      : `Building roamd — Roam the world, in season.\n\nMost travel platforms stop at generic checklists. We built roamd around three pillars:\n1. Seasonal Intelligence (Egypt, Morocco, Greece & Turkey timed month-by-month)\n2. Real-Life Context (children's ages, elderly parents, pets, remote-work Wi-Fi, visa & embassy routing)\n3. Visual Storytelling (voice-to-text journaling + instant in-browser MP4 travel movies).\n\nExplore the live product at https://roamd.web.app`;
-    const ttScript = isAr
-      ? (mode === 'founder'
-          ? `🎬 سكربت تيك توك / ريلز ١٥ ثانية (${lbl.gov})\n\n[٠–٣ ثواني · النص على الشاشة]: "الناس كلها بتسافر ${lbl.gov} في الشهر الغلط…"\n[٣–٧ ثواني]: اعرض شريط الفيلم السينمائي ٣٥مم في رومـد على شهر ${lbl.month} (${num(ep.climate.avgC)}) وساعة الضوء الذهبي.\n[٧–١١ ثانية]: اضغط ذكرياتي ← احكِ بصوتك + مسودة القصة.\n[١١–١٥ ثانية]: اعرض فيلم الـ MP4 النهائي ← "خطط في موسمها وحوّل رحلتك لفيلم مجاناً على roamd.web.app"`
-          : `🎬 فكرة ريلز ١٥ ثانية لرحلتك (${lbl.gov})\n\n[٠–٣ ثواني]: لقطة شروق أو غروب في ${lbl.gov}\n[٣–٨ ثواني]: لقطات سريعة من ${topPlace} وأكلة ${topFood?.dish || ''}\n[٨–١٥ ثانية]: صدّر فيديو 9:16 جاهز مباشرة من ستوديو رومـد!`)
-      : (mode === 'founder'
-          ? `🎬 15-SEC TIKTOK / REELS HOOK SCRIPT (${ep.governorate})\n\n[0–3s HOOK · On-screen text]: "Everyone visits ${ep.governorate} in the wrong month…"\n[3–7s CLIP]: Show roamd 35mm cinema filmstrip scrolling to ${ep.month} (${ep.climate.avgC}) + Golden Hour clock.\n[7–11s CLIP]: Tap Memories → Voice Journal + Auto-Draft Story.\n[11–15s PAYOFF]: Play exported 9:16 roamd travel movie → Text: "Plan in season. Turn trips into cinema. Free at roamd.web.app"`
-          : `🎬 15-SEC TRIP REEL IDEA (${lbl.gov})\n\n[0–3s]: Sunrise / Golden Hour clip from ${lbl.gov}\n[3–8s]: Quick cuts of ${ep.attractions[0]?.name} & ${ep.food[0]?.dish}\n[8–15s]: Export your 9:16 MP4 reel right here in Studio!`);
+    return {
+      mode, isFounder, isAr, ep, lbl, campaignId: 'destination',
+      photo: getEpisodePhoto(ep),
+      kicker: isAr ? `${lbl.month} · ${num(ep.climate.avgC)} · في أجمل مواسمها` : `${ep.month.toUpperCase()} · ${ep.climate.avgC} · IN SEASON`,
+      headline: isAr ? lbl.gov : ep.governorate,
+      subline: isAr ? (userNote || lbl.title) : (userNote || ep.title),
+      slogan, ctaBadge,
+      waMsg: isAr
+        ? (mode === 'founder'
+            ? `🌍 *رومـد — ${lbl.month}: ${lbl.gov}*\n_${lbl.title}_\n\n☀️ ${num(ep.climate.avgC)} · أجمل موسم للسفر\n✨ لا تفوّت: ${topPlace}\n🍽️ أكلة مميزة: ${topFood?.dish || ''} في ${topFood?.name || ''}\n💰 التكلفة التقديرية (${num(state.nightsPerTrip)} ليالي): ${fmtMoney(dom)}\n\nابدأ التخطيط لسنتك مجاناً:\n👉 https://roamd.web.app`
+            : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${topPlace}\n🍽️ ${topFood?.dish || ''} — ${topFood?.name || ''}\n\nمخطط ومشارك عبر رومـد ← https://roamd.web.app/?trip=${ep.id}`)
+        : (mode === 'founder'
+            ? `🌍 *roamd — ${ep.month}: ${ep.governorate}*\n_${ep.title}_\n\n☀️ ${ep.climate.avgC} · Best in season\n✨ Must-see: ${ep.attractions[0]?.name}\n🍽️ Must-try: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n💰 Est. (${state.nightsPerTrip} nights): ${fmtMoney(dom)}\n\nStart planning your year in season free:\n👉 https://roamd.web.app`
+            : `🌍 *${lbl.month}: ${lbl.gov}*\n${userNote || lbl.sub}\n\n✨ ${ep.attractions[0]?.name}\n🍽️ ${ep.food[0]?.dish} — ${ep.food[0]?.name}\n\nPlanned & shared on roamd → https://roamd.web.app/?trip=${ep.id}`),
+      igPost: isAr
+        ? (mode === 'founder'
+            ? `بطّل تسافر في التوقيت الغلط! ✈️✨\n\nالفصل ${num(String(ep.episode).padStart(2, '0'))} · ${lbl.gov} (${lbl.month})\n• جو مثالي ${num(ep.climate.avgC)}\n• واي فاي للعمل عن بُعد ${num(ep.remoteWork.score)}/${num(10)}\n• حرفيون محليون، أكلات أصيلة وساعة الضوء الذهبي للتصوير\n\n🎁 عرض الأعضاء المؤسسين: سجّل في يناير ٢٠٢٧ واحصل على سنة Pro مجاناً\nابدأ التخطيط ← roamd.web.app\n#رومد #roamd #سفر_في_موسمه`
+            : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `استكشاف ${lbl.gov} في أجمل مواسمها (${num(ep.climate.avgC)}).`}\n\nأجمل المعالم: ${topPlace}\nأطيب أكلة: ${topFood?.dish || ''} في ${topFood?.name || ''}\n\n#رومد #roamd`)
+        : (mode === 'founder'
+            ? `Stop traveling off-season. ✈️✨\n\nChapter ${String(ep.episode).padStart(2, '0')} · ${ep.governorate} (${ep.month})\n• ${ep.climate.avgC} peak weather\n• ${ep.remoteWork.score}/10 remote-work Wi-Fi\n• Real Egyptian artisans, local dishes & Golden Hour clock\n\n🎁 Founding Member Offer: Register in Jan 2027 for 1 Year Pro Free\nStart planning → roamd.web.app\n#roamd #RoamInSeason #TravelStorytelling`
+            : `${lbl.gov} · ${lbl.month} ✨\n\n${userNote || `Exploring ${lbl.gov} in its finest season (${ep.climate.avgC}).`}\n\nHighlights: ${ep.attractions.slice(0, 2).map((a) => a.name).join(' · ')}\nFavorite bite: ${ep.food[0]?.dish} at ${ep.food[0]?.name}\n\n#roamd #RoamInSeason`),
+      fbPost: isAr
+        ? (mode === 'founder'
+            ? `ليه تخمّن وقت السفر لـ ${lbl.gov}؟\n\n${lbl.month} هو أجمل وقت لزيارة ${lbl.gov} (${num(ep.climate.avgC)}). على منصة رومـد تخطط رحلتك حسب الجو وراحة العيلة والأطفال والأسعار الحقيقية، وتحوّل صورك ومذكراتك الصوتية لفيلم سفر فوري.\n\nابدأ التخطيط مجاناً:\n👉 https://roamd.web.app`
+            : `رحلتنا في ${lbl.month} إلى ${lbl.gov} — ${userNote || lbl.sub}\n\nشوف خطة رحلتنا الكاملة: https://roamd.web.app/?trip=${ep.id}`)
+        : (mode === 'founder'
+            ? `Why guess when to visit ${ep.governorate}?\n\n${ep.month} is ${ep.governorate}'s golden window (${ep.climate.avgC}). On roamd, you plan every trip around peak weather, family & pet comfort, real ticket rates, and local makers — then turn your photos & voice notes into a cinematic travel movie.\n\nStart planning free:\n👉 https://roamd.web.app`
+            : `Our ${lbl.month} trip to ${lbl.gov} — ${userNote || lbl.sub}\n\nSee our full seasonal route & highlights: https://roamd.web.app/?trip=${ep.id}`),
+      liPost: isAr
+        ? `نطوّر منصة رومـد (roamd) — لف العالم في أجمل مواسمه.\n\nمعظم منصات السفر تكتفي بقوائم عامة، لكننا بنينا رومـد على ٣ ركائز:\n١. التوقيت الموسمي الذكي (مصر، المغرب، اليونان، وتركيا شهراً بشهر)\n٢. تفاصيل الحياة الحقيقية (أعمار الأطفال، كبار السن، الحيوانات الأليفة، العمل عن بُعد، التأشيرات والسفارات)\n٣. السرد القصصي البصري (مذكرات صوتية وتحويل الرحلة لفيلم MP4 فوري).\n\nابدأ التخطيط مجاناً: https://roamd.web.app`
+        : `Building roamd — Roam the world, in season.\n\nMost travel platforms stop at generic checklists. We built roamd around three pillars:\n1. Seasonal Intelligence (Egypt, Morocco, Greece & Turkey timed month-by-month)\n2. Real-Life Context (children's ages, elderly parents, pets, remote-work Wi-Fi, visa & embassy routing)\n3. Visual Storytelling (voice-to-text journaling + instant in-browser MP4 travel movies).\n\nStart planning at https://roamd.web.app`,
+      ttScript: isAr
+        ? (mode === 'founder'
+            ? `🎬 سكربت تيك توك / ريلز ١٥ ثانية (${lbl.gov})\n\n[٠–٣ ثواني · النص على الشاشة]: "الناس كلها بتسافر ${lbl.gov} في الشهر الغلط…"\n[٣–٧ ثواني]: اعرض شريط الفيلم السينمائي ٣٥مم في رومـد على شهر ${lbl.month} (${num(ep.climate.avgC)}) وساعة الضوء الذهبي.\n[٧–١١ ثانية]: اضغط ذكرياتي ← احكِ بصوتك + مسودة القصة.\n[١١–١٥ ثانية]: اعرض فيلم الـ MP4 النهائي ← "ابدأ التخطيط مجاناً على roamd.web.app"`
+            : `🎬 فكرة ريلز ١٥ ثانية لرحلتك (${lbl.gov})\n\n[٠–٣ ثواني]: لقطة شروق أو غروب في ${lbl.gov}\n[٣–٨ ثواني]: لقطات سريعة من ${topPlace} وأكلة ${topFood?.dish || ''}\n[٨–١٥ ثانية]: صدّر فيديو 9:16 جاهز مباشرة من ستوديو رومـد!`)
+        : (mode === 'founder'
+            ? `🎬 15-SEC TIKTOK / REELS HOOK SCRIPT (${ep.governorate})\n\n[0–3s HOOK · On-screen text]: "Everyone visits ${ep.governorate} in the wrong month…"\n[3–7s CLIP]: Show roamd 35mm cinema filmstrip scrolling to ${ep.month} (${ep.climate.avgC}) + Golden Hour clock.\n[7–11s CLIP]: Tap Memories → Voice Journal + Auto-Draft Story.\n[11–15s PAYOFF]: Play exported 9:16 roamd travel movie → Text: "Start planning free at roamd.web.app"`
+            : `🎬 15-SEC TRIP REEL IDEA (${lbl.gov})\n\n[0–3s]: Sunrise / Golden Hour clip from ${lbl.gov}\n[3–8s]: Quick cuts of ${ep.attractions[0]?.name} & ${ep.food[0]?.dish}\n[8–15s]: Export your 9:16 MP4 reel right here in Studio!`),
+      fileSlug: ep.id,
+    };
+  }
+
+  function renderStudioPreviewCard(d, ratioClass, sizeLabel) {
+    const isVert = ratioClass.includes('9/16');
+    const isLand = ratioClass.includes('191/100');
+    const longHead = (d.headline || '').length > 22;
+    const headSize = isLand
+      ? (longHead ? 'text-sm sm:text-base' : 'text-lg')
+      : isVert
+        ? (longHead ? 'text-lg' : 'text-xl')
+        : (longHead ? 'text-lg sm:text-xl' : 'text-2xl');
+    return `
+      <div class="relative w-full ${ratioClass} rounded-2xl overflow-hidden bg-stone-950 shadow-md border border-stone-200/80 select-none">
+        <img src="${esc(d.photo)}" alt="${esc(d.headline)}" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/92 via-stone-950/25 to-stone-950/60"></div>
+        <div class="relative z-10 h-full flex flex-col justify-between ${isLand ? 'p-3.5' : 'p-4'} text-white">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold tracking-tight ${isLand ? 'text-base' : 'text-lg'} leading-none text-[#FAF7F2]">${d.isAr ? 'رومـد' : 'roamd'}</div>
+              <svg class="mt-1 ${isLand ? 'w-11' : 'w-14'} h-2" viewBox="0 0 80 12" fill="none"><path d="M2 10 Q40 1 78 10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-xs border border-white/15 text-[10px] font-semibold text-stone-200">${sizeLabel}</span>
+          </div>
+          <div class="space-y-1.5 min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300 leading-snug">${esc(d.kicker)}</div>
+            <div class="font-editorial font-semibold leading-[1.12] text-white break-words ${headSize}">${esc(d.headline)}</div>
+            ${!isLand ? `<div class="text-[11px] text-stone-200/90 line-clamp-2 leading-snug">${esc(d.subline)}</div>` : ''}
+            <div class="pt-2 mt-1.5 border-t border-white/15 flex items-center justify-between gap-1.5 flex-wrap">
+              <span class="text-[10px] font-medium text-stone-200/90">${esc(d.slogan)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9.5px] font-bold whitespace-nowrap">${esc(d.ctaBadge)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSocialStudio() {
+    const d = getStudioPostData();
+    const { isFounder, isAr, mode, ep, lbl } = d;
 
     return `
       <main class="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8">
@@ -2774,62 +2956,113 @@
                   </div>`
                 : ''
             }
-            <select onchange="Roamd.selectStudioEpisode(this.value)" class="px-4 py-2.5 rounded-full border border-stone-200 bg-white text-sm font-semibold cursor-pointer">
-              ${EPISODES.map((e) => `<option value="${e.id}" ${e.id === ep.id ? 'selected' : ''}>${esc(epLabel(e).monthShort)} · ${esc(epLabel(e).gov)}</option>`).join('')}
-            </select>
+            ${
+              mode === 'founder'
+                ? `<select onchange="Roamd.selectStudioCampaign(this.value)" class="px-4 py-2.5 rounded-full border border-amber-300 bg-amber-50 text-stone-900 text-xs sm:text-sm font-semibold cursor-pointer">
+                    <option value="destination" ${d.campaignId === 'destination' ? 'selected' : ''}>${isAr ? '📍 حملة وجهة موسمية' : '📍 Destination Spotlight'}</option>
+                    ${STUDIO_PLATFORM_TEMPLATES.map((p) => `<option value="${p.id}" ${d.campaignId === p.id ? 'selected' : ''}>${esc(isAr ? p.labelAr : p.labelEn)}</option>`).join('')}
+                  </select>`
+                : ''
+            }
+            ${
+              d.campaignId === 'destination'
+                ? `<select onchange="Roamd.selectStudioEpisode(this.value)" class="px-4 py-2.5 rounded-full border border-stone-200 bg-white text-sm font-semibold cursor-pointer">
+                    ${EPISODES.map((e) => `<option value="${e.id}" ${e.id === ep.id ? 'selected' : ''}>${esc(epLabel(e).monthShort)} · ${esc(epLabel(e).gov)}</option>`).join('')}
+                  </select>`
+                : ''
+            }
           </div>
         </div>
 
-        <!-- One-Click Branded Graphic Generator (PNG Downloads per Platform Size) -->
-        <section class="bg-stone-900 text-white rounded-3xl p-6 sm:p-7 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">${isAr ? 'صور جاهزة للنشر بمقاسات كل منصة (PNG)' : 'Ready-to-Post Graphics (PNG)'}</div>
-              <h2 class="font-editorial text-2xl sm:text-3xl font-semibold mt-0.5">${isAr ? `تحميل صور جاهزة لـ ${esc(lbl.gov)}` : `Download Platform-Sized Posts for ${esc(lbl.gov)}`}</h2>
-            </div>
-            <button type="button" onclick="Roamd.openExportModal('${ep.id}')" class="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold cursor-pointer">
-              🎬 ${isAr ? 'تصدير فيديو ريلز (MP4)' : 'Export Video Reel (MP4)'}
-            </button>
+        <!-- Ultra-Crisp 4K/Retina PNG & MP4 Export Bar -->
+        <section class="bg-stone-900 text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">${isAr ? 'تصدير بجودة فائقة 4K / Retina' : 'Ultra-HD 4K / Retina Export'}</div>
+            <h2 class="font-editorial text-2xl font-semibold mt-0.5">${esc(d.headline)}</h2>
+            <p class="text-xs text-stone-300 mt-0.5">${isAr ? 'معاينة مباشرة لكل منصة بالأسفل — انسخ، انشر مباشرة، أو حمّل الصورة بدقة 2× فائقة.' : 'Live post previews for every platform below — copy, send/publish, or download ultra-crisp 2× PNGs.'}</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'square')" class="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-start cursor-pointer transition-colors">
-              <div class="text-xs font-bold text-amber-300">1080 × 1080 · Square (1:1)</div>
-              <div class="text-sm font-semibold text-white mt-0.5">${isAr ? 'بوست إنستغرام' : 'Instagram Feed Post'}</div>
-              <div class="text-xs text-stone-300 mt-1">${isAr ? 'تحميل PNG ↓' : 'Download PNG ↓'}</div>
-            </button>
-            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'vertical')" class="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-start cursor-pointer transition-colors">
-              <div class="text-xs font-bold text-teal-300">1080 × 1920 · Vertical (9:16)</div>
-              <div class="text-sm font-semibold text-white mt-0.5">${isAr ? 'ستوري إنستغرام · تيك توك · واتساب' : 'IG Story · TikTok · WhatsApp Status'}</div>
-              <div class="text-xs text-stone-300 mt-1">${isAr ? 'تحميل PNG ↓' : 'Download PNG ↓'}</div>
-            </button>
-            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'landscape')" class="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-start cursor-pointer transition-colors">
-              <div class="text-xs font-bold text-sky-300">1200 × 630 · Landscape (1.91:1)</div>
-              <div class="text-sm font-semibold text-white mt-0.5">${isAr ? 'فيسبوك ولينكدإن' : 'Facebook & LinkedIn Post'}</div>
-              <div class="text-xs text-stone-300 mt-1">${isAr ? 'تحميل PNG ↓' : 'Download PNG ↓'}</div>
-            </button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'square')" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer">IG 1:1 (2160px) ↓</button>
+            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'vertical')" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer">9:16 (4K) ↓</button>
+            <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'landscape')" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer">FB 1.91:1 (2400px) ↓</button>
+            <button type="button" onclick="Roamd.openExportModal('${ep.id}')" class="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold cursor-pointer">🎬 ${isAr ? 'فيديو MP4' : 'Export MP4'}</button>
           </div>
         </section>
 
-        <!-- Platform-Tailored Ready-to-Post Captions & TikTok Script -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <div class="bg-white rounded-3xl border border-teal-200 p-5 space-y-3">
+        <!-- Live Visual Post Previews + Direct Action Cards (WhatsApp, Instagram, Facebook) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- WhatsApp -->
+          <div class="bg-white rounded-3xl border border-teal-200 p-5 flex flex-col gap-3.5 shadow-xs">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-stone-900">${isAr ? 'واتساب (رسالة / حالة)' : 'WhatsApp Share / Status'}</h3>
+              <h3 class="text-sm font-bold text-stone-900">💬 ${isAr ? 'واتساب (حالة / رسالة)' : 'WhatsApp Status / Share'}</h3>
+              <span class="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">9:16</span>
+            </div>
+            <div class="max-w-[230px] mx-auto w-full">${renderStudioPreviewCard(d, 'aspect-[9/16]', '2160×3840')}</div>
+            <textarea id="studioWa" rows="5" class="w-full p-3 rounded-xl bg-teal-50/40 border border-teal-200/70 text-xs leading-relaxed text-stone-800 outline-none">${esc(d.waMsg)}</textarea>
+            <div class="flex flex-wrap gap-1.5 mt-auto">
+              <button type="button" onclick="Roamd.copyText('studioWa')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+              <a href="https://wa.me/?text=${encodeURIComponent(d.waMsg)}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-full bg-theme-secondary text-white text-xs font-semibold">${isAr ? 'إرسال على واتساب ↗' : 'Send on WhatsApp ↗'}</a>
+              <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'vertical')" class="px-3 py-1.5 rounded-full border border-stone-200 hover:border-stone-900 text-stone-700 text-xs font-semibold cursor-pointer">PNG ↓</button>
+            </div>
+          </div>
+
+          <!-- Instagram -->
+          <div class="bg-white rounded-3xl border border-stone-200 p-5 flex flex-col gap-3.5 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-stone-900">📸 ${isAr ? 'إنستغرام (بوست مربع)' : 'Instagram Feed Post'}</h3>
+              <span class="text-[11px] font-semibold text-pink-700 bg-pink-50 px-2.5 py-0.5 rounded-full">1:1</span>
+            </div>
+            ${renderStudioPreviewCard(d, 'aspect-square', '2160×2160')}
+            <textarea id="studioIg" rows="5" class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-700 outline-none">${esc(d.igPost)}</textarea>
+            <div class="flex flex-wrap gap-1.5 mt-auto">
+              <button type="button" onclick="Roamd.copyText('studioIg')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+              <button type="button" onclick="Roamd.publishStudioPost('instagram', 'studioIg', 'square')" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-600 to-amber-500 text-white text-xs font-semibold cursor-pointer">${isAr ? 'نشر / مشاركة ↗' : 'Publish / Share ↗'}</button>
+              <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'square')" class="px-3 py-1.5 rounded-full border border-stone-200 hover:border-stone-900 text-stone-700 text-xs font-semibold cursor-pointer">PNG ↓</button>
+            </div>
+          </div>
+
+          <!-- Facebook -->
+          <div class="bg-white rounded-3xl border border-stone-200 p-5 flex flex-col gap-3.5 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-stone-900">📘 ${isAr ? 'فيسبوك (بوست عريض)' : 'Facebook Post'}</h3>
+              <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">1.91:1</span>
+            </div>
+            ${renderStudioPreviewCard(d, 'aspect-[191/100]', '2400×1260')}
+            <textarea id="studioFb" rows="7" class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-700 outline-none">${esc(d.fbPost)}</textarea>
+            <div class="flex flex-wrap gap-1.5 mt-auto">
+              <button type="button" onclick="Roamd.copyText('studioFb')" class="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+              <button type="button" onclick="Roamd.publishStudioPost('facebook', 'studioFb', 'landscape')" class="px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">${isAr ? 'نشر على فيسبوك ↗' : 'Publish on Facebook ↗'}</button>
+              <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'landscape')" class="px-3 py-1.5 rounded-full border border-stone-200 hover:border-stone-900 text-stone-700 text-xs font-semibold cursor-pointer">PNG ↓</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LinkedIn & TikTok Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${
+            mode === 'founder'
+              ? `<div class="bg-white rounded-3xl border border-stone-200 p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-stone-900">💼 ${isAr ? 'قصة المؤسس (لينكدإن)' : 'LinkedIn Founder Story'}</h3>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="Roamd.copyText('studioLi')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+                      <button type="button" onclick="Roamd.publishStudioPost('linkedin', 'studioLi', 'landscape')" class="px-3 py-1 rounded-full bg-sky-700 text-white text-xs font-semibold cursor-pointer">${isAr ? 'نشر ↗' : 'Publish ↗'}</button>
+                    </div>
+                  </div>
+                  <textarea id="studioLi" rows="7" class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-700 outline-none">${esc(d.liPost)}</textarea>
+                </div>`
+              : ''
+          }
+          <div class="bg-white rounded-3xl border border-stone-200 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-stone-900">🎵 ${isAr ? 'سكربت تيك توك / ريلز (١٥ ثانية)' : 'TikTok / Reels 15s Hook Script'}</h3>
               <div class="flex gap-1.5">
-                <button onclick="Roamd.copyText('studioWa')" class="px-3 py-1 rounded-full bg-stone-100 text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
-                <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-theme-secondary text-white text-xs font-semibold">${isAr ? 'إرسال' : 'Send'}</a>
+                <button type="button" onclick="Roamd.copyText('studioTt')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button>
+                <button type="button" onclick="Roamd.openExportModal('${ep.id}')" class="px-3 py-1 rounded-full bg-stone-900 text-white text-xs font-semibold cursor-pointer">${isAr ? 'تصدير MP4' : 'Export MP4'}</button>
               </div>
             </div>
-            <textarea id="studioWa" rows="9" class="w-full p-3 rounded-xl bg-teal-50/40 border border-teal-200/70 text-xs leading-relaxed text-stone-800 outline-none">${esc(waMsg)}</textarea>
+            <textarea id="studioTt" rows="7" class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-700 outline-none">${esc(d.ttScript)}</textarea>
           </div>
-          ${[
-            [isAr ? 'بوست إنستغرام (1:1)' : 'Instagram Post (1:1 / Carousel)', igPost],
-            [isAr ? 'بوست فيسبوك (عريض)' : 'Facebook Post (Landscape)', fbPost],
-            ...(mode === 'founder' ? [[isAr ? 'قصة المؤسس (لينكدإن)' : 'LinkedIn Founder Story', liPost]] : []),
-            [isAr ? 'سكربت تيك توك / ريلز (١٥ ثانية)' : 'TikTok / Reels 15s Hook Script', ttScript],
-          ]
-            .map(([title, txt], i) => `<div class="bg-white rounded-3xl border border-stone-200 p-5 space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-stone-900">${title}</h3><button onclick="Roamd.copyText('studioPost${i}')" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-xs font-semibold cursor-pointer">${isAr ? 'نسخ' : 'Copy'}</button></div><textarea id="studioPost${i}" rows="9" class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-700 outline-none">${esc(txt)}</textarea></div>`)
-            .join('')}
         </div>
       </main>
     `;
@@ -3818,20 +4051,23 @@
       showToast(state.lang === 'ar' ? `تم حفظ رحلة "${title}" (${num(total)} صورة)` : `Archived "${title}" (${total} item${total > 1 ? 's' : ''})`);
       render();
     },
-    selectStudioEpisode(epId) { state.selectedEpisodeId = epId; saveState(); render(); },
+    selectStudioEpisode(epId) { state.selectedEpisodeId = epId; state.studioCampaign = 'destination'; saveState(); render(); },
+    selectStudioCampaign(cid) { state.studioCampaign = cid; saveState(); render(); },
     setStudioMode(m) { state.studioMode = m; saveState(); render(); },
-    async downloadPromoGraphic(epId, sizeKey) {
-      const ep = getEpisode(epId);
-      const lbl = epLabel(ep);
-      const dims = sizeKey === 'vertical' ? [1080, 1920] : sizeKey === 'landscape' ? [1200, 630] : [1080, 1080];
+    async _renderPromoCanvas(epId, sizeKey) {
+      const d = getStudioPostData();
+      // Ultra-crisp 2× Retina / 4K export resolutions
+      const dims = sizeKey === 'vertical' ? [2160, 3840] : sizeKey === 'landscape' ? [2400, 1260] : [2160, 2160];
       const [w, h] = dims;
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      await new Promise((res) => { img.onload = res; img.onerror = res; img.src = getEpisodePhoto(ep); });
+      await new Promise((res) => { img.onload = res; img.onerror = res; img.src = d.photo; });
       if (img.naturalWidth) {
         const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
         const dw = img.naturalWidth * scale;
@@ -3842,22 +4078,25 @@
         ctx.fillRect(0, 0, w, h);
       }
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, 'rgba(12,10,9,0.55)');
-      grad.addColorStop(0.45, 'rgba(12,10,9,0.18)');
-      grad.addColorStop(1, 'rgba(12,10,9,0.88)');
+      grad.addColorStop(0, 'rgba(12,10,9,0.58)');
+      grad.addColorStop(0.45, 'rgba(12,10,9,0.20)');
+      grad.addColorStop(1, 'rgba(12,10,9,0.92)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      const isAr = state.lang === 'ar';
+      const isAr = d.isAr;
       const pad = Math.round(w * 0.065);
+      const fontSans = isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"DM Sans", sans-serif';
+      const fontEd = isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"Cormorant Garamond", Georgia, serif';
+      const anchorX = isAr ? w - pad : pad;
+
       // Top wordmark + Earth-horizon arc
       ctx.textAlign = isAr ? 'right' : 'left';
-      const anchorX = isAr ? w - pad : pad;
       ctx.fillStyle = '#FAF7F2';
-      ctx.font = `700 ${Math.round(w * 0.052)}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"DM Sans", sans-serif'}`;
+      ctx.font = `700 ${Math.round(w * 0.052)}px ${fontSans}`;
       ctx.fillText(isAr ? 'رومـد' : 'roamd', anchorX, pad + Math.round(w * 0.045));
       ctx.strokeStyle = '#F59E0B';
-      ctx.lineWidth = Math.max(4, Math.round(w * 0.005));
+      ctx.lineWidth = Math.max(8, Math.round(w * 0.005));
       ctx.lineCap = 'round';
       ctx.beginPath();
       if (isAr) {
@@ -3869,25 +4108,163 @@
       }
       ctx.stroke();
 
-      // Bottom editorial promo copy
-      ctx.fillStyle = '#FDBA74';
-      ctx.font = `600 ${Math.round(w * 0.024)}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"DM Sans", sans-serif'}`;
-      ctx.fillText(isAr ? `${lbl.month} · ${num(ep.climate.avgC)} · في أجمل مواسمها` : `${ep.month.toUpperCase()} · ${ep.climate.avgC} · IN SEASON`, anchorX, h - Math.round(h * 0.22));
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `600 ${Math.round(w * (sizeKey === 'landscape' ? 0.052 : 0.072))}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"Cormorant Garamond", Georgia, serif'}`;
-      ctx.fillText(isAr ? lbl.gov : ep.governorate, anchorX, h - Math.round(h * 0.145));
-      ctx.fillStyle = 'rgba(250,247,242,0.9)';
-      ctx.font = `500 ${Math.round(w * 0.024)}px ${isAr ? '"IBM Plex Sans Arabic", sans-serif' : '"DM Sans", sans-serif'}`;
-      ctx.fillText(isAr ? 'لف العالم في أجمل مواسمه · roamd.web.app' : 'Roam the world, in season · roamd.web.app', anchorX, h - Math.round(h * 0.075));
+      // Smart word-wrap & auto-fit helper so long titles like "Red Sea (El Gouna & Sahl Hasheesh)" NEVER clip
+      const maxTextW = w - pad * 2;
+      const wrapLines = (text, maxW, maxLines) => {
+        const words = String(text || '').trim().split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? `${cur} ${word}` : word;
+          if (ctx.measureText(test).width <= maxW || !cur) {
+            cur = test;
+          } else {
+            lines.push(cur);
+            cur = word;
+            if (lines.length === maxLines - 1) break;
+          }
+        }
+        if (cur) {
+          const usedCount = lines.join(' ').split(/\s+/).filter(Boolean).length;
+          const remaining = words.slice(usedCount).join(' ');
+          lines.push(remaining || cur);
+        }
+        return lines;
+      };
+      const fitHeadline = (text, startPx, minPx) => {
+        let size = startPx;
+        let lines = [];
+        while (size >= minPx) {
+          ctx.font = `600 ${size}px ${fontEd}`;
+          if (ctx.measureText(text).width <= maxTextW) return { size, lines: [text] };
+          lines = wrapLines(text, maxTextW, 2);
+          if (lines.length <= 2 && lines.every((ln) => ctx.measureText(ln).width <= maxTextW)) {
+            return { size, lines };
+          }
+          size -= 4;
+        }
+        ctx.font = `600 ${minPx}px ${fontEd}`;
+        return { size: minPx, lines: wrapLines(text, maxTextW, 2) };
+      };
 
-      const url = canvas.toDataURL('image/png');
+      // Clean separator hairline + bottom bar metrics
+      const footY = h - Math.round(h * 0.052);
+      const sepY = footY - Math.round(w * 0.044);
+
+      // Compute fitted headline & subline from bottom up so nothing ever collides or clips
+      const startHeadPx = Math.round(w * (sizeKey === 'landscape' ? 0.052 : 0.068));
+      const minHeadPx = Math.round(w * (sizeKey === 'landscape' ? 0.032 : 0.042));
+      const fitted = fitHeadline(d.headline, startHeadPx, minHeadPx);
+      const headLineH = Math.round(fitted.size * 1.14);
+
+      let cursorY = sepY - Math.round(w * 0.036);
+      if (sizeKey !== 'landscape' && d.subline) {
+        const subPx = Math.round(w * 0.023);
+        ctx.font = `400 ${subPx}px ${fontSans}`;
+        const subLines = wrapLines(d.subline, maxTextW, 2);
+        const subLineH = Math.round(subPx * 1.32);
+        ctx.fillStyle = 'rgba(250,247,242,0.88)';
+        for (let i = subLines.length - 1; i >= 0; i--) {
+          ctx.fillText(subLines[i], anchorX, cursorY, maxTextW);
+          cursorY -= subLineH;
+        }
+        cursorY -= Math.round(w * 0.012);
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `600 ${fitted.size}px ${fontEd}`;
+      for (let i = fitted.lines.length - 1; i >= 0; i--) {
+        ctx.fillText(fitted.lines[i], anchorX, cursorY, maxTextW);
+        cursorY -= headLineH;
+      }
+
+      const kickerPx = Math.round(w * 0.022);
+      ctx.fillStyle = '#FDBA74';
+      ctx.font = `700 ${kickerPx}px ${fontSans}`;
+      ctx.fillText(d.kicker, anchorX, cursorY - Math.round(w * 0.008), maxTextW);
+
+      // Hairline separator
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad, sepY);
+      ctx.lineTo(w - pad, sepY);
+      ctx.stroke();
+
+      // Separated bottom bar: Slogan on start side, Amber CTA pill on end side (auto-fitted)
+      const pillFontPx = Math.round(w * 0.019);
+      ctx.font = `700 ${pillFontPx}px ${fontSans}`;
+      const pillTextW = ctx.measureText(d.ctaBadge).width;
+      const pillPadX = Math.round(w * 0.024);
+      const pillH = Math.round(w * 0.042);
+      const pillW = pillTextW + pillPadX * 2;
+      const pillX = isAr ? pad : (w - pad - pillW);
+      const pillY = footY - Math.round(pillH * 0.72);
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
+      ctx.fill();
+      ctx.fillStyle = '#141210';
+      ctx.textAlign = 'center';
+      ctx.fillText(d.ctaBadge, pillX + pillW / 2, pillY + Math.round(pillH * 0.67));
+
+      const sloganMaxW = maxTextW - pillW - Math.round(w * 0.025);
+      ctx.textAlign = isAr ? 'right' : 'left';
+      ctx.fillStyle = 'rgba(250,247,242,0.92)';
+      ctx.font = `500 ${Math.round(w * 0.021)}px ${fontSans}`;
+      ctx.fillText(d.slogan, anchorX, footY, Math.max(120, sloganMaxW));
+
+      return { canvas, w, h, slug: d.fileSlug };
+    },
+    async downloadPromoGraphic(epId, sizeKey) {
+      const { canvas, w, h, slug } = await this._renderPromoCanvas(epId, sizeKey);
+      const url = canvas.toDataURL('image/png', 1.0);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `roamd-promo-${ep.id}-${sizeKey}.png`;
+      a.download = `roamd-${slug}-${sizeKey}-${w}x${h}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      showToast(`Downloaded ${w}×${h} promo PNG`);
+      showToast(state.lang === 'ar' ? `تم تحميل صورة ${w}×${h} فائقة الدقة` : `Downloaded ultra-HD ${w}×${h} PNG`);
+    },
+    async publishStudioPost(platform, textareaId, sizeKey) {
+      const el = document.getElementById(textareaId);
+      const text = el ? el.value : '';
+      try { await navigator.clipboard?.writeText(text); } catch {}
+      if (platform === 'facebook') {
+        const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://roamd.web.app')}&quote=${encodeURIComponent(text)}`;
+        window.open(shareUrl, '_blank', 'noopener,width=680,height=640');
+        showToast(state.lang === 'ar' ? 'تم نسخ النص وفتح نافذة النشر في فيسبوك' : 'Caption copied & Facebook publish window opened');
+        return;
+      }
+      if (platform === 'linkedin') {
+        const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://roamd.web.app')}`;
+        window.open(shareUrl, '_blank', 'noopener,width=680,height=640');
+        showToast(state.lang === 'ar' ? 'تم نسخ النص وفتح لينكدإن للمشاركة' : 'Post copied & LinkedIn share opened');
+        return;
+      }
+      if (platform === 'instagram') {
+        const { canvas, w, h, slug } = await this._renderPromoCanvas(state.selectedEpisodeId, sizeKey || 'square');
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png', 1.0));
+        const file = blob ? new File([blob], `roamd-${slug}-${w}x${h}.png`, { type: 'image/png' }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'roamd', text });
+            showToast(state.lang === 'ar' ? 'تم فتح نافذة المشاركة' : 'Share sheet opened with PNG & caption');
+            return;
+          } catch {}
+        }
+        // Desktop fallback: download ultra-HD PNG + copy caption + open Instagram
+        const url = canvas.toDataURL('image/png', 1.0);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `roamd-${slug}-${w}x${h}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.open('https://www.instagram.com/', '_blank', 'noopener');
+        showToast(state.lang === 'ar' ? 'تم نسخ النص وتحميل الصورة بدقة 4K وفتح إنستغرام' : 'Caption copied, 4K PNG downloaded & Instagram opened');
+      }
     },
     copyText(elId) { const el = document.getElementById(elId); if (el) { navigator.clipboard?.writeText(el.value); showToast('Copied'); } },
     openStaticPhoto(src, caption) {
