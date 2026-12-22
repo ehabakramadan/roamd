@@ -2859,11 +2859,12 @@
     const userNote = (state.episodeNotes[ep.id] || '').trim();
     const topPlace = ep.attractions[0] ? locPlace(ep.id, ep.attractions[0]).name : '';
     const topFood = ep.food[0] ? locFood(ep.id, ep.food[0]) : null;
+    const shortGov = (isAr ? lbl.gov : ep.governorate).replace(/\s*\([^)]*\)\s*/g, '').replace(/\s*&\s*Ras El Hekma/i, '').trim();
     return {
       mode, isFounder, isAr, ep, lbl, campaignId: 'destination',
       photo: getEpisodePhoto(ep),
       kicker: isAr ? `${lbl.month} · ${num(ep.climate.avgC)} · في أجمل مواسمها` : `${ep.month.toUpperCase()} · ${ep.climate.avgC} · IN SEASON`,
-      headline: isAr ? lbl.gov : ep.governorate,
+      headline: shortGov,
       subline: isAr ? (userNote || lbl.title) : (userNote || ep.title),
       slogan, ctaBadge,
       waMsg: isAr
@@ -2902,33 +2903,96 @@
   }
 
   function renderStudioPreviewCard(d, ratioClass, sizeLabel) {
+    const style = state.studioLayout || 'editorial';
     const isVert = ratioClass.includes('9/16');
     const isLand = ratioClass.includes('191/100');
-    const longHead = (d.headline || '').length > 22;
+    const longHead = (d.headline || '').length > 20;
     const headSize = isLand
       ? (longHead ? 'text-sm sm:text-base' : 'text-lg')
       : isVert
-        ? (longHead ? 'text-lg' : 'text-xl')
+        ? (longHead ? 'text-lg' : 'text-2xl')
         : (longHead ? 'text-lg sm:text-xl' : 'text-2xl');
+
+    if (style === 'cinema') {
+      return `
+        <div class="relative w-full ${ratioClass} rounded-2xl overflow-hidden bg-[#0E0D0C] shadow-md border border-stone-800 select-none flex flex-col">
+          <div class="h-4 bg-[#141210] border-b border-stone-800 flex items-center justify-between px-2.5 text-[8px] font-mono text-amber-400/90">
+            <span>ROAMD 35MM · ${d.ep ? String(d.ep.episode).padStart(2, '0') + 'A' : 'PRO'}</span>
+            <span>${sizeLabel}</span>
+          </div>
+          <div class="relative flex-1 overflow-hidden">
+            <img src="${esc(d.photo)}" alt="${esc(d.headline)}" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/45"></div>
+            <div class="relative z-10 h-full flex flex-col justify-between p-3.5 text-white">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="font-bold tracking-tight text-base leading-none text-[#FAF7F2]">${d.isAr ? 'رومـد' : 'roamd'}</div>
+                  <svg class="mt-0.5 w-11 h-1.5" viewBox="0 0 80 12" fill="none"><path d="M2 10 Q40 1 78 10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-amber-400/95 text-stone-950 text-[9px] font-bold tracking-wider uppercase">${esc(d.kicker.split('·')[0].trim())}</span>
+              </div>
+              <div class="space-y-1">
+                <div class="font-editorial font-semibold leading-[1.08] text-white break-words ${headSize}">${esc(d.headline)}</div>
+                ${!isLand ? `<div class="text-[10.5px] text-stone-200/90 line-clamp-2">${esc(d.subline)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="px-3 py-2 bg-[#141210] border-t border-stone-800 flex items-center justify-between gap-2 text-white">
+            <span class="text-[9.5px] text-stone-300 truncate">${esc(d.slogan)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9px] font-bold whitespace-nowrap">${esc(d.ctaBadge)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    if (style === 'glass') {
+      return `
+        <div class="relative w-full ${ratioClass} rounded-2xl overflow-hidden bg-stone-950 shadow-md border border-stone-200/80 select-none">
+          <img src="${esc(d.photo)}" alt="${esc(d.headline)}" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/75"></div>
+          <div class="relative z-10 h-full flex flex-col justify-between ${isLand ? 'p-3' : 'p-3.5'} text-white">
+            <div class="flex items-center justify-between gap-2">
+              <div class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center gap-1.5">
+                <span class="font-bold text-xs text-[#FAF7F2]">${d.isAr ? 'رومـد' : 'roamd'}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[9.5px] font-semibold text-stone-200">${sizeLabel}</span>
+            </div>
+            <div class="rounded-2xl bg-black/50 backdrop-blur-md border border-white/20 ${isLand ? 'p-2.5' : 'p-3.5'} space-y-1.5">
+              <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-amber-300">${esc(d.kicker)}</div>
+              <div class="font-editorial font-semibold leading-[1.1] text-white break-words ${headSize}">${esc(d.headline)}</div>
+              ${!isLand ? `<div class="text-[10.5px] text-stone-200/90 line-clamp-2">${esc(d.subline)}</div>` : ''}
+              <div class="pt-1.5 border-t border-white/15 flex items-center justify-between gap-1.5 flex-wrap">
+                <span class="text-[9.5px] text-stone-200/90">${esc(d.slogan)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9px] font-bold whitespace-nowrap">${esc(d.ctaBadge)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Default: Magazine Editorial Cover (inset gold hairline frame + crisp hierarchy)
     return `
       <div class="relative w-full ${ratioClass} rounded-2xl overflow-hidden bg-stone-950 shadow-md border border-stone-200/80 select-none">
         <img src="${esc(d.photo)}" alt="${esc(d.headline)}" class="absolute inset-0 w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/92 via-stone-950/25 to-stone-950/60"></div>
-        <div class="relative z-10 h-full flex flex-col justify-between ${isLand ? 'p-3.5' : 'p-4'} text-white">
+        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/92 via-stone-950/20 to-stone-950/55"></div>
+        <div class="absolute inset-2.5 rounded-xl border border-amber-200/30 pointer-events-none"></div>
+        <div class="relative z-10 h-full flex flex-col justify-between ${isLand ? 'p-4' : 'p-5'} text-white">
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="font-bold tracking-tight ${isLand ? 'text-base' : 'text-lg'} leading-none text-[#FAF7F2]">${d.isAr ? 'رومـد' : 'roamd'}</div>
               <svg class="mt-1 ${isLand ? 'w-11' : 'w-14'} h-2" viewBox="0 0 80 12" fill="none"><path d="M2 10 Q40 1 78 10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-xs border border-white/15 text-[10px] font-semibold text-stone-200">${sizeLabel}</span>
+            <span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-xs border border-amber-300/30 text-[9.5px] font-semibold text-amber-200">${sizeLabel}</span>
           </div>
           <div class="space-y-1.5 min-w-0">
-            <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300 leading-snug">${esc(d.kicker)}</div>
-            <div class="font-editorial font-semibold leading-[1.12] text-white break-words ${headSize}">${esc(d.headline)}</div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300 leading-snug">${esc(d.kicker)}</div>
+            <div class="font-editorial font-semibold leading-[1.08] text-white break-words ${headSize}">${esc(d.headline)}</div>
             ${!isLand ? `<div class="text-[11px] text-stone-200/90 line-clamp-2 leading-snug">${esc(d.subline)}</div>` : ''}
-            <div class="pt-2 mt-1.5 border-t border-white/15 flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="pt-2 mt-1.5 border-t border-white/20 flex items-center justify-between gap-1.5 flex-wrap">
               <span class="text-[10px] font-medium text-stone-200/90">${esc(d.slogan)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9.5px] font-bold whitespace-nowrap">${esc(d.ctaBadge)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9.5px] font-bold whitespace-nowrap">${esc(d.ctaBadge)}</span>
             </div>
           </div>
         </div>
@@ -2981,7 +3045,16 @@
             <h2 class="font-editorial text-2xl font-semibold mt-0.5">${esc(d.headline)}</h2>
             <p class="text-xs text-stone-300 mt-0.5">${isAr ? 'معاينة مباشرة لكل منصة بالأسفل — انسخ، انشر مباشرة، أو حمّل الصورة بدقة 2× فائقة.' : 'Live post previews for every platform below — copy, send/publish, or download ultra-crisp 2× PNGs.'}</p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex p-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold">
+              ${[
+                ['editorial', isAr ? 'غلاف مجلة' : 'Editorial Cover'],
+                ['cinema', isAr ? 'إطار فيلم ٣٥مم' : '35mm Cinema'],
+                ['glass', isAr ? 'بطاقة زجاجية' : 'Glass Card'],
+              ]
+                .map(([k, lblStyle]) => `<button type="button" onclick="Roamd.setStudioLayout('${k}')" class="px-3 py-1 rounded-full cursor-pointer ${(state.studioLayout || 'editorial') === k ? 'bg-amber-400 text-stone-950 font-bold' : 'text-stone-200 hover:text-white'}">${lblStyle}</button>`)
+                .join('')}
+            </div>
             <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'square')" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer">IG 1:1 (2160px) ↓</button>
             <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'vertical')" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer">9:16 (4K) ↓</button>
             <button type="button" onclick="Roamd.downloadPromoGraphic('${ep.id}', 'landscape')" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold cursor-pointer">FB 1.91:1 (2400px) ↓</button>
@@ -4053,6 +4126,7 @@
     },
     selectStudioEpisode(epId) { state.selectedEpisodeId = epId; state.studioCampaign = 'destination'; saveState(); render(); },
     selectStudioCampaign(cid) { state.studioCampaign = cid; saveState(); render(); },
+    setStudioLayout(l) { state.studioLayout = l; saveState(); render(); },
     setStudioMode(m) { state.studioMode = m; saveState(); render(); },
     async _renderPromoCanvas(epId, sizeKey) {
       const d = getStudioPostData();
@@ -4083,6 +4157,36 @@
       grad.addColorStop(1, 'rgba(12,10,9,0.92)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
+
+      const layoutStyle = state.studioLayout || 'editorial';
+      if (layoutStyle === 'editorial') {
+        const inset = Math.round(w * 0.032);
+        ctx.strokeStyle = 'rgba(253,230,138,0.38)';
+        ctx.lineWidth = Math.max(3, Math.round(w * 0.002));
+        ctx.beginPath();
+        ctx.roundRect(inset, inset, w - inset * 2, h - inset * 2, Math.round(w * 0.02));
+        ctx.stroke();
+      } else if (layoutStyle === 'cinema') {
+        const barH = Math.round(h * 0.055);
+        ctx.fillStyle = '#141210';
+        ctx.fillRect(0, 0, w, barH);
+        ctx.fillRect(0, h - Math.round(h * 0.09), w, Math.round(h * 0.09));
+        ctx.fillStyle = 'rgba(245,158,11,0.85)';
+        ctx.font = `700 ${Math.round(w * 0.015)}px monospace`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`ROAMD 35MM · ${d.ep ? String(d.ep.episode).padStart(2, '0') + 'A' : 'PRO'}`, Math.round(w * 0.05), Math.round(barH * 0.65));
+      } else if (layoutStyle === 'glass') {
+        const cardH = Math.round(h * (sizeKey === 'landscape' ? 0.44 : 0.36));
+        const cardX = Math.round(w * 0.045);
+        const cardY = h - cardH - Math.round(h * 0.035);
+        ctx.fillStyle = 'rgba(12,10,9,0.62)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, w - cardX * 2, cardH, Math.round(w * 0.028));
+        ctx.fill();
+        ctx.stroke();
+      }
 
       const isAr = d.isAr;
       const pad = Math.round(w * 0.065);
