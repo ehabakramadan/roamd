@@ -282,10 +282,14 @@
       allCats: 'All Categories',
       playChapter: 'Play Chapter',
       openPlanner: 'Open Planner →',
-      signInDesc: 'Sign in with your Founder or Traveler account.',
+      signInDesc: 'Sign in or create your roamd account to save trips, memories & movies.',
       emailPh: 'Email',
       passwordPh: 'Password',
       signOut: 'Sign out',
+      signUp: 'Create Account',
+      continueGoogle: 'Continue with Google',
+      continueApple: 'Continue with Apple / iCloud',
+      orEmail: 'or with email',
       tfLabel: 'Trip Duration',
       tfYear: 'Full Year (12 Months)',
       tf2m: '2 Months (60 Days)',
@@ -373,10 +377,14 @@
       allCats: 'كل التصنيفات',
       playChapter: 'شغّل الفصل',
       openPlanner: 'افتح التفاصيل ←',
-      signInDesc: 'سجّل دخول بحساب المؤسس أو المسافر.',
+      signInDesc: 'سجّل دخول أو اعمل حساب جديد لحفظ رحلاتك وذكرياتك وأفلامك.',
       emailPh: 'البريد الإلكتروني',
       passwordPh: 'كلمة المرور',
       signOut: 'تسجيل خروج',
+      signUp: 'إنشاء حساب جديد',
+      continueGoogle: 'المتابعة بحساب جوجل',
+      continueApple: 'المتابعة بحساب Apple / iCloud',
+      orEmail: 'أو بالبريد الإلكتروني',
       tfLabel: 'مدة الرحلة',
       tfYear: 'السنة كاملة (١٢ شهر)',
       tf2m: 'شهرين (٦٠ يوم)',
@@ -2650,21 +2658,117 @@
       m.classList.remove('hidden'); m.classList.add('flex');
     },
     closeLightbox() { const m = document.getElementById('lightboxModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } },
-    openSignIn() {
+    openSignIn(authTab = 'signin') {
       const m = document.getElementById('lightboxModal'); if (!m) return;
       const isFounder = (state.userEmail || '').toLowerCase() === FOUNDER_EMAIL;
+      const isSignUp = authTab === 'signup';
       m.innerHTML = `
         <div class="max-w-md w-full bg-white rounded-3xl p-7 space-y-5 shadow-2xl">
           <div class="flex items-center justify-between">${renderLogo(false)}<button onclick="Roamd.closeLightbox()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 cursor-pointer">✕</button></div>
-          ${state.userEmail ? `<div class="space-y-4"><div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between"><div><div class="text-sm font-semibold text-stone-900">${isFounder ? t('founder') : 'Signed In'}</div><div class="text-xs text-stone-500">${esc(state.userEmail)}</div></div><button onclick="Roamd.signOut()" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">${t('signOut')}</button></div><form onsubmit="Roamd.changePassword(event)" class="space-y-3"><div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Update Password</div><input name="newPassword" type="password" minlength="6" required placeholder="New password (min 6 chars)" class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" /><div id="pwdMsg" class="text-xs font-medium hidden"></div><div class="flex gap-2"><button type="submit" class="flex-1 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">Update</button><button type="button" onclick="Roamd.sendResetEmail()" class="px-4 py-2.5 rounded-full bg-stone-100 text-stone-700 text-sm font-medium cursor-pointer">Email Reset</button></div></form></div>` : `<form onsubmit="Roamd.submitSignIn(event)" class="space-y-3.5"><p class="text-sm text-stone-500">${t('signInDesc')}</p><input name="email" type="email" required placeholder="${t('emailPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" /><input name="password" type="password" required placeholder="${t('passwordPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" /><div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div><button type="submit" class="w-full py-3 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${t('signIn')}</button></form>`}
+          ${
+            state.userEmail
+              ? `<div class="space-y-4">
+                  <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between">
+                    <div>
+                      <div class="text-sm font-semibold text-stone-900">${isFounder ? t('founder') : (state.lang === 'ar' ? 'مسافر مسجل' : 'Traveler Account')}</div>
+                      <div class="text-xs text-stone-500">${esc(state.userEmail)}</div>
+                    </div>
+                    <button onclick="Roamd.signOut()" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">${t('signOut')}</button>
+                  </div>
+                  <form onsubmit="Roamd.changePassword(event)" class="space-y-3">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">${state.lang === 'ar' ? 'تغيير كلمة المرور' : 'Update Password'}</div>
+                    <input name="newPassword" type="password" minlength="6" required placeholder="${state.lang === 'ar' ? 'كلمة مرور جديدة (٦ أحرف على الأقل)' : 'New password (min 6 chars)'}" class="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                    <div id="pwdMsg" class="text-xs font-medium hidden"></div>
+                    <div class="flex gap-2">
+                      <button type="submit" class="flex-1 py-2.5 rounded-full bg-stone-900 text-white text-sm font-semibold cursor-pointer">${state.lang === 'ar' ? 'تحديث' : 'Update'}</button>
+                      <button type="button" onclick="Roamd.sendResetEmail()" class="px-4 py-2.5 rounded-full bg-stone-100 text-stone-700 text-sm font-medium cursor-pointer">${state.lang === 'ar' ? 'إرسال رابط' : 'Email Reset'}</button>
+                    </div>
+                  </form>
+                </div>`
+              : `<div class="space-y-4">
+                  <p class="text-sm text-stone-500">${t('signInDesc')}</p>
+                  <div class="grid grid-cols-1 gap-2.5">
+                    <button type="button" onclick="Roamd.signInWithProvider('google')" class="w-full py-2.5 px-4 rounded-full border border-stone-300 bg-white hover:bg-stone-50 text-stone-900 text-sm font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+                      <span>${t('continueGoogle')}</span>
+                    </button>
+                    <button type="button" onclick="Roamd.signInWithProvider('apple')" class="w-full py-2.5 px-4 rounded-full bg-black hover:bg-stone-900 text-white text-sm font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+                      <span>${t('continueApple')}</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-3 text-xs text-stone-400">
+                    <span class="flex-1 h-px bg-stone-200"></span>
+                    <span>${t('orEmail')}</span>
+                    <span class="flex-1 h-px bg-stone-200"></span>
+                  </div>
+                  <div class="grid grid-cols-2 p-1 rounded-full bg-stone-100 text-xs font-semibold">
+                    <button type="button" onclick="Roamd.openSignIn('signin')" class="py-1.5 rounded-full cursor-pointer ${!isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signIn')}</button>
+                    <button type="button" onclick="Roamd.openSignIn('signup')" class="py-1.5 rounded-full cursor-pointer ${isSignUp ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'}">${t('signUp')}</button>
+                  </div>
+                  <form onsubmit="Roamd.submitSignIn(event, ${isSignUp})" class="space-y-3">
+                    <input name="email" type="email" required placeholder="${t('emailPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                    <input name="password" type="password" minlength="6" required placeholder="${t('passwordPh')}" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm outline-none focus:border-theme-accent" />
+                    <div id="signInErr" class="text-xs font-medium text-rose-600 hidden"></div>
+                    <button type="submit" class="w-full py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer">${isSignUp ? t('signUp') : t('signIn')}</button>
+                  </form>
+                </div>`
+          }
         </div>
       `;
       m.classList.remove('hidden'); m.classList.add('flex');
     },
-    async submitSignIn(ev) {
+    async signInWithProvider(providerName) {
+      const errEl = document.getElementById('signInErr');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      try {
+        if (!fbAuth || !window.firebase?.auth) throw new Error('Auth service unavailable.');
+        let provider;
+        if (providerName === 'apple') {
+          provider = new window.firebase.auth.OAuthProvider('apple.com');
+          provider.addScope('email');
+          provider.addScope('name');
+        } else {
+          provider = new window.firebase.auth.GoogleAuthProvider();
+        }
+        const res = await fbAuth.signInWithPopup(provider);
+        const email = res?.user?.email || res?.user?.displayName || providerName;
+        state.userEmail = email;
+        saveState();
+        this.closeLightbox();
+        showToast(email.toLowerCase() === FOUNDER_EMAIL ? 'Welcome back, Founder' : (state.lang === 'ar' ? 'تم تسجيل الدخول بنجاح' : 'Signed in'));
+        render();
+      } catch (e) {
+        if (errEl) {
+          const code = e?.code || '';
+          const pLabel = providerName === 'apple' ? (state.lang === 'ar' ? 'Apple / iCloud' : 'Apple / iCloud') : (state.lang === 'ar' ? 'جوجل' : 'Google');
+          if (code === 'auth/operation-not-allowed') {
+            errEl.textContent = state.lang === 'ar'
+              ? `يرجى تفعيل ${pLabel} من إعدادات Firebase Authentication.`
+              : `Enable ${pLabel} sign-in in Firebase Console → Authentication.`;
+          } else if (code === 'auth/unauthorized-domain') {
+            errEl.textContent = state.lang === 'ar'
+              ? 'يرجى إضافة roamd.web.app إلى النطاقات المصرح بها في Firebase Authentication.'
+              : 'Add roamd.web.app to Authorized Domains in Firebase Console → Authentication.';
+          } else {
+            errEl.textContent = e?.message || 'Sign-in failed.';
+          }
+          errEl.classList.remove('hidden');
+        }
+      }
+    },
+    async submitSignIn(ev, isSignUp = false) {
       ev.preventDefault(); const email = ev.target.email.value.trim(); const password = ev.target.password.value; const errEl = document.getElementById('signInErr');
       if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
-      try { if (fbAuth) await fbAuth.signInWithEmailAndPassword(email, password); state.userEmail = email; saveState(); this.closeLightbox(); showToast(email.toLowerCase() === FOUNDER_EMAIL ? 'Welcome back, Founder' : 'Signed in'); render(); }
+      try {
+        if (fbAuth) {
+          if (isSignUp) await fbAuth.createUserWithEmailAndPassword(email, password);
+          else await fbAuth.signInWithEmailAndPassword(email, password);
+        }
+        state.userEmail = email; saveState(); this.closeLightbox();
+        showToast(email.toLowerCase() === FOUNDER_EMAIL ? 'Welcome back, Founder' : (isSignUp ? (state.lang === 'ar' ? 'تم إنشاء الحساب بنجاح' : 'Account created') : (state.lang === 'ar' ? 'تم تسجيل الدخول' : 'Signed in')));
+        render();
+      }
       catch (e) { if (errEl) { errEl.textContent = e?.message || 'Sign-in failed.'; errEl.classList.remove('hidden'); } }
     },
     async signOut() { try { if (fbAuth) await fbAuth.signOut(); } catch {} state.userEmail = ''; saveState(); this.closeLightbox(); showToast('Signed out'); render(); },
