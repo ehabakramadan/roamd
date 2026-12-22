@@ -89,14 +89,62 @@ window.ROAMD_ADVISORIES = {
 
 // Nationality-Based Embassy & Consulate Directory (Routes Traveler to Their Exact Embassy)
 window.ROAMD_EMBASSIES = {
-  EG: { labelEn: 'Egyptian', labelAr: 'مصري', egypt: { name: 'Egypt Ministry of Foreign Affairs / Local Services', phone: '122' }, greece: { name: 'Embassy of Egypt in Athens', phone: '+30 210 361 8612' }, italy: { name: 'Embassy of Egypt in Rome', phone: '+39 06 844 0191' }, morocco: { name: 'Embassy of Egypt in Rabat', phone: '+212 537 731 833' } },
-  US: { labelEn: 'United States', labelAr: 'أمريكي', egypt: { name: 'U.S. Embassy in Cairo (Garden City)', phone: '+20 2 2797 3300' }, greece: { name: 'U.S. Embassy in Athens', phone: '+30 210 721 2951' }, italy: { name: 'U.S. Embassy in Rome', phone: '+39 06 46741' }, morocco: { name: 'U.S. Consulate General Casablanca', phone: '+212 522 642 099' } },
-  UK: { labelEn: 'United Kingdom', labelAr: 'بريطاني', egypt: { name: 'British Embassy in Cairo', phone: '+20 2 2791 6000' }, greece: { name: 'British Embassy in Athens', phone: '+30 210 727 2600' }, italy: { name: 'British Embassy in Rome', phone: '+39 06 4220 0001' }, morocco: { name: 'British Embassy in Rabat', phone: '+212 537 633 333' } },
-  AE: { labelEn: 'United Arab Emirates', labelAr: 'إماراتي', egypt: { name: 'UAE Embassy in Cairo (Giza)', phone: '+20 2 3776 6102' }, greece: { name: 'UAE Embassy in Athens', phone: '+30 210 677 0220' }, italy: { name: 'UAE Embassy in Rome', phone: '+39 06 3630 6100' }, morocco: { name: 'UAE Embassy in Rabat', phone: '+212 537 730 975' } },
-  SA: { labelEn: 'Saudi Arabia', labelAr: 'سعودي', egypt: { name: 'Saudi Embassy in Cairo (Giza)', phone: '+20 2 3749 0744' }, greece: { name: 'Saudi Embassy in Athens', phone: '+30 210 671 6911' }, italy: { name: 'Saudi Embassy in Rome', phone: '+39 06 8448 51' }, morocco: { name: 'Saudi Embassy in Rabat', phone: '+212 537 633 000' } },
-  DE: { labelEn: 'Germany', labelAr: 'ألماني', egypt: { name: 'German Embassy in Cairo (Zamalek)', phone: '+20 2 2728 2000' }, greece: { name: 'German Embassy in Athens', phone: '+30 210 728 5111' }, italy: { name: 'German Embassy in Rome', phone: '+39 06 4921 31' }, morocco: { name: 'German Embassy in Rabat', phone: '+212 537 218 600' } },
-  FR: { labelEn: 'France', labelAr: 'فرنسي', egypt: { name: 'French Embassy in Cairo (Giza)', phone: '+20 2 3567 3200' }, greece: { name: 'French Embassy in Athens', phone: '+30 210 339 1000' }, italy: { name: 'French Embassy in Rome', phone: '+39 06 6860 11' }, morocco: { name: 'French Embassy in Rabat', phone: '+212 537 689 700' } },
-  CA: { labelEn: 'Canada', labelAr: 'كندي', egypt: { name: 'Embassy of Canada in Cairo', phone: '+20 2 2461 2200' }, greece: { name: 'Embassy of Canada in Athens', phone: '+30 210 727 3400' }, italy: { name: 'Embassy of Canada in Rome', phone: '+39 06 8544 41' }, morocco: { name: 'Embassy of Canada in Rabat', phone: '+212 537 544 949' } },
+  EG: {
+    labelEn: 'Egyptian', labelAr: 'مصري',
+    egypt: { name: 'Egypt Ministry of Foreign Affairs / Local Services', nameAr: 'وزارة الخارجية المصرية / خدمات الطوارئ المحلية', phone: '122' },
+    greece: { name: 'Embassy of Egypt in Athens', nameAr: 'سفارة جمهورية مصر العربية في أثينا', phone: '+30 210 361 8612' },
+    italy: { name: 'Embassy of Egypt in Rome', nameAr: 'سفارة جمهورية مصر العربية في روما', phone: '+39 06 844 0191' },
+    morocco: { name: 'Embassy of Egypt in Rabat', nameAr: 'سفارة جمهورية مصر العربية في الرباط', phone: '+212 537 731 833' },
+  },
+  US: {
+    labelEn: 'United States', labelAr: 'أمريكي',
+    egypt: { name: 'U.S. Embassy in Cairo (Garden City)', nameAr: 'السفارة الأمريكية في القاهرة (جاردن سيتي)', phone: '+20 2 2797 3300' },
+    greece: { name: 'U.S. Embassy in Athens', nameAr: 'السفارة الأمريكية في أثينا', phone: '+30 210 721 2951' },
+    italy: { name: 'U.S. Embassy in Rome', nameAr: 'السفارة الأمريكية في روما', phone: '+39 06 46741' },
+    morocco: { name: 'U.S. Consulate General Casablanca', nameAr: 'القنصلية الأمريكية في الدار البيضاء', phone: '+212 522 642 099' },
+  },
+  UK: {
+    labelEn: 'United Kingdom', labelAr: 'بريطاني',
+    egypt: { name: 'British Embassy in Cairo', nameAr: 'السفارة البريطانية في القاهرة', phone: '+20 2 2791 6000' },
+    greece: { name: 'British Embassy in Athens', nameAr: 'السفارة البريطانية في أثينا', phone: '+30 210 727 2600' },
+    italy: { name: 'British Embassy in Rome', nameAr: 'السفارة البريطانية في روما', phone: '+39 06 4220 0001' },
+    morocco: { name: 'British Embassy in Rabat', nameAr: 'السفارة البريطانية في الرباط', phone: '+212 537 633 333' },
+  },
+  AE: {
+    labelEn: 'United Arab Emirates', labelAr: 'إماراتي',
+    egypt: { name: 'UAE Embassy in Cairo (Giza)', nameAr: 'سفارة دولة الإمارات في القاهرة (الجيزة)', phone: '+20 2 3776 6102' },
+    greece: { name: 'UAE Embassy in Athens', nameAr: 'سفارة دولة الإمارات في أثينا', phone: '+30 210 677 0220' },
+    italy: { name: 'UAE Embassy in Rome', nameAr: 'سفارة دولة الإمارات في روما', phone: '+39 06 3630 6100' },
+    morocco: { name: 'UAE Embassy in Rabat', nameAr: 'سفارة دولة الإمارات في الرباط', phone: '+212 537 730 975' },
+  },
+  SA: {
+    labelEn: 'Saudi Arabia', labelAr: 'سعودي',
+    egypt: { name: 'Saudi Embassy in Cairo (Giza)', nameAr: 'سفارة المملكة العربية السعودية في القاهرة (الجيزة)', phone: '+20 2 3749 0744' },
+    greece: { name: 'Saudi Embassy in Athens', nameAr: 'السفارة السعودية في أثينا', phone: '+30 210 671 6911' },
+    italy: { name: 'Saudi Embassy in Rome', nameAr: 'السفارة السعودية في روما', phone: '+39 06 8448 51' },
+    morocco: { name: 'Saudi Embassy in Rabat', nameAr: 'السفارة السعودية في الرباط', phone: '+212 537 633 000' },
+  },
+  DE: {
+    labelEn: 'Germany', labelAr: 'ألماني',
+    egypt: { name: 'German Embassy in Cairo (Zamalek)', nameAr: 'السفارة الألمانية في القاهرة (الزمالك)', phone: '+20 2 2728 2000' },
+    greece: { name: 'German Embassy in Athens', nameAr: 'السفارة الألمانية في أثينا', phone: '+30 210 728 5111' },
+    italy: { name: 'German Embassy in Rome', nameAr: 'السفارة الألمانية في روما', phone: '+39 06 4921 31' },
+    morocco: { name: 'German Embassy in Rabat', nameAr: 'السفارة الألمانية في الرباط', phone: '+212 537 218 600' },
+  },
+  FR: {
+    labelEn: 'France', labelAr: 'فرنسي',
+    egypt: { name: 'French Embassy in Cairo (Giza)', nameAr: 'السفارة الفرنسية في القاهرة (الجيزة)', phone: '+20 2 3567 3200' },
+    greece: { name: 'French Embassy in Athens', nameAr: 'السفارة الفرنسية في أثينا', phone: '+30 210 339 1000' },
+    italy: { name: 'French Embassy in Rome', nameAr: 'السفارة الفرنسية في روما', phone: '+39 06 6860 11' },
+    morocco: { name: 'French Embassy in Rabat', nameAr: 'السفارة الفرنسية في الرباط', phone: '+212 537 689 700' },
+  },
+  CA: {
+    labelEn: 'Canada', labelAr: 'كندي',
+    egypt: { name: 'Embassy of Canada in Cairo', nameAr: 'السفارة الكندية في القاهرة', phone: '+20 2 2461 2200' },
+    greece: { name: 'Embassy of Canada in Athens', nameAr: 'السفارة الكندية في أثينا', phone: '+30 210 727 3400' },
+    italy: { name: 'Embassy of Canada in Rome', nameAr: 'السفارة الكندية في روما', phone: '+39 06 8544 41' },
+    morocco: { name: 'Embassy of Canada in Rabat', nameAr: 'السفارة الكندية في الرباط', phone: '+212 537 544 949' },
+  },
 };
 
 // Active Global Conflict / Unrest Guardrail — Never Recommended by roamd

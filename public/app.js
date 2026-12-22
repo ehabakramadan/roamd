@@ -1195,7 +1195,7 @@
             embObj
               ? `<div class="pt-3 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-3 text-sm">
                   <div>
-                    <div class="font-semibold text-stone-900">🏛️ ${esc(embObj.name)}</div>
+                    <div class="font-semibold text-stone-900">🏛️ ${esc(isAr ? (embObj.nameAr || embObj.name) : embObj.name)}</div>
                     <div class="text-xs text-stone-500">${isAr ? 'للطوارئ القنصلية وجوازات السفر' : '24/7 consular assistance & passport emergencies'}</div>
                   </div>
                   <div class="flex items-center gap-2">
@@ -1617,7 +1617,7 @@
                       <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/92 backdrop-blur-sm text-stone-900 text-xs font-semibold">${esc(lbl.month)}</div>
                       <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-stone-950/60 backdrop-blur-sm text-white text-xs font-medium">${num(ep.climate.avgC)}</div>
                       <div class="absolute bottom-4 left-4 right-4 text-white">
-                        <div class="text-xs font-medium uppercase tracking-wider text-orange-200">${isSwapped ? esc(ep.pricing.intlAlt.dest) : esc(lbl.gov)}</div>
+                        <div class="text-xs font-medium uppercase tracking-wider text-orange-200">${isSwapped ? esc(isAr ? (arEp(ep.id)?.intlDest || ep.pricing.intlAlt.dest) : ep.pricing.intlAlt.dest) : esc(lbl.gov)}</div>
                         <h3 class="font-editorial text-2xl sm:text-[26px] font-semibold leading-snug mt-0.5">${esc(lbl.title)}</h3>
                       </div>
                     </div>
@@ -1627,18 +1627,18 @@
                         <p class="text-sm text-stone-600 leading-relaxed">${esc(lbl.sub)}</p>
                         <div class="flex items-baseline justify-between pt-1">
                           <div>
-                            <div class="text-xs text-stone-400 font-medium">${ep.pricing.demand}</div>
+                            <div class="text-xs text-stone-400 font-medium">${esc(isAr ? (arEp(ep.id)?.demand || ep.pricing.demand) : ep.pricing.demand)}</div>
                             <div class="text-base font-bold text-stone-900 mt-0.5">
                               ${isSwapped ? fmtMoney(intl) : state.budgetTier === 'all' ? `${fmtMoney(domLow)} – ${fmtMoney(domHigh)}` : fmtMoney(dom)}
                             </div>
                           </div>
-                          <div class="text-right text-xs text-stone-500 font-medium">${meta ? esc(meta.transit.best) : ''}</div>
+                          <div class="text-end text-xs text-stone-500 font-medium">${meta ? esc(isAr && meta.transitAr ? meta.transitAr.best : meta.transit.best) : ''}</div>
                         </div>
 
                         ${
                           intlCheaper
                             ? `<div class="p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200/80 text-sm space-y-1.5" onclick="event.stopPropagation()">
-                                <div class="font-semibold text-teal-900">${isAr ? 'أوفر برّه مصر:' : 'Cheaper abroad:'} ${esc(ep.pricing.intlAlt.dest)} (${fmtMoney(intl)})</div>
+                                <div class="font-semibold text-teal-900">${isAr ? 'أوفر برّه مصر:' : 'Cheaper abroad:'} ${esc(isAr ? (arEp(ep.id)?.intlDest || ep.pricing.intlAlt.dest) : ep.pricing.intlAlt.dest)} (${fmtMoney(intl)})</div>
                                 <div class="flex items-center justify-between gap-2 text-xs text-teal-800">
                                   <span>${isAr ? 'توفير ~' : 'Save ~'}${fmtMoney(dom - intl)}</span>
                                   <button onclick="Roamd.toggleIntlSwap('${ep.id}')" class="font-semibold underline cursor-pointer">${isSwapped ? (isAr ? 'رجّع مصر' : 'Restore Egypt') : (isAr ? 'بدّل للخارج' : 'Swap trip')}</button>
@@ -1649,8 +1649,25 @@
                       </div>
 
                       <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-                        <span>${state.travelMode === 'bleisure' ? `Wi-Fi ${ep.remoteWork.score}/10` : ep.season}</span>
-                        <span>${p.pets ? pet.label : ep.pricing.advanceBooking.split('(')[0].trim()}</span>
+                        <span>${
+                          state.travelMode === 'bleisure'
+                            ? (isAr ? `واي فاي ${num(ep.remoteWork.score)}/${num(10)}` : `Wi-Fi ${ep.remoteWork.score}/10`)
+                            : esc(isAr ? (arEp(ep.id)?.season || ({
+                                'Peak Winter Sun': 'ذروة شمس الشتاء',
+                                'Crisp Desert Winter': 'شتاء الصحراء الدافئ',
+                                'Spring & Ramadan': 'ربيع ورمضان',
+                                'Spring Oasis': 'ربيع الواحات',
+                                'Warm Spring Reefs': 'ربيع البحر والشعاب',
+                                'Early Summer Breeze': 'نسيم بداية الصيف',
+                                'Peak Mediterranean Summer': 'ذروة صيف المتوسط',
+                                'Late Summer Coast': 'أواخر الصيف الساحلي',
+                                'Golden Autumn Sea': 'دفء البحر في الخريف',
+                                'Ideal Autumn Heritage': 'خريف الآثار المثالي',
+                                'Cool Desert Stargazing': 'ليالي الصحراء والنجوم',
+                                'Festive Nubian Winter': 'شتاء النوبة الدافئ',
+                              }[ep.season] || 'موسم مثالي')) : ep.season)
+                        }</span>
+                        <span>${esc(p.pets ? pet.label : (isAr ? (arEp(ep.id)?.advanceBooking || ep.pricing.advanceBooking) : ep.pricing.advanceBooking).split('(')[0].trim())}</span>
                       </div>
                     </div>
                   </article>
