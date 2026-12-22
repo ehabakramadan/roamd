@@ -2836,6 +2836,27 @@
     const ep = getEpisode(state.selectedEpisodeId);
     const lbl = epLabel(ep);
     const campaignId = mode === 'founder' ? (state.studioCampaign || 'destination') : 'destination';
+    const cal = window.ROAMD_MARKETING_2027;
+    const calPost = mode === 'founder' && cal && state.studioCalendarPostId
+      ? cal.ALL_POSTS.find((p) => p.id === state.studioCalendarPostId)
+      : null;
+    if (calPost) {
+      return {
+        mode, isFounder, isAr, ep, lbl, campaignId: calPost.id,
+        photo: calPost.photo,
+        kicker: isAr ? calPost.kickerAr : calPost.kickerEn,
+        headline: isAr ? calPost.headlineAr : calPost.headlineEn,
+        subline: isAr ? calPost.subAr : calPost.subEn,
+        slogan, ctaBadge,
+        waMsg: isAr ? calPost.waAr : calPost.waEn,
+        igPost: isAr ? calPost.igAr : calPost.igEn,
+        fbPost: isAr ? calPost.fbAr : calPost.fbEn,
+        liPost: isAr ? calPost.liAr : calPost.liEn,
+        ttScript: isAr ? calPost.ttAr : calPost.ttEn,
+        fileSlug: calPost.id,
+        dateLabel: calPost.dateLabel,
+      };
+    }
     const plat = STUDIO_PLATFORM_TEMPLATES.find((p) => p.id === campaignId);
     const slogan = isAr ? 'لف العالم في أجمل مواسمه.' : 'Roam the world, in season.';
     const ctaBadge = isAr ? 'ابدأ التخطيط · roamd.web.app' : 'Start planning · roamd.web.app';
@@ -3137,6 +3158,83 @@
             <textarea id="studioTt" rows="7" class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-700 outline-none">${esc(d.ttScript)}</textarea>
           </div>
         </div>
+
+        ${
+          mode === 'founder' && window.ROAMD_MARKETING_2027
+            ? (() => {
+                const cal = window.ROAMD_MARKETING_2027;
+                const selMonth = state.studioCalMonth || 0;
+                const selPillar = state.studioCalPillar || 'all';
+                const postedMap = state.studioPostedMap || {};
+                const filtered = cal.ALL_POSTS.filter((p) => {
+                  if (selMonth && p.month !== selMonth) return false;
+                  if (selPillar !== 'all' && p.pillar !== selPillar && !(selPillar === 'platform' && p.pillar === 'offer')) return false;
+                  return true;
+                });
+                const postedCount = Object.values(postedMap).filter(Boolean).length;
+                return `
+                  <section class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-7 space-y-5 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                      <div>
+                        <div class="text-xs font-bold uppercase tracking-[0.2em] text-theme-accent">${isAr ? 'خطة التسويق الكاملة ٢٠٢٧ · اضغط أي بوست للمعاينة والنشر' : 'Full 2027 Marketing Calendar · Click any post to preview & publish'}</div>
+                        <h2 class="font-editorial text-3xl font-semibold text-stone-900 mt-0.5">${isAr ? `تقويم الحملات والمناسبات (${num(cal.ALL_POSTS.length)} بوست جاهز)` : `2027 Campaign & Holiday Calendar (${cal.ALL_POSTS.length} Ready Posts)`}</h2>
+                        <p class="text-xs text-stone-500 mt-1">${isAr ? 'يشمل رأس السنة، قبل رمضان، ليالي رمضان، عيد الفطر، شم النسيم، عيد الأضحى، إجازة الصيف، الجمعة البيضاء، ٢٠ بوست لمميزات المنصة، و١٢ وجهة موسمية.' : 'Includes New Year’s Eve, Pre-Ramadan, Ramadan Nights, Eid Al-Fitr, Sham El-Nessim, Eid Al-Adha, Summer Break, Black Friday, 20 Platform Feature variations & 12 Destination Spotlights.'}</p>
+                      </div>
+                      <span class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap">✓ ${isAr ? `تم نشر ${num(postedCount)} / ${num(cal.ALL_POSTS.length)}` : `${postedCount} / ${cal.ALL_POSTS.length} Posted`}</span>
+                    </div>
+
+                    <!-- Pillar Filter -->
+                    <div class="flex flex-wrap gap-2">
+                      ${[
+                        ['all', isAr ? `الكل (${num(cal.ALL_POSTS.length)})` : `All (${cal.ALL_POSTS.length})`],
+                        ['holiday', isAr ? `🌙 المناسبات والأعياد (${num(cal.HOLIDAY_POSTS.length)})` : `🌙 Holidays & Dates (${cal.HOLIDAY_POSTS.length})`],
+                        ['platform', isAr ? `⚡ مميزات المنصة (${num(cal.PLATFORM_POSTS.length)})` : `⚡ Platform Features (${cal.PLATFORM_POSTS.length})`],
+                        ['destination', isAr ? `📍 وجهات المواسم (${num(cal.DESTINATION_SCHEDULE.length)})` : `📍 Destinations (${cal.DESTINATION_SCHEDULE.length})`],
+                      ]
+                        .map(([k, txt]) => `<button type="button" onclick="Roamd.setStudioCalPillar('${k}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border ${selPillar === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">${txt}</button>`)
+                        .join('')}
+                    </div>
+
+                    <!-- Month Tabs -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                      <button type="button" onclick="Roamd.setStudioCalMonth(0)" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${selMonth === 0 ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">${isAr ? 'كل ٢٠٢٧' : 'All 2027'}</button>
+                      ${cal.MONTHS.map((mo) => `<button type="button" onclick="Roamd.setStudioCalMonth(${mo.m})" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${selMonth === mo.m ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">${esc(isAr ? mo.ar : mo.en.replace(' 2027', ''))}</button>`).join('')}
+                    </div>
+
+                    <!-- Clickable Calendar Post Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                      ${filtered
+                        .map((p) => {
+                          const active = state.studioCalendarPostId === p.id;
+                          const done = !!postedMap[p.id];
+                          const badgeColor = p.pillar === 'holiday' ? 'bg-purple-50 text-purple-800 border-purple-200' : p.pillar === 'destination' ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+                          return `
+                            <div class="rounded-2xl border p-3.5 flex flex-col gap-2.5 transition-all ${active ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/40' : 'border-stone-200 bg-stone-50/50 hover:border-stone-400'}">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-stone-500">${esc(p.dateLabel)}</span>
+                                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeColor}">${esc(isAr ? p.groupAr : p.groupEn)}</span>
+                              </div>
+                              <div class="flex items-center gap-3">
+                                <img src="${esc(p.photo)}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-stone-200" />
+                                <div class="min-w-0">
+                                  <div class="text-sm font-bold text-stone-900 leading-snug line-clamp-2">${esc(isAr ? p.headlineAr : p.headlineEn)}</div>
+                                  <div class="text-[11px] text-stone-500 line-clamp-1 mt-0.5">${esc(isAr ? p.subAr : p.subEn)}</div>
+                                </div>
+                              </div>
+                              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-200/70 mt-auto">
+                                <button type="button" onclick="Roamd.selectCalendarPost('${p.id}')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${active ? 'bg-amber-500 text-white' : 'bg-stone-900 text-white hover:bg-stone-700'}">${active ? (isAr ? 'معروض في المعاينة ↑' : 'Loaded in Preview ↑') : (isAr ? 'معاينة ونشر ↑' : 'Preview & Publish ↑')}</button>
+                                <button type="button" onclick="Roamd.toggleCalendarPosted('${p.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer border ${done ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-stone-600 border-stone-200 hover:border-emerald-500'}">${done ? (isAr ? 'تم النشر ✓' : 'Posted ✓') : (isAr ? 'تحديد كمنشور' : 'Mark Posted')}</button>
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </section>
+                `;
+              })()
+            : ''
+        }
       </main>
     `;
   }
@@ -4124,8 +4222,23 @@
       showToast(state.lang === 'ar' ? `تم حفظ رحلة "${title}" (${num(total)} صورة)` : `Archived "${title}" (${total} item${total > 1 ? 's' : ''})`);
       render();
     },
-    selectStudioEpisode(epId) { state.selectedEpisodeId = epId; state.studioCampaign = 'destination'; saveState(); render(); },
-    selectStudioCampaign(cid) { state.studioCampaign = cid; saveState(); render(); },
+    selectStudioEpisode(epId) { state.selectedEpisodeId = epId; state.studioCampaign = 'destination'; state.studioCalendarPostId = null; saveState(); render(); },
+    selectStudioCampaign(cid) { state.studioCampaign = cid; state.studioCalendarPostId = null; saveState(); render(); },
+    selectCalendarPost(postId) {
+      state.studioCalendarPostId = postId;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(state.lang === 'ar' ? 'تم تحميل البوست في المعاينة المباشرة' : 'Loaded post into live Studio previews');
+    },
+    setStudioCalMonth(m) { state.studioCalMonth = m; saveState(); render(); },
+    setStudioCalPillar(p) { state.studioCalPillar = p; saveState(); render(); },
+    toggleCalendarPosted(postId) {
+      state.studioPostedMap = state.studioPostedMap || {};
+      state.studioPostedMap[postId] = !state.studioPostedMap[postId];
+      saveState();
+      render();
+    },
     setStudioLayout(l) { state.studioLayout = l; saveState(); render(); },
     setStudioMode(m) { state.studioMode = m; saveState(); render(); },
     async _renderPromoCanvas(epId, sizeKey) {
